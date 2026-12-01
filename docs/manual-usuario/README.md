@@ -82,3 +82,11 @@ O sumário é numerado pelo `build.mjs` em duas passadas. Textos: `manual.html`.
     sem confirmar. PDFs: `node build.mjs`, `manual-app` e `manual-app-profissional`;
     copie-os para `public/manuais/`. As outras imagens do app ainda estão com a
     fonte antiga (Jakarta); o app passou a usar a Inter.
+
+13. Manual de Pilates mensal (`manual-pilates-mensal.pdf`, imagens `pm01` a `pm07`),
+    para o estúdio que cobra mensalidade (plano 1x/2x por semana, 12 meses a 0%):
+    `node scripts/cap-16-pilates-mensal.mjs`, no Studio Aurora. Usa o Playwright e
+    **só abre e preenche telas** (não salva serviço nem plano, não contrata, não
+    repõe e não cancela). Precisa de uma contratação mensal em turma no Aurora
+    (padrão: a da Sofia Barreto; outra pelo `CLIENT_PLAN_ID`). PDF:
+    `node build.mjs manual-pilates-mensal`; copie para `public/manuais/`.

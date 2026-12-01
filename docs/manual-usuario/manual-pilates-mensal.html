@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual de Pilates mensal — Orari</title>
+<link rel="stylesheet" href="manual.css">
+<style>
+  /* Cabeçalho das páginas: o manual.css traz o do manual do administrador. */
+  @page { @top-left { content: "Orari · Manual de Pilates mensal"; } }
+</style>
+</head>
+<body>
+
+<!-- ===== Capa ===== -->
+<section class="cover">
+  <img class="logo" src="assets/logo-white.svg" alt="Orari">
+  <div class="spacer"></div>
+  <div class="bar"></div>
+  <div class="kicker">Manual de Pilates mensal</div>
+  <h1>Mensalidade de Pilates sem fidelidade, do cadastro à saída do aluno</h1>
+  <p>Guia para o estúdio que cobra por mês (1x ou 2x por semana): cadastrar o serviço e os planos, contratar, trocar o dia de uma aula e encerrar quando o aluno sai.</p>
+  <div class="foot">As telas deste manual usam dados fictícios do “Studio Aurora”.</div>
+</section>
+
+<!-- ===== Sumário ===== -->
+<section class="toc">
+  <h2>Sumário</h2>
+  <ol id="toc"></ol>
+  <div class="intro">
+    <b>Como usar este manual.</b> Leia primeiro “Como funciona”: ele explica por que a mensalidade é um <b>plano</b>. Depois siga a ordem: serviço, planos, contratação e o dia a dia. Os quadros azuis trazem dicas; os amarelos, avisos importantes. Os nomes de botões e campos aparecem <span class="ui">assim</span>, como na tela. Para cadastrar as turmas, veja o Manual de Turmas.
+  </div>
+</section>
+
+<!-- ===== 1 ===== -->
+<h1 class="chapter" data-toc="Como funciona"><span class="num"></span>Como funciona</h1>
+<p class="lead">Mensalidade é um plano. Recorrência avulsa cobra por aula.</p>
+
+<p>No Orari, há dois jeitos de deixar um aluno com horário fixo. Para quem paga por mês, use sempre o <b>plano</b>:</p>
+<ul>
+  <li><b>Plano</b> (<span class="ui">Pacotes</span> &rarr; <span class="ui">Contratações</span>): uma parcela por mês, com o valor do plano. As aulas ficam marcadas na turma e não geram cobrança uma a uma. <b>É o certo para a mensalidade.</b></li>
+  <li><b>Recorrência avulsa</b> (<span class="ui">Recorrências</span>): gera uma cobrança <b>por aula</b>, com o preço do serviço. Serve para quem paga aula a aula, não para a mensalidade.</li>
+</ul>
+
+<p>Para montar a mensalidade, são três cadastros, cada um com o seu valor:</p>
+<ol class="steps">
+  <li>O <b>serviço</b> “Pilates”, com o preço de <b>uma aula avulsa</b>.</li>
+  <li>Os <b>planos</b> “Pilates 1x por semana” e “Pilates 2x por semana”, cada um com o seu <b>valor mensal</b> (por exemplo, R$ 130,00 e R$ 190,00).</li>
+  <li>A <b>contratação</b> de um plano para cada aluno, nos dias e horários da turma.</li>
+</ol>
+<div class="box tip"><b class="t">Dois valores diferentes</b><p>O valor do plano não depende do preço do serviço. O aluno do plano paga a mensalidade; o preço do serviço só vale para aula fora do plano.</p></div>
+
+<!-- ===== 2 ===== -->
+<h1 class="chapter" data-toc="Cadastrar o serviço"><span class="num"></span>Cadastrar o serviço</h1>
+<p class="lead">Um serviço só, com o preço da aula avulsa.</p>
+
+<ol class="steps">
+  <li>Em <span class="ui">Serviços</span>, clique em <span class="ui">Novo serviço</span> (ou em <span class="ui">Alterar</span>, no lápis, se o Pilates já existe).</li>
+  <li>Informe o nome, a duração da aula e, em <span class="ui">Preço</span>, o valor de <b>uma aula avulsa</b> (ou da aula experimental).</li>
+  <li>Ligue <span class="ui">Aceitar turmas</span>, para o serviço poder ter turmas.</li>
+  <li>Clique em <span class="ui">Salvar alterações</span> (ou <span class="ui">Cadastrar</span>).</li>
+</ol>
+<figure class="w55"><img src="images/pm01-servico.png" alt=""><figcaption>Pilates com o preço da aula avulsa e Aceitar turmas ligado.</figcaption></figure>
+
+<p>O preço do serviço aparece quando alguém faz aula <b>fora do plano</b>: um aluno avulso encaixado na turma, uma aula experimental. Ele também é usado na conta de economia que a tela de contratação mostra (“Valor avulso” e “Economia para o cliente”).</p>
+<div class="box tip"><b class="t">Não vende aula avulsa?</b><p>Coloque um valor de referência, como o que cobraria por uma aula solta. Para o aluno do plano, esse preço não entra na cobrança nem na comissão.</p></div>
+
+<!-- ===== 3 ===== -->
+<h1 class="chapter" data-toc="Cadastrar os planos"><span class="num"></span>Cadastrar os planos</h1>
+<p class="lead">Um plano para cada frequência: 1x e 2x por semana.</p>
+
+<ol class="steps">
+  <li>Em <span class="ui">Pacotes</span> &rarr; <span class="ui">Planos</span>, clique em <span class="ui">Novo plano</span>.</li>
+  <li>Em <span class="ui">Nome</span>, por exemplo “Pilates 2x por semana”.</li>
+  <li>Em <span class="ui">Serviços</span>, escolha <b>Pilates</b> e, ao lado dele, a frequência: <b>2× por semana</b>.</li>
+  <li>Em <span class="ui">Valor mensal</span>, digite a mensalidade (R$ 190,00).</li>
+  <li>Em <span class="ui">Períodos de contratação</span>, clique em <span class="ui">Adicionar período</span> e informe <b>12</b> meses, <b>0</b> no integral e <b>0</b> no mensal.</li>
+  <li>Clique em <span class="ui">Cadastrar</span>. Repita para o “Pilates 1x por semana” (1× por semana, R$ 130,00).</li>
+</ol>
+<figure><img src="images/pm02-plano.png" alt=""><figcaption>Pilates 2x por semana: R$ 190,00 por mês, período de 12 meses sem desconto.</figcaption></figure>
+
+<div class="box tip"><b class="t">Valor sugerido</b><p>O Orari mostra um <b>valor sugerido</b> (preço da aula avulsa × aulas por semana × 4 semanas). É só uma referência: digite a sua mensalidade em <span class="ui">Valor mensal</span>.</p></div>
+
+<h2>Por que 12 meses, se não há fidelidade?</h2>
+<p>Todo plano tem um período, e ele termina na data final. Com um período de 1 mês, seria preciso contratar o aluno de novo todo mês. Com 12 meses:</p>
+<ul>
+  <li>o Orari gera <b>uma parcela por mês</b>, sempre no mesmo dia, durante um ano;</li>
+  <li>as aulas do aluno ficam marcadas na turma pelo ano todo;</li>
+  <li>se o aluno sair antes, você <b>cancela a contratação</b> sem multa, e as parcelas que ainda iam vencer são canceladas (capítulo “Quando o aluno sai”).</li>
+</ul>
+<div class="box warn"><b class="t">Não é fidelidade</b><p>Os 12 meses são só o prazo do cadastro. Na prática, funciona como mensalidade comum: o aluno sai quando quiser. Se for o caso, explique isso ao aluno.</p></div>
+
+<!-- ===== 4 ===== -->
+<h1 class="chapter" data-toc="Contratar o plano"><span class="num"></span>Contratar o plano</h1>
+<p class="lead">Escolher o plano, a modalidade mensal e os horários na turma.</p>
+
+<ol class="steps">
+  <li>Em <span class="ui">Pacotes</span> &rarr; <span class="ui">Contratações</span>, clique em <span class="ui">Nova contratação</span>.</li>
+  <li>Escolha o <b>cliente</b> e o <b>plano</b> (1x ou 2x por semana).</li>
+  <li>Em <span class="ui">Período</span>, <b>12 meses</b>. Em <span class="ui">Modalidade</span>, <b>Mensal (uma parcela por mês)</b>.</li>
+  <li>Em <span class="ui">Data de início</span>, o dia da primeira aula. Em <span class="ui">Primeiro vencimento</span>, o dia em que o aluno paga a primeira mensalidade. As datas podem ser digitadas (dd/mm/aaaa) ou escolhidas no calendário.</li>
+</ol>
+<figure><img src="images/pm03a-contratacao-condicoes.png" alt=""><figcaption>Cliente, plano, período, modalidade mensal e as datas.</figcaption></figure>
+
+<!-- Continua a lista anterior: o contador do manual.css não lê o start. -->
+<ol class="steps" style="counter-reset: s 4">
+  <li>Em <span class="ui">Agendamento dos serviços</span>, escolha a <b>turma</b>. O profissional passa a ser o da turma.</li>
+  <li>Marque os dias do aluno: um no plano de 1x, dois no de 2x. Ao chegar na quantidade, os outros dias ficam travados.</li>
+  <li>Clique em <span class="ui">Contratar</span>.</li>
+</ol>
+<figure><img src="images/pm03b-contratacao-turma.png" alt=""><figcaption>Plano de 2x por semana na turma das 9h: segunda e quarta.</figcaption></figure>
+
+<p>Pronto: as aulas entram na agenda, ocupando a vaga do aluno em cada sessão da turma, e as parcelas aparecem em <span class="ui">Financeiro</span> &rarr; <span class="ui">Contas a receber</span>. A baixa de cada mensalidade é feita lá, quando o aluno paga.</p>
+<figure><img src="images/pm04-contratacao-detalhe.png" alt=""><figcaption>A contratação: dados, horários e parcelas (aqui, um plano de 6 meses do Studio Aurora).</figcaption></figure>
+
+<!-- ===== 5 ===== -->
+<h1 class="chapter" data-toc="Aluno que troca de dia"><span class="num"></span>Aluno que troca de dia</h1>
+<p class="lead">Um dos horários muda de semana para semana? Mude só aquela aula.</p>
+
+<p>Alguns alunos têm um horário fixo e outro que varia. Contrate o plano com os dois horários (o fixo e o mais comum) e, na semana em que o aluno for em outro dia, mude só aquela aula:</p>
+<ol class="steps">
+  <li>Abra a contratação do aluno e clique em <span class="ui">Ver sessões</span>.</li>
+  <li>Na aula que vai mudar, clique no ícone <span class="ui">Repor em turma</span> (duas pessoas).</li>
+  <li>Escolha a <b>turma</b> e a <b>sessão</b> em que o aluno vai fazer a aula. A lista mostra as vagas livres de cada sessão.</li>
+  <li>Clique em <span class="ui">Repor em turma</span>.</li>
+</ol>
+<div class="row">
+  <figure><img src="images/pm05-sessoes.png" alt=""><figcaption>As sessões do plano, com os ícones de cada aula.</figcaption></figure>
+  <figure><img src="images/pm06-repor-em-turma.png" alt=""><figcaption>A aula de quarta vai para a turma das 10h de quinta.</figcaption></figure>
+</div>
+<p>A aula muda de dia, a quantidade de aulas do mês continua a mesma e a mensalidade não muda. As outras aulas do aluno continuam nos horários de sempre.</p>
+<div class="box tip"><b class="t">Sempre o mesmo dia novo?</b><p>Se o aluno mudou de vez de horário, é melhor cancelar a contratação e fazer uma nova com os dias certos, em vez de mudar aula por aula.</p></div>
+
+<!-- ===== 6 ===== -->
+<h1 class="chapter" data-toc="Quando o aluno sai"><span class="num"></span>Quando o aluno sai</h1>
+<p class="lead">Cancelar a contratação encerra as aulas e as mensalidades futuras.</p>
+
+<ol class="steps">
+  <li>Abra a contratação do aluno (<span class="ui">Pacotes</span> &rarr; <span class="ui">Contratações</span>).</li>
+  <li>Clique em <span class="ui">Cancelar contratação</span> e confirme.</li>
+</ol>
+<figure class="w55"><img src="images/pm07-cancelar.png" alt=""><figcaption>A confirmação explica o que acontece.</figcaption></figure>
+
+<p>Na hora:</p>
+<ul>
+  <li>as aulas futuras do aluno são canceladas e as vagas na turma ficam livres;</li>
+  <li>as parcelas <b>pendentes que vencem a partir de hoje</b> são canceladas;</li>
+  <li>as parcelas <b>atrasadas continuam em aberto</b>, para você cobrar;</li>
+  <li>as parcelas <b>já pagas</b> não mudam;</li>
+  <li>não há multa nem reembolso.</li>
+</ul>
+<div class="box warn"><b class="t">O cancelamento vale no dia em que é feito</b><p>Se o aluno avisa que sai no fim do mês e ainda vai fazer as aulas até lá, cancele só depois da última aula: antes disso, as aulas que faltam seriam canceladas. E, se a mensalidade do mês ainda não venceu no dia do cancelamento, ela também é cancelada. Se o aluno deve esse mês, dê baixa na parcela antes de cancelar.</p></div>
+
+<!-- ===== 7 ===== -->
+<h1 class="chapter" data-toc="Dúvidas comuns"><span class="num"></span>Dúvidas comuns</h1>
+<p class="lead">Respostas rápidas para as situações mais frequentes.</p>
+
+<h3>O aluno sempre chega atrasado. Preciso mudar algo?</h3>
+<p>Não. Ele continua na turma, no horário dela. Se quiser lembrar disso, anote em <span class="ui">Observações</span>, no cadastro do aluno.</p>
+<h3>Contratei como recorrência e está cobrando por aula.</h3>
+<p>Recorrência avulsa cobra por aula. Cancele a recorrência (<span class="ui">Cancelar recorrência</span>) e contrate o plano mensal para o aluno (capítulo “Contratar o plano”).</p>
+<h3>Aparecem 12 parcelas do aluno no Contas a receber.</h3>
+<p>É esperado: o Orari gera as parcelas do período todo na contratação. A tela de Contas a receber abre no mês atual; as dos meses seguintes aparecem quando você escolhe outro período ou liga “Todo o período”. Se o aluno sair, as futuras são canceladas.</p>
+<h3>O que acontece no fim dos 12 meses?</h3>
+<p>A contratação termina e as aulas param de ser marcadas. Faça uma nova contratação para o aluno continuar. Em <span class="ui">Relatórios</span> &rarr; <span class="ui">Pacotes</span>, a lista “Terminando em 30 dias” mostra quem está perto do fim.</p>
+<h3>O aluno atrasou a mensalidade. As aulas param?</h3>
+<p>Não. A parcela aparece como <b>atrasada</b> no Contas a receber, e as aulas continuam. A cobrança fica com o estúdio.</p>
+<h3>Quero mudar o aluno de 1x para 2x por semana.</h3>
+<p>Cancele a contratação atual (depois de dar baixa no que ele deve) e faça uma nova com o plano de 2x por semana.</p>
+<h3>Mudei o valor do plano. Os alunos antigos passam a pagar o novo valor?</h3>
+<p>Não. O valor fica guardado na contratação. O novo valor vale para as próximas contratações.</p>
+
+</body>
+</html>

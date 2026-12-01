@@ -30,6 +30,12 @@ export const MANUALS: Manual[] = [
     file: "/manuais/manual-turmas.pdf",
   },
   {
+    title: "Manual de Pilates mensal",
+    description:
+      "Mensalidade sem fidelidade: serviço, planos 1x e 2x, contratação, troca de dia e saída do aluno.",
+    file: "/manuais/manual-pilates-mensal.pdf",
+  },
+  {
     title: "Manual do Portal do cliente",
     description:
       "Ligar o portal, regras, busca no app, link de acesso e confirmar clientes.",

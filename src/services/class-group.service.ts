@@ -75,6 +75,14 @@ export function updateClassGroup(
   });
 }
 
+/**
+ * Exclusão definitiva: só da turma inativa sem alunos nem sessões; nos demais
+ * casos a API responde 409 com o motivo.
+ */
+export function deleteClassGroup(id: string): Promise<void> {
+  return apiFetch<void>(`/class-groups/${id}`, { method: "DELETE" });
+}
+
 /** Alunos fixos da turma: recorrências e planos ativos nela, sem saída. */
 export function listClassGroupMembers(id: string): Promise<ClassGroupMember[]> {
   return apiFetch<ClassGroupMember[]>(`/class-groups/${id}/members`);

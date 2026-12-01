@@ -21,6 +21,8 @@ export type ClassGroupItem = {
   /** Quantidade máxima de alunos por sessão. */
   capacity: number;
   isActive: boolean;
+  /** Inativa e sem sessões nem alunos fixos: pode ser excluída de vez. */
+  deletable: boolean;
   createdAt: string;
   updatedAt: string | null;
   service: { id: string; name: string; color: string | null; duration: number };

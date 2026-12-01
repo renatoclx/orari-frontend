@@ -120,6 +120,8 @@ type PaymentFilters = {
   /** Período de vencimento, "aaaa-mm-dd", com as duas pontas incluídas. */
   dueFrom?: string;
   dueTo?: string;
+  /** Com período: inclui também os atrasados anteriores e os sem vencimento. */
+  includeOpen?: boolean;
   clientId?: string;
 };
 
@@ -150,6 +152,7 @@ export async function listPayments(
   }
   if (params.dueFrom) query.set("dueFrom", params.dueFrom);
   if (params.dueTo) query.set("dueTo", params.dueTo);
+  if (params.includeOpen) query.set("includeOpen", "true");
 
   const result = await apiFetch<Paginated<PaymentItem>>(`/payments?${query}`);
   return { ...result, items: result.items.map(withDueDate) };
@@ -163,6 +166,7 @@ export function getPaymentSummary(
   if (filters.clientId) query.set("clientId", filters.clientId);
   if (filters.dueFrom) query.set("dueFrom", filters.dueFrom);
   if (filters.dueTo) query.set("dueTo", filters.dueTo);
+  if (filters.includeOpen) query.set("includeOpen", "true");
 
   return apiFetch<PaymentSummary>(`/payments/summary?${query}`);
 }

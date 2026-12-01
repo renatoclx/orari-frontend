@@ -27,9 +27,14 @@ export const ALL = "all";
 /** Filtros da URL já lidos (e validados) pelo servidor. */
 export type PaymentFiltersState = {
   status: PaymentFilterId;
-  /** Vencimento, "aaaa-mm-dd"; vazio = sem limite. */
+  /**
+   * Vencimento escolhido, "aaaa-mm-dd". Os dois vazios (e sem `allPeriod`) =
+   * o padrão, o mês atual; fica fora da URL para não "congelar" o mês.
+   */
   from: string;
   to: string;
+  /** "Todo o período" (?periodo=todos): sem limite de vencimento. */
+  allPeriod: boolean;
   client: string;
   method: string;
 };
@@ -44,8 +49,13 @@ export function paymentQuery(
   if (current.status !== DEFAULT_PAYMENT_FILTER) {
     params.set("status", current.status);
   }
-  if (current.from) params.set("de", current.from);
-  if (current.to) params.set("ate", current.to);
+  // "Todo o período" vence as datas: não há limite a guardar.
+  if (current.allPeriod) {
+    params.set("periodo", "todos");
+  } else {
+    if (current.from) params.set("de", current.from);
+    if (current.to) params.set("ate", current.to);
+  }
   if (current.client && current.client !== ALL) {
     params.set("cliente", current.client);
   }
@@ -53,4 +63,9 @@ export function paymentQuery(
     params.set("metodo", current.method);
   }
   return params;
+}
+
+/** Período de vencimento padrão: o mês atual. */
+export function isDefaultPeriod(filters: PaymentFiltersState): boolean {
+  return !filters.allPeriod && filters.from === "" && filters.to === "";
 }

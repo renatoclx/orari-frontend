@@ -6,6 +6,7 @@ import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import {
   ALL,
   DEFAULT_PAYMENT_FILTER,
+  isDefaultPeriod,
   PAYMENT_FILTERS,
   paymentQuery,
   type PaymentFilterId,
@@ -15,6 +16,7 @@ import { useClientSearch } from "@/components/recurrences/useClientSearch";
 import { Combobox } from "@/components/shared/Combobox";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -22,11 +24,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 const BASE_PATH = "/financeiro";
 
 type PaymentsToolbarProps = {
   filters: PaymentFiltersState;
+  /** Mês atual, no fuso da empresa: o período padrão mostrado nas datas. */
+  currentMonth: { from: string; to: string };
   /** Primeiros clientes e o filtrado (para o nome aparecer no campo). */
   clients: ClientOption[];
   /** Todos os métodos, inclusive os inativos: pagamentos antigos usam ambos. */
@@ -39,6 +44,7 @@ type PaymentsToolbarProps = {
  */
 export function PaymentsToolbar({
   filters,
+  currentMonth,
   clients,
   methods,
 }: PaymentsToolbarProps) {
@@ -56,10 +62,15 @@ export function PaymentsToolbar({
     router.push(query ? `${BASE_PATH}?${query}` : BASE_PATH);
   }
 
+  // No padrão, as datas mostram o mês atual; trocar uma delas fixa a outra no
+  // mês, para o período escolhido continuar completo.
+  const defaultPeriod = isDefaultPeriod(filters);
+  const shownFrom = defaultPeriod ? currentMonth.from : filters.from;
+  const shownTo = defaultPeriod ? currentMonth.to : filters.to;
+
   const hasFilters =
     filters.status !== DEFAULT_PAYMENT_FILTER ||
-    filters.from !== "" ||
-    filters.to !== "" ||
+    !defaultPeriod ||
     filters.client !== ALL ||
     filters.method !== ALL;
 
@@ -86,27 +97,45 @@ export function PaymentsToolbar({
         </SelectContent>
       </Select>
 
-      <div className="w-44 max-sm:hidden">
-        <DatePicker
-          key={`from-${filters.from}`}
-          id="filter-from"
-          name="from"
-          placeholder="Vencimento de"
-          maxDate={maxDate}
-          initialValue={filters.from}
-          onValueChange={(from) => change({ from })}
+      {/* Com "Todo o período", as datas somem: não há limite a mostrar. */}
+      {!filters.allPeriod && (
+        <>
+          <div className="w-44 max-sm:hidden">
+            <DatePicker
+              key={`from-${shownFrom}`}
+              id="filter-from"
+              name="from"
+              placeholder="Vencimento de"
+              maxDate={maxDate}
+              initialValue={shownFrom}
+              onValueChange={(from) => change({ from, to: shownTo })}
+            />
+          </div>
+          <div className="w-44 max-sm:hidden">
+            <DatePicker
+              key={`to-${shownTo}`}
+              id="filter-to"
+              name="to"
+              placeholder="Vencimento até"
+              maxDate={maxDate}
+              initialValue={shownTo}
+              onValueChange={(to) => change({ from: shownFrom, to })}
+            />
+          </div>
+        </>
+      )}
+
+      <div className="flex h-10 items-center gap-2">
+        <Switch
+          id="filter-all-period"
+          checked={filters.allPeriod}
+          onCheckedChange={(checked) =>
+            change({ allPeriod: checked, from: "", to: "" })
+          }
         />
-      </div>
-      <div className="w-44 max-sm:hidden">
-        <DatePicker
-          key={`to-${filters.to}`}
-          id="filter-to"
-          name="to"
-          placeholder="Vencimento até"
-          maxDate={maxDate}
-          initialValue={filters.to}
-          onValueChange={(to) => change({ to })}
-        />
+        <Label htmlFor="filter-all-period" className="font-normal">
+          Todo o período
+        </Label>
       </div>
 
       <div className="w-60 max-sm:hidden">

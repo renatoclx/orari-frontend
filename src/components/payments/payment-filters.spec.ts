@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ALL,
   DEFAULT_PAYMENT_FILTER,
+  isDefaultPeriod,
   PAYMENT_FILTERS,
   paymentQuery,
   type PaymentFiltersState,
@@ -11,6 +12,7 @@ const defaults: PaymentFiltersState = {
   status: DEFAULT_PAYMENT_FILTER,
   from: "",
   to: "",
+  allPeriod: false,
   client: ALL,
   method: ALL,
 };
@@ -109,5 +111,27 @@ describe("paymentQuery", () => {
     );
 
     expect(query.has("de")).toBe(false);
+  });
+
+  it("todo o período vai como ?periodo=todos e descarta as datas", () => {
+    const query = paymentQuery({
+      ...defaults,
+      from: "2026-10-01",
+      to: "2026-10-31",
+      allPeriod: true,
+    });
+
+    expect(Object.fromEntries(query)).toEqual({ periodo: "todos" });
+  });
+});
+
+describe("isDefaultPeriod", () => {
+  it("sem datas e sem todo o período, vale o mês atual", () => {
+    expect(isDefaultPeriod(defaults)).toBe(true);
+  });
+
+  it("datas escolhidas ou todo o período saem do padrão", () => {
+    expect(isDefaultPeriod({ ...defaults, from: "2026-10-01" })).toBe(false);
+    expect(isDefaultPeriod({ ...defaults, allPeriod: true })).toBe(false);
   });
 });

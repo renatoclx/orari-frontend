@@ -64,6 +64,31 @@ export function maskCpfOrCnpj(value: string): string {
     .replace(/^(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})(\d)/, "$1.$2.$3/$4-$5");
 }
 
+/** "15031990" → "15/03/1990" */
+export function maskDate(value: string): string {
+  const digits = onlyDigits(value).slice(0, 8);
+  return digits
+    .replace(/^(\d{2})(\d)/, "$1/$2")
+    .replace(/^(\d{2})\/(\d{2})(\d)/, "$1/$2/$3");
+}
+
+/**
+ * "15/03/1990" → data local (sem passar por UTC); `undefined` se incompleta ou
+ * se o dia não existe (ex.: 31/02).
+ */
+export function parseBrDate(value: string): Date | undefined {
+  const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return undefined;
+  const [day, month, year] = [match[1], match[2], match[3]].map(Number);
+  const date = new Date(year, month - 1, day);
+  // O Date "corrige" dias inexistentes (31/02 → 03/03): conferir evita isso.
+  const exists =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+  return exists && year >= 1900 ? date : undefined;
+}
+
 /** "17500000" → "17500-000" */
 export function maskCep(value: string): string {
   const digits = onlyDigits(value).slice(0, 8);

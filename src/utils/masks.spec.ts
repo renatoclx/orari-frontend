@@ -3,9 +3,11 @@ import {
   maskCep,
   maskCpf,
   maskCurrency,
+  maskDate,
   maskMinutes,
   maskPhone,
   onlyDigits,
+  parseBrDate,
   maskPhoneOrEmail,
   phoneDigits,
 } from "@/utils/masks";
@@ -57,6 +59,32 @@ describe("maskCpf", () => {
 
   it("aplicar a máscara de novo não muda nada", () => {
     expect(maskCpf(maskCpf("12345678909"))).toBe("123.456.789-09");
+  });
+});
+
+describe("maskDate", () => {
+  it("coloca as barras conforme digita e limita a 8 dígitos", () => {
+    expect(maskDate("15")).toBe("15");
+    expect(maskDate("150")).toBe("15/0");
+    expect(maskDate("15031")).toBe("15/03/1");
+    expect(maskDate("1503199012")).toBe("15/03/1990");
+    expect(maskDate("15/03/1990")).toBe("15/03/1990");
+  });
+});
+
+describe("parseBrDate", () => {
+  it("lê a data completa como data local", () => {
+    expect(parseBrDate("15/03/1990")).toEqual(new Date(1990, 2, 15));
+    expect(parseBrDate("29/02/2028")).toEqual(new Date(2028, 1, 29));
+  });
+
+  it("recusa data incompleta, inexistente ou antes de 1900", () => {
+    expect(parseBrDate("15/03/19")).toBeUndefined();
+    expect(parseBrDate("31/02/2026")).toBeUndefined();
+    expect(parseBrDate("29/02/2026")).toBeUndefined();
+    expect(parseBrDate("10/13/2026")).toBeUndefined();
+    expect(parseBrDate("00/01/2026")).toBeUndefined();
+    expect(parseBrDate("01/01/1899")).toBeUndefined();
   });
 });
 

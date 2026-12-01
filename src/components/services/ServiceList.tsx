@@ -38,6 +38,7 @@ import {
 import type { ServiceItem } from "@/types/service";
 import { formatDuration, formatPrice } from "@/utils/format";
 import { useCan } from "@/components/layout/Access";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type ServiceListProps = {
   services: ServiceItem[];
@@ -331,18 +332,30 @@ export function ServiceList({
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  <th scope="col" className={headerClass}>
-                    Nome
-                  </th>
-                  <th scope="col" className={headerClass}>
-                    Preço
-                  </th>
-                  <th scope="col" className={headerClass}>
-                    Duração
-                  </th>
-                  <th scope="col" className={headerClass}>
-                    Status
-                  </th>
+                  <SortableHeader
+                    label="Nome"
+                    sortKey="name"
+                    defaultKey="name"
+                    className={headerClass}
+                  />
+                  <SortableHeader
+                    label="Preço"
+                    sortKey="price"
+                    defaultKey="name"
+                    className={headerClass}
+                  />
+                  <SortableHeader
+                    label="Duração"
+                    sortKey="duration"
+                    defaultKey="name"
+                    className={headerClass}
+                  />
+                  <SortableHeader
+                    label="Status"
+                    sortKey="status"
+                    defaultKey="name"
+                    className={headerClass}
+                  />
                   <th scope="col" className={headerClass}>
                     Cor
                   </th>

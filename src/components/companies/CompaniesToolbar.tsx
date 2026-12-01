@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { CompanyFormDialog } from "@/components/companies/CompanyFormDialog";
@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/empresas";
 
@@ -38,12 +39,17 @@ export function CompaniesToolbar({
   currentUserId,
 }: CompaniesToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [creating, setCreating] = useState(false);
   const [adminOf, setAdminOf] = useState<{ id: string; name: string }>();
   const [adminOpen, setAdminOpen] = useState(false);
 
+  // Troca o status mantendo a ordem escolhida no cabeçalho.
   function changeStatus(next: string) {
-    router.push(next === "todas" ? BASE_PATH : `${BASE_PATH}?status=${next}`);
+    const params = keepSort(searchParams, new URLSearchParams());
+    if (next !== "todas") params.set("status", next);
+    const query = params.toString();
+    router.push(query ? `${BASE_PATH}?${query}` : BASE_PATH);
   }
 
   return (

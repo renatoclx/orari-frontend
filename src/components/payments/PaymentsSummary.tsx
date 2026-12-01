@@ -63,9 +63,12 @@ const CARDS: {
 export function PaymentsSummary({
   summary,
   filters,
+  sort,
 }: {
   summary: PaymentSummary;
   filters: PaymentFiltersState;
+  /** Ordem da listagem (cabeçalho), mantida ao clicar num cartão. */
+  sort: Record<string, string | undefined>;
 }) {
   return (
     <div className="hidden gap-3 sm:grid sm:grid-cols-3">
@@ -76,6 +79,9 @@ export function PaymentsSummary({
         const query = paymentQuery(filters, {
           status: active ? DEFAULT_PAYMENT_FILTER : card.filter,
         });
+        for (const [name, value] of Object.entries(sort)) {
+          if (value) query.set(name, value);
+        }
         const Icon = card.icon;
         return (
           <Link

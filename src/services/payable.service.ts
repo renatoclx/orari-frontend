@@ -9,6 +9,7 @@ import type {
   PayableItem,
   PayableSummary,
 } from "@/types/payable";
+import { appendSort, type SortState } from "@/utils/sort";
 
 type PayableFilters = {
   payeeId?: string;
@@ -43,9 +44,22 @@ export function getPayableCommissions(
   return apiFetch<PayableCommission[]>(`/payables/commissions${query}`);
 }
 
+/** Colunas pelas quais a listagem de contas a pagar ordena (as mesmas da API). */
+export const PAYABLE_SORT_KEYS = [
+  "dueDate",
+  "description",
+  "payee",
+  "category",
+  "amount",
+  "paidAt",
+] as const;
+export type PayableSortKey = (typeof PAYABLE_SORT_KEYS)[number];
+
 export function listPayables(
   params: PayableFilters & {
     status: PayableApiStatus;
+    /** Coluna escolhida no cabeçalho; sem ela, a API ordena pela situação. */
+    sort?: SortState<PayableSortKey>;
     page: number;
     limit: number;
   },
@@ -54,6 +68,7 @@ export function listPayables(
   query.set("status", params.status);
   query.set("page", String(params.page));
   query.set("limit", String(params.limit));
+  appendSort(query, params.sort);
   return apiFetch<Paginated<PayableItem>>(`/payables?${query}`);
 }
 

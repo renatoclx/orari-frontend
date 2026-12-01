@@ -8,6 +8,18 @@ import type {
   StockMovement,
   StockMovementInput,
 } from "@/types/product";
+import { appendSort, type SortState } from "@/utils/sort";
+
+/** Colunas pelas quais a listagem de produtos ordena (as mesmas da API). */
+export const PRODUCT_SORT_KEYS = [
+  "name",
+  "category",
+  "salePrice",
+  "margin",
+  "stock",
+  "status",
+] as const;
+export type ProductSortKey = (typeof PRODUCT_SORT_KEYS)[number];
 
 type ListProductsParams = {
   /** Busca parcial pelo nome ou pelo SKU. */
@@ -18,6 +30,8 @@ type ListProductsParams = {
   isActive?: boolean;
   /** `true`: só os com o estoque atual abaixo do mínimo. */
   lowStock?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<ProductSortKey>;
   page: number;
   limit: number;
 };
@@ -38,6 +52,8 @@ export function listProducts(
     query.set("isActive", String(params.isActive));
   }
   if (params.lowStock) query.set("lowStock", "true");
+
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<Product>>(`/products?${query}`);
 }

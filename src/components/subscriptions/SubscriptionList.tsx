@@ -97,7 +97,7 @@ export function SubscriptionList({ items, filtered }: SubscriptionListProps) {
   return (
     <ListCard
       columns={[
-        "Empresa",
+        { key: "Empresa", sortKey: "company" },
         "Plano",
         "Cobrança",
         "Valor cobrado",
@@ -105,6 +105,7 @@ export function SubscriptionList({ items, filtered }: SubscriptionListProps) {
         "Próxima data",
         "Ações",
       ]}
+      defaultSort="company"
       emptyMessage={
         items.length > 0
           ? undefined

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import type { ClientPlanItem } from "@/types/client-plan";
 import { formatDateOnly, formatPrice } from "@/utils/format";
 import { useCan } from "@/components/layout/Access";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type ClientPlanListProps = {
   items: ClientPlanItem[];
@@ -152,19 +153,31 @@ export function ClientPlanList({
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  {[
-                    "Cliente",
-                    "Plano",
-                    "Período",
-                    "Modalidade",
-                    "Total",
-                    "Status",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {(
+                    [
+                      ["Cliente", "client"],
+                      ["Plano", "plan"],
+                      ["Período", "period"],
+                      ["Modalidade", undefined],
+                      ["Total", "total"],
+                      ["Status", undefined],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="client"
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

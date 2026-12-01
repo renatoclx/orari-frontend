@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 /** Coluna com mais que o texto: classe própria ou um cabeçalho que não é texto. */
 export type ListColumn = {
@@ -8,6 +9,8 @@ export type ListColumn = {
   header?: React.ReactNode;
   /** Acrescentada ao `th` (por exemplo, `hidden xl:table-cell` para a coluna sumir em telas menores). */
   className?: string;
+  /** Coluna ordenável: o nome que a API entende (?ordem=); exige `defaultSort` no ListCard. */
+  sortKey?: string;
 };
 
 type ListCardProps = {
@@ -30,6 +33,11 @@ type ListCardProps = {
    * com este nome, para rolar pelo teclado.
    */
   scrollLabel?: string;
+  /**
+   * Coluna da ordem padrão, para as colunas com `sortKey` (ver SortableHeader);
+   * "" quando a ordem padrão não é de uma coluna (nenhuma aparece marcada).
+   */
+  defaultSort?: string;
 };
 
 // Estilo do cabeçalho da tabela: fixo no topo enquanto a lista rola.
@@ -51,6 +59,7 @@ export function ListCard({
   footer,
   children,
   scrollLabel,
+  defaultSort,
 }: ListCardProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col rounded-card border border-border bg-card">
@@ -77,8 +86,21 @@ export function ListCard({
               <thead>
                 <tr>
                   {columns.map((column) => {
-                    const { key, header, className } =
-                      typeof column === "string" ? { key: column } : column;
+                    const { key, header, className, sortKey } =
+                      typeof column === "string"
+                        ? { key: column, sortKey: undefined }
+                        : column;
+                    if (sortKey && defaultSort !== undefined) {
+                      return (
+                        <SortableHeader
+                          key={key}
+                          label={header ?? key}
+                          sortKey={sortKey}
+                          defaultKey={defaultSort}
+                          className={cn(headerClass, className)}
+                        />
+                      );
+                    }
                     return (
                       <th
                         key={key}

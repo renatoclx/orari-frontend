@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { ListSearch } from "@/components/shared/ListSearch";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/anamnese/modelos";
 
@@ -25,10 +26,12 @@ type TemplatesToolbarProps = {
 /** Busca por nome, filtro de status e botão de novo modelo. */
 export function TemplatesToolbar({ search, status }: TemplatesToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Troca o status mantendo a busca, e volta para a primeira página.
   function changeStatus(next: string) {
-    const params = new URLSearchParams();
+    // A ordem escolhida no cabeçalho continua.
+    const params = keepSort(searchParams, new URLSearchParams());
     if (search) params.set("q", search);
     if (next !== "all") params.set("status", next);
     const query = params.toString();

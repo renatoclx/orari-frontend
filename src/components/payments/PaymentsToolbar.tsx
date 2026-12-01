@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import {
@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/financeiro";
 
@@ -49,6 +50,7 @@ export function PaymentsToolbar({
   methods,
 }: PaymentsToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const clientSearch = useClientSearch(
     clients,
     filters.client === ALL ? "" : filters.client,
@@ -58,7 +60,11 @@ export function PaymentsToolbar({
 
   // Troca um filtro e volta para a primeira página.
   function change(overrides: Partial<PaymentFiltersState>) {
-    const query = paymentQuery(filters, overrides).toString();
+    // A ordem escolhida no cabeçalho continua.
+    const query = keepSort(
+      searchParams,
+      paymentQuery(filters, overrides),
+    ).toString();
     router.push(query ? `${BASE_PATH}?${query}` : BASE_PATH);
   }
 

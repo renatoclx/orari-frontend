@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { TriangleAlert, X } from "lucide-react";
 import {
   ALL,
@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 type Option = { id: string; name: string };
 
@@ -34,10 +35,15 @@ export function ProductsToolbar({
   suppliers: Option[];
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Troca um filtro mantendo os demais, e volta para a primeira página.
   function change(overrides: Partial<ProductFiltersState>) {
-    const query = productQuery(filters, overrides).toString();
+    // A ordem escolhida no cabeçalho continua.
+    const query = keepSort(
+      searchParams,
+      productQuery(filters, overrides),
+    ).toString();
     router.push(query ? `${PRODUCTS_PATH}?${query}` : PRODUCTS_PATH);
   }
 

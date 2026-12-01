@@ -3,7 +3,8 @@ import { CompaniesToolbar } from "@/components/companies/CompaniesToolbar";
 import { CompanyList } from "@/components/companies/CompanyList";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getCurrentUser } from "@/services/auth.service";
-import { listCompanies } from "@/services/company.service";
+import { listCompanies, COMPANY_SORT_KEYS } from "@/services/company.service";
+import { readSort, sortQuery } from "@/utils/sort";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
@@ -17,7 +18,7 @@ export const COMPANY_STATUS_FILTERS = [
 ] as const;
 
 type CompaniesListPageProps = {
-  /** searchParams da rota (?status= e ?page=). */
+  /** searchParams da rota (?status=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -34,9 +35,12 @@ export async function CompaniesListPage({
     COMPANY_STATUS_FILTERS.find((item) => item.id === searchParams.status) ??
     COMPANY_STATUS_FILTERS[0];
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: razão social A→Z.
+  const sort = readSort(searchParams, COMPANY_SORT_KEYS, "corporateReason");
 
   const result = await listCompanies({
     isActive: filter.isActive,
+    sort,
     page,
     limit: PAGE_SIZE,
   });
@@ -56,7 +60,10 @@ export async function CompaniesListPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={BASE_PATH}
-            query={{ status: filter.id === "todas" ? undefined : filter.id }}
+            query={{
+              status: filter.id === "todas" ? undefined : filter.id,
+              ...sortQuery(sort, "corporateReason"),
+            }}
           />
         }
       />

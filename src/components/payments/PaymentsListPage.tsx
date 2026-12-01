@@ -11,9 +11,14 @@ import { PaymentsSummary } from "@/components/payments/PaymentsSummary";
 import { PaymentsToolbar } from "@/components/payments/PaymentsToolbar";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getCurrentUser } from "@/services/auth.service";
-import { getPaymentSummary, listPayments } from "@/services/payment.service";
+import {
+  getPaymentSummary,
+  listPayments,
+  PAYMENT_SORT_KEYS,
+} from "@/services/payment.service";
 import { listPaymentMethods } from "@/services/payment-method.service";
 import { getPerson, listPeople } from "@/services/people.service";
+import { readSort, sortQuery } from "@/utils/sort";
 import { isDateString, monthBounds, toDateString } from "@/utils/time";
 
 // Itens por página da listagem.
@@ -23,7 +28,7 @@ const BASE_PATH = "/financeiro";
 const LOOKUP_LIMIT = 100;
 
 type PaymentsListPageProps = {
-  /** searchParams da rota (?status=, ?de=, ?ate=, ?periodo=, ?cliente=, ?metodo= e ?page=). */
+  /** searchParams da rota (?status=, ?de=, ?ate=, ?periodo=, ?cliente=, ?metodo=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -55,6 +60,9 @@ export async function PaymentsListPage({
   const clientId = filters.client === ALL ? undefined : filters.client;
   const methodId = filters.method === ALL ? undefined : filters.method;
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: vencimento mais próximo primeiro.
+  const sort = readSort(searchParams, PAYMENT_SORT_KEYS, "dueDate");
+  const keptSort = sortQuery(sort, "dueDate");
 
   // Sem período escolhido, vale o mês atual (no fuso da empresa), mas sem
   // esconder o que precisa ser cobrado: os atrasados de antes e os pendentes
@@ -82,6 +90,7 @@ export async function PaymentsListPage({
         status: filter.status,
         overdue: "overdue" in filter ? filter.overdue : undefined,
         paymentMethodId: methodId,
+        sort,
         page,
         limit: PAGE_SIZE,
       }),
@@ -108,12 +117,12 @@ export async function PaymentsListPage({
     (method) => method.deletedAt === null,
   );
   const query = paymentQuery(filters);
-  const queryObject = Object.fromEntries(query);
+  const queryObject = { ...Object.fromEntries(query), ...keptSort };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <h1 className="text-2xl font-semibold">Contas a receber</h1>
-      <PaymentsSummary summary={summary} filters={filters} />
+      <PaymentsSummary summary={summary} filters={filters} sort={keptSort} />
       <PaymentsToolbar
         filters={filters}
         currentMonth={currentMonth}

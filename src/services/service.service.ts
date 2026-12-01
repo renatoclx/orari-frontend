@@ -3,11 +3,23 @@ import "server-only";
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type { ServiceInput, ServiceItem } from "@/types/service";
+import { appendSort, type SortState } from "@/utils/sort";
 
 // Traz serviços ativos e inativos: o status vem de `isActive`.
+/** Colunas pelas quais a listagem de serviços ordena (as mesmas da API). */
+export const SERVICE_SORT_KEYS = [
+  "name",
+  "price",
+  "duration",
+  "status",
+] as const;
+export type ServiceSortKey = (typeof SERVICE_SORT_KEYS)[number];
+
 type ListServicesParams = {
   /** Busca parcial pelo nome, sem diferenciar acentos nem maiúsculas. */
   name?: string;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<ServiceSortKey>;
   page: number;
   limit: number;
 };
@@ -22,6 +34,8 @@ export function listServices(
   });
   const name = params.name?.trim();
   if (name) query.set("name", name);
+
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<ServiceItem>>(`/services?${query}`);
 }

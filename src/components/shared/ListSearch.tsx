@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { keepSort } from "@/utils/sort";
 
 type ListSearchProps = {
   /** Caminho da listagem (a busca vai para `?q=` dele). */
@@ -32,6 +33,7 @@ export function ListSearch({
   size = "default",
 }: ListSearchProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [value, setValue] = useState(search);
 
   // Parâmetros mantidos, como texto: serve de dependência estável do efeito.
@@ -46,14 +48,15 @@ export function ListSearch({
     if (term === search) return;
 
     const timer = setTimeout(() => {
-      const params = new URLSearchParams(kept);
+      // A ordem escolhida no cabeçalho continua ao buscar.
+      const params = keepSort(searchParams, new URLSearchParams(kept));
       if (term) params.set("q", term);
       const next = params.toString();
       router.replace(next ? `${basePath}?${next}` : basePath);
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [value, search, router, basePath, kept]);
+  }, [value, search, router, basePath, kept, searchParams]);
 
   return (
     <div className={`relative w-full ${size === "lg" ? "" : "sm:w-72"}`}>

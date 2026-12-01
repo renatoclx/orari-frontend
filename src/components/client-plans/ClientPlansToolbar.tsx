@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import { useClientSearch } from "@/components/recurrences/useClientSearch";
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Can } from "@/components/layout/Access";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/pacotes/contratacoes";
 // Valor das opções "Todos": o filtro sai da URL.
@@ -37,6 +38,7 @@ export function ClientPlansToolbar({
   plans,
 }: ClientPlansToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const clientSearch = useClientSearch(
     clients,
     filters.client === ALL ? "" : filters.client,
@@ -44,7 +46,8 @@ export function ClientPlansToolbar({
 
   // Troca um filtro e volta para a primeira página.
   function change(key: keyof Filters, value: string) {
-    const params = new URLSearchParams();
+    // A ordem escolhida no cabeçalho continua.
+    const params = keepSort(searchParams, new URLSearchParams());
     for (const [name, current] of Object.entries({
       ...filters,
       [key]: value,

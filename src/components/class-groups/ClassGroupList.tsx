@@ -283,14 +283,15 @@ export function ClassGroupList({
   return (
     <ListCard
       columns={[
-        "Nome",
-        "Serviço",
-        "Profissional",
+        { key: "Nome", sortKey: "name" },
+        { key: "Serviço", sortKey: "service" },
+        { key: "Profissional", sortKey: "professional" },
         "Dias e horários",
-        "Vagas",
-        "Status",
+        { key: "Vagas", sortKey: "capacity" },
+        { key: "Status", sortKey: "status" },
         "Ações",
       ]}
+      defaultSort="name"
       emptyMessage={
         classGroups.length === 0
           ? filtered

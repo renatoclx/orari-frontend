@@ -8,6 +8,7 @@ import type {
   PersonListItem,
   UpdatePersonInput,
 } from "@/types/people";
+import { appendSort, type SortState } from "@/utils/sort";
 
 // A API devolve pessoas ativas e inativas; o status vem de `deletedAt`.
 type ListPeopleParams = {
@@ -16,9 +17,21 @@ type ListPeopleParams = {
   name?: string;
   /** `true`: só ativas; `false`: só inativas; sem ele, as duas. */
   isActive?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<PeopleSortKey>;
   page: number;
   limit: number;
 };
+
+/** Colunas pelas quais a listagem de pessoas ordena (as mesmas da API). */
+export const PEOPLE_SORT_KEYS = [
+  "name",
+  "document",
+  "birthDate",
+  "profession",
+  "status",
+] as const;
+export type PeopleSortKey = (typeof PEOPLE_SORT_KEYS)[number];
 
 /** Pessoas de um tipo, com busca por nome, status e paginação. */
 export function listPeople(
@@ -34,6 +47,7 @@ export function listPeople(
   if (params.isActive !== undefined) {
     query.set("isActive", String(params.isActive));
   }
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<PersonListItem>>(`/people?${query}`);
 }

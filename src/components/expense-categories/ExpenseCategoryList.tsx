@@ -145,7 +145,12 @@ export function ExpenseCategoryList({
 
   return (
     <ListCard
-      columns={["Nome", "Status", "Ações"]}
+      columns={[
+        { key: "Nome", sortKey: "name" },
+        { key: "Status", sortKey: "status" },
+        "Ações",
+      ]}
+      defaultSort="name"
       emptyMessage={
         categories.length === 0
           ? search

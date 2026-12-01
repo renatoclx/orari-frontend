@@ -12,6 +12,7 @@ import type {
   CommissionItem,
   CommissionSummary,
 } from "@/types/commission";
+import { appendSort, type SortState } from "@/utils/sort";
 
 type CommissionFilters = {
   /** "aaaa-mm-dd"; sem as duas, o mês atual. */
@@ -38,13 +39,28 @@ export function getCommissionSummary(
   );
 }
 
-/** Atendimento a atendimento, do mais recente para o mais antigo. */
+/** Colunas pelas quais a lista de comissões ordena (as mesmas da API). */
+export const COMMISSION_SORT_KEYS = [
+  "date",
+  "client",
+  "service",
+  "base",
+  "amount",
+] as const;
+export type CommissionSortKey = (typeof COMMISSION_SORT_KEYS)[number];
+
+/** Atendimento a atendimento: do mais recente, ou pela coluna escolhida. */
 export function listCommissions(
-  filters: CommissionFilters & { page: number; limit: number },
+  filters: CommissionFilters & {
+    sort?: SortState<CommissionSortKey>;
+    page: number;
+    limit: number;
+  },
 ): Promise<Paginated<CommissionItem>> {
   const query = filtersQuery(filters);
   query.set("page", String(filters.page));
   query.set("limit", String(filters.limit));
+  appendSort(query, filters.sort);
   return apiFetch<Paginated<CommissionItem>>(`/commissions?${query}`);
 }
 

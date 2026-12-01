@@ -8,6 +8,7 @@ import type {
   PaymentStatus,
   PaymentSummary,
 } from "@/types/payment";
+import { appendSort, type SortState } from "@/utils/sort";
 
 // Máximo que a API aceita por página.
 const PAGE_SIZE = 100;
@@ -125,11 +126,17 @@ type PaymentFilters = {
   clientId?: string;
 };
 
+/** Colunas pelas quais a listagem de pagamentos ordena (as mesmas da API). */
+export const PAYMENT_SORT_KEYS = ["dueDate", "amount", "paidAt"] as const;
+export type PaymentSortKey = (typeof PAYMENT_SORT_KEYS)[number];
+
 type ListPaymentsParams = PaymentFilters & {
   status?: PaymentStatus;
   /** `true`: só os pendentes já vencidos. */
   overdue?: boolean;
   paymentMethodId?: string;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, vencimento. */
+  sort?: SortState<PaymentSortKey>;
   page: number;
   limit: number;
 };
@@ -153,6 +160,7 @@ export async function listPayments(
   if (params.dueFrom) query.set("dueFrom", params.dueFrom);
   if (params.dueTo) query.set("dueTo", params.dueTo);
   if (params.includeOpen) query.set("includeOpen", "true");
+  appendSort(query, params.sort);
 
   const result = await apiFetch<Paginated<PaymentItem>>(`/payments?${query}`);
   return { ...result, items: result.items.map(withDueDate) };

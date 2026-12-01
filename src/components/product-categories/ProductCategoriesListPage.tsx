@@ -2,6 +2,7 @@ import { ProductCategoriesToolbar } from "@/components/product-categories/Produc
 import { ProductCategoryList } from "@/components/product-categories/ProductCategoryList";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { listProductCategories } from "@/services/product-category.service";
+import { NAME_STATUS_SORT_KEYS, readSort, sortQuery } from "@/utils/sort";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
@@ -25,9 +26,12 @@ export async function ProductCategoriesListPage({
       ? searchParams.status
       : undefined;
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
+  const sort = readSort(searchParams, NAME_STATUS_SORT_KEYS, "name");
 
   const result = await listProductCategories({
     name: search || undefined,
+    sort,
     isActive: status && status === "active",
     page,
     limit: PAGE_SIZE,
@@ -46,7 +50,11 @@ export async function ProductCategoriesListPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={BASE_PATH}
-            query={{ q: search || undefined, status }}
+            query={{
+              q: search || undefined,
+              status,
+              ...sortQuery(sort, "name"),
+            }}
           />
         }
       />

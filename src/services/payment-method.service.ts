@@ -3,12 +3,19 @@ import "server-only";
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type { PaymentMethodItem } from "@/types/payment-method";
+import {
+  appendSort,
+  type NameStatusSortKey,
+  type SortState,
+} from "@/utils/sort";
 
 type ListPaymentMethodsParams = {
   /** Busca parcial pelo nome, sem diferenciar acentos nem maiúsculas. */
   name?: string;
   /** `true`: só os ativos (ex.: baixa de pagamento). Sem ele, ativos e inativos. */
   isActive?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<NameStatusSortKey>;
   page: number;
   limit: number;
 };
@@ -26,6 +33,8 @@ export function listPaymentMethods(
   if (params.isActive !== undefined) {
     query.set("isActive", String(params.isActive));
   }
+
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<PaymentMethodItem>>(`/payment-methods?${query}`);
 }

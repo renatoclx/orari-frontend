@@ -8,6 +8,17 @@ import type {
   ClassGroupItem,
   ClassGroupUpdate,
 } from "@/types/class-group";
+import { appendSort, type SortState } from "@/utils/sort";
+
+/** Colunas pelas quais a listagem de turmas ordena (as mesmas da API). */
+export const CLASS_GROUP_SORT_KEYS = [
+  "name",
+  "service",
+  "professional",
+  "capacity",
+  "status",
+] as const;
+export type ClassGroupSortKey = (typeof CLASS_GROUP_SORT_KEYS)[number];
 
 type ListClassGroupsParams = {
   /** Busca parcial pelo nome, sem diferenciar acentos nem maiúsculas. */
@@ -16,11 +27,13 @@ type ListClassGroupsParams = {
   isActive?: boolean;
   /** Só as turmas deste serviço. */
   serviceId?: string;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<ClassGroupSortKey>;
   page: number;
   limit: number;
 };
 
-// Turmas da empresa, da mais recente para a mais antiga (só ADMIN).
+// Turmas da empresa, por nome ou pela coluna escolhida (só ADMIN).
 export function listClassGroups(
   params: ListClassGroupsParams,
 ): Promise<Paginated<ClassGroupItem>> {
@@ -33,6 +46,7 @@ export function listClassGroups(
   if (params.isActive !== undefined)
     query.set("isActive", String(params.isActive));
   if (params.serviceId) query.set("serviceId", params.serviceId);
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<ClassGroupItem>>(`/class-groups?${query}`);
 }

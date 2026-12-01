@@ -3,10 +3,11 @@ import { UserList } from "@/components/users/UserList";
 import { UsersToolbar } from "@/components/users/UsersToolbar";
 import { getCurrentUser } from "@/services/auth.service";
 import { listPeople } from "@/services/people.service";
-import { listUsers } from "@/services/user.service";
+import { listUsers, USER_SORT_KEYS } from "@/services/user.service";
 import { canAccess } from "@/utils/access";
 import type { UserType } from "@/types/auth";
 import type { PersonListItem } from "@/types/people";
+import { readSort, sortQuery } from "@/utils/sort";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
@@ -15,7 +16,7 @@ const BASE_PATH = "/usuarios";
 const LINK_LIMIT = 100;
 
 type UsersListPageProps = {
-  /** searchParams da rota (?q= e ?page=). */
+  /** searchParams da rota (?q=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -25,6 +26,8 @@ export async function UsersListPage({ searchParams }: UsersListPageProps) {
   const search =
     typeof searchParams.q === "string" ? searchParams.q.trim() : "";
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
+  const sort = readSort(searchParams, USER_SORT_KEYS, "name");
   // Cacheado na requisição: o layout já o buscou.
   const currentUser = await getCurrentUser();
   // As pessoas do vínculo só são buscadas se a empresa tem a funcionalidade: a API
@@ -34,7 +37,7 @@ export async function UsersListPage({ searchParams }: UsersListPageProps) {
       ? listPeople({ type, isActive: true, page: 1, limit: LINK_LIMIT })
       : Promise.resolve({ items: [] });
   const [result, professionals, employees] = await Promise.all([
-    listUsers({ page, limit: PAGE_SIZE, name: search || undefined }),
+    listUsers({ page, limit: PAGE_SIZE, name: search || undefined, sort }),
     linkable("PROFESSIONAL", "professionals"),
     linkable("EMPLOYEE", "employees"),
   ]);
@@ -78,7 +81,7 @@ export async function UsersListPage({ searchParams }: UsersListPageProps) {
             limit={PAGE_SIZE}
             total={result.total}
             basePath={BASE_PATH}
-            query={{ q: search || undefined }}
+            query={{ q: search || undefined, ...sortQuery(sort, "name") }}
           />
         }
       />

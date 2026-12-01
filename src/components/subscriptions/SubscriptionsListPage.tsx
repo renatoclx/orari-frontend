@@ -4,9 +4,10 @@ import { SubscriptionsToolbar } from "@/components/subscriptions/SubscriptionsTo
 import { SUBSCRIPTION_FILTERS } from "@/components/subscriptions/subscription-filters";
 import { getCurrentUser } from "@/services/auth.service";
 import { listSubscriptions } from "@/services/subscription.service";
+import { readSort } from "@/utils/sort";
 
 type SubscriptionsListPageProps = {
-  /** searchParams da rota (?situacao=). */
+  /** searchParams da rota (?situacao=, ?dir=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -22,7 +23,15 @@ export async function SubscriptionsListPage({
   const filter =
     SUBSCRIPTION_FILTERS.find((item) => item.id === searchParams.situacao) ??
     SUBSCRIPTION_FILTERS[0];
-  const items = (await listSubscriptions()).filter(filter.matches);
+  // Ordem pelo cabeçalho "Empresa": como a lista vem inteira, ordena aqui
+  // mesmo (padrão A→Z), sem diferenciar acentos nem maiúsculas.
+  const sort = readSort(searchParams, ["company"] as const, "company");
+  const items = (await listSubscriptions()).filter(filter.matches).sort(
+    (a, b) =>
+      a.companyName.localeCompare(b.companyName, "pt-BR", {
+        sensitivity: "base",
+      }) * (sort.dir === "desc" ? -1 : 1),
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">

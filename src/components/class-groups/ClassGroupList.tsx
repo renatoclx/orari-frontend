@@ -7,11 +7,15 @@ import {
   EllipsisVertical,
   Eye,
   Pencil,
+  Trash2,
   UserPlus,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { setClassGroupActiveAction } from "@/app/(admin)/class-group-actions";
+import {
+  deleteClassGroupAction,
+  setClassGroupActiveAction,
+} from "@/app/(admin)/class-group-actions";
 import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import { ClassGroupEditDialog } from "@/components/class-groups/ClassGroupEditDialog";
 import { ClassGroupMembersList } from "@/components/class-groups/ClassGroupMembersList";
@@ -79,13 +83,15 @@ type RowHandlers = {
   onDeactivate: (classGroup: ClassGroupItem) => void;
   onActivate: (classGroup: ClassGroupItem) => void;
   onEnroll: (classGroup: ClassGroupItem) => void;
+  onDelete: (classGroup: ClassGroupItem) => void;
   /** Há uma ativação em andamento. */
   busy: boolean;
 };
 
 // Coluna Ações (screen-patterns.md): "Alterar" em destaque; Visualizar,
-// Adicionar alunos e Inativar/Ativar no menu de três pontos. Sem Excluir: a
-// turma é inativada.
+// Adicionar alunos, Inativar/Ativar e, na inativa, Excluir no menu de três
+// pontos. Excluir só vale para a turma sem alunos nem sessões; nas demais, o
+// item fica desabilitado com o motivo.
 function ClassGroupActions({
   classGroup,
   onView,
@@ -93,6 +99,7 @@ function ClassGroupActions({
   onDeactivate,
   onActivate,
   onEnroll,
+  onDelete,
   busy,
 }: { classGroup: ClassGroupItem } & RowHandlers) {
   const label = classGroupLabel(classGroup);
@@ -145,13 +152,30 @@ function ClassGroupActions({
                 Inativar
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem
-                disabled={busy}
-                onSelect={() => onActivate(classGroup)}
-              >
-                <CircleCheck aria-hidden="true" />
-                Ativar
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem
+                  disabled={busy}
+                  onSelect={() => onActivate(classGroup)}
+                >
+                  <CircleCheck aria-hidden="true" />
+                  Ativar
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={!classGroup.deletable}
+                  onSelect={() => onDelete(classGroup)}
+                >
+                  <Trash2 aria-hidden="true" />
+                  {classGroup.deletable ? (
+                    "Excluir"
+                  ) : (
+                    // Desabilitado, mas com o motivo à vista.
+                    <span className="flex flex-col">
+                      Excluir
+                      <span className="text-xs">Tem alunos ou sessões</span>
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              </>
             ))}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -228,6 +252,8 @@ export function ClassGroupList({
   const [viewing, setViewing] = useState<ClassGroupItem | null>(null);
   const [deactivating, setDeactivating] = useState<ClassGroupItem | null>(null);
   const [enrolling, setEnrolling] = useState<ClassGroupItem | null>(null);
+  const [deleting, setDeleting] = useState<ClassGroupItem | null>(null);
+  const [removing, startRemove] = useTransition();
   const [pending, startTransition] = useTransition();
   const [activating, startActivate] = useTransition();
 
@@ -249,6 +275,26 @@ export function ClassGroupList({
         setDeactivating(null);
       } else {
         toast.error("Não foi possível inativar a turma.", {
+          description: result.message,
+        });
+      }
+    });
+  }
+
+  // A API confere de novo os vínculos: um aluno pode ter entrado depois.
+  function confirmDelete() {
+    if (!deleting) return;
+    const target = deleting;
+
+    startRemove(async () => {
+      const result = await deleteClassGroupAction(target.id);
+      if (result.ok) {
+        toast.success("Turma excluída.", {
+          description: classGroupLabel(target),
+        });
+        setDeleting(null);
+      } else {
+        toast.error("Não foi possível excluir a turma.", {
           description: result.message,
         });
       }
@@ -277,20 +323,22 @@ export function ClassGroupList({
     onDeactivate: setDeactivating,
     onActivate: activate,
     onEnroll: setEnrolling,
+    onDelete: setDeleting,
     busy: activating,
   };
 
   return (
     <ListCard
       columns={[
-        "Nome",
-        "Serviço",
-        "Profissional",
+        { key: "Nome", sortKey: "name" },
+        { key: "Serviço", sortKey: "service" },
+        { key: "Profissional", sortKey: "professional" },
         "Dias e horários",
-        "Vagas",
-        "Status",
+        { key: "Vagas", sortKey: "capacity" },
+        { key: "Status", sortKey: "status" },
         "Ações",
       ]}
+      defaultSort="name"
       emptyMessage={
         classGroups.length === 0
           ? filtered
@@ -385,6 +433,19 @@ export function ClassGroupList({
         pendingLabel="Inativando…"
         pending={pending}
         onConfirm={confirmDeactivate}
+      />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title="Excluir turma?"
+        description={`A turma ${deleting ? classGroupLabel(deleting) : ""} será excluída de vez. Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        icon={Trash2}
+        destructive
+        pendingLabel="Excluindo…"
+        pending={removing}
+        onConfirm={confirmDelete}
       />
     </ListCard>
   );

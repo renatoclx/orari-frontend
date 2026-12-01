@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SUBSCRIPTION_FILTERS } from "@/components/subscriptions/subscription-filters";
 import {
   Select,
@@ -9,19 +9,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/assinaturas";
 
 /** Filtro de situação, na URL (o servidor filtra a lista). */
 export function SubscriptionsToolbar({ filter }: { filter: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
+  // Troca a situação mantendo a ordem escolhida no cabeçalho.
   function change(next: string) {
-    router.push(
-      next === SUBSCRIPTION_FILTERS[0].id
-        ? BASE_PATH
-        : `${BASE_PATH}?situacao=${next}`,
-    );
+    const params = keepSort(searchParams, new URLSearchParams());
+    if (next !== SUBSCRIPTION_FILTERS[0].id) params.set("situacao", next);
+    const query = params.toString();
+    router.push(query ? `${BASE_PATH}?${query}` : BASE_PATH);
   }
 
   return (

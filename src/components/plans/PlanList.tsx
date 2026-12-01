@@ -36,6 +36,7 @@ import {
 import type { PlanItem } from "@/types/plan";
 import { formatPrice } from "@/utils/format";
 import { useCan } from "@/components/layout/Access";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type PlanListProps = {
   plans: PlanItem[];
@@ -264,18 +265,30 @@ export function PlanList({ plans, filtered, footer }: PlanListProps) {
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  {[
-                    "Nome",
-                    "Serviços",
-                    "Valor mensal",
-                    "Períodos",
-                    "Status",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {(
+                    [
+                      ["Nome", "name"],
+                      ["Serviços", undefined],
+                      ["Valor mensal", "monthlyPrice"],
+                      ["Períodos", undefined],
+                      ["Status", "status"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="name"
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

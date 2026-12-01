@@ -3,11 +3,18 @@ import "server-only";
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type { PlanInput, PlanItem } from "@/types/plan";
+import { appendSort, type SortState } from "@/utils/sort";
+
+/** Colunas pelas quais a listagem de planos ordena (as mesmas da API). */
+export const PLAN_SORT_KEYS = ["name", "monthlyPrice", "status"] as const;
+export type PlanSortKey = (typeof PLAN_SORT_KEYS)[number];
 
 type ListPlansParams = {
   /** Busca parcial pelo nome, sem diferenciar acentos nem maiúsculas. */
   name?: string;
   isActive?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<PlanSortKey>;
   page: number;
   limit: number;
 };
@@ -25,6 +32,7 @@ export function listPlans(
   if (params.isActive !== undefined) {
     query.set("isActive", String(params.isActive));
   }
+  appendSort(query, params.sort);
   return apiFetch<Paginated<PlanItem>>(`/plans?${query}`);
 }
 

@@ -3,14 +3,15 @@ import { ServicesToolbar } from "@/components/services/ServicesToolbar";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getCurrentUser } from "@/services/auth.service";
 import { canAccess } from "@/utils/access";
-import { listServices } from "@/services/service.service";
+import { listServices, SERVICE_SORT_KEYS } from "@/services/service.service";
+import { readSort, sortQuery } from "@/utils/sort";
 
 // Itens por página da listagem (a API aceita até 100).
 const PAGE_SIZE = 10;
 const BASE_PATH = "/servicos";
 
 type ServicesListPageProps = {
-  /** searchParams da rota (?q= e ?page=). */
+  /** searchParams da rota (?q=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -21,9 +22,11 @@ export async function ServicesListPage({
   const search =
     typeof searchParams.q === "string" ? searchParams.q.trim() : "";
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
+  const sort = readSort(searchParams, SERVICE_SORT_KEYS, "name");
 
   const [result, user] = await Promise.all([
-    listServices({ name: search || undefined, page, limit: PAGE_SIZE }),
+    listServices({ name: search || undefined, sort, page, limit: PAGE_SIZE }),
     getCurrentUser(),
   ]);
   // Comissão é remuneração do profissional: só o ADMIN define (e a API só a
@@ -45,7 +48,7 @@ export async function ServicesListPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={BASE_PATH}
-            query={{ q: search || undefined }}
+            query={{ q: search || undefined, ...sortQuery(sort, "name") }}
           />
         }
       />

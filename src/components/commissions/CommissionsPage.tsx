@@ -24,11 +24,13 @@ import {
   listClosings,
   listCommissionAdvances,
   listCommissions,
+  COMMISSION_SORT_KEYS,
 } from "@/services/commission.service";
 import { listPaymentMethods } from "@/services/payment-method.service";
 import { listPeople } from "@/services/people.service";
 import { MAX_PAGE_SIZE } from "@/utils/fetch-all-pages";
 import { toDateString } from "@/utils/time";
+import { readSort, SORT_PARAM, sortQuery } from "@/utils/sort";
 
 const PAGE_SIZE = 10;
 
@@ -60,6 +62,10 @@ export async function CommissionsPage({
   );
   const query = commissionsQuery(filters, month).toString();
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho; sem clique, o atendimento mais recente primeiro.
+  const sort = searchParams[SORT_PARAM]
+    ? readSort(searchParams, COMMISSION_SORT_KEYS, "date")
+    : undefined;
   const professionalId =
     filters.professional === ALL_PROFESSIONALS
       ? undefined
@@ -79,7 +85,7 @@ export async function CommissionsPage({
   const [summary, list, advances, closings, methods] = await Promise.all([
     getCommissionSummary(params),
     professionalId
-      ? listCommissions({ ...params, page, limit: PAGE_SIZE })
+      ? listCommissions({ ...params, sort, page, limit: PAGE_SIZE })
       : Promise.resolve(null),
     professionalId
       ? listCommissionAdvances({
@@ -173,7 +179,10 @@ export async function CommissionsPage({
                 limit={PAGE_SIZE}
                 total={list.total}
                 basePath={COMMISSIONS_PATH}
-                query={Object.fromEntries(new URLSearchParams(query))}
+                query={{
+                  ...Object.fromEntries(new URLSearchParams(query)),
+                  ...(sort && sortQuery(sort, "")),
+                }}
               />
             }
           />

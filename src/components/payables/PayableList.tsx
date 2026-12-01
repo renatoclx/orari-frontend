@@ -38,6 +38,7 @@ import {
 import type { PayableItem } from "@/types/payable";
 import type { PaymentMethodItem } from "@/types/payment-method";
 import { formatDateOnly, formatPrice } from "@/utils/format";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type PayableListProps = {
   payables: PayableItem[];
@@ -315,20 +316,33 @@ export function PayableList({
                   <th scope="col" className={`${headerClass} w-10`}>
                     <span className="sr-only">Selecionar</span>
                   </th>
-                  {[
-                    "Vencimento",
-                    "Descrição",
-                    "Favorecido",
-                    "Categoria",
-                    "Valor",
-                    "Status",
-                    "Pago em",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {/* Sem coluna padrão: sem clique, a ordem é a da situação. */}
+                  {(
+                    [
+                      ["Vencimento", "dueDate"],
+                      ["Descrição", "description"],
+                      ["Favorecido", "payee"],
+                      ["Categoria", "category"],
+                      ["Valor", "amount"],
+                      ["Status", undefined],
+                      ["Pago em", "paidAt"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey=""
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

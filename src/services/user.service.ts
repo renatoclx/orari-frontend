@@ -8,6 +8,7 @@ import type {
   UpdateUserInput,
   UserListItem,
 } from "@/types/user";
+import { appendSort, type SortState } from "@/utils/sort";
 
 // A API devolve ativos e inativos (status pelo deletedAt); o ADMIN não vê SUPER_ADMIN.
 type ListUsersParams = {
@@ -15,9 +16,15 @@ type ListUsersParams = {
   limit: number;
   /** Busca parcial pelo nome. */
   name?: string;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<UserSortKey>;
 };
 
-// Usuários da empresa, do mais recente para o mais antigo, com paginação.
+/** Colunas pelas quais a listagem de usuários ordena (as mesmas da API). */
+export const USER_SORT_KEYS = ["name", "email", "status"] as const;
+export type UserSortKey = (typeof USER_SORT_KEYS)[number];
+
+// Usuários da empresa, por nome (ou pela coluna escolhida), com paginação.
 export function listUsers(
   params: ListUsersParams,
 ): Promise<Paginated<UserListItem>> {
@@ -26,6 +33,7 @@ export function listUsers(
     limit: String(params.limit),
   });
   if (params.name) query.set("name", params.name);
+  appendSort(query, params.sort);
 
   return apiFetch<Paginated<UserListItem>>(`/users?${query}`);
 }

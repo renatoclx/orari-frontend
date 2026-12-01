@@ -2,6 +2,7 @@ import { PaymentList } from "@/components/payments/PaymentList";
 import {
   ALL,
   DEFAULT_PAYMENT_FILTER,
+  isDefaultPeriod,
   PAYMENT_FILTERS,
   paymentQuery,
   type PaymentFiltersState,
@@ -10,10 +11,15 @@ import { PaymentsSummary } from "@/components/payments/PaymentsSummary";
 import { PaymentsToolbar } from "@/components/payments/PaymentsToolbar";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getCurrentUser } from "@/services/auth.service";
-import { getPaymentSummary, listPayments } from "@/services/payment.service";
+import {
+  getPaymentSummary,
+  listPayments,
+  PAYMENT_SORT_KEYS,
+} from "@/services/payment.service";
 import { listPaymentMethods } from "@/services/payment-method.service";
 import { getPerson, listPeople } from "@/services/people.service";
-import { isDateString } from "@/utils/time";
+import { readSort, sortQuery } from "@/utils/sort";
+import { isDateString, monthBounds, toDateString } from "@/utils/time";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
@@ -22,7 +28,7 @@ const BASE_PATH = "/financeiro";
 const LOOKUP_LIMIT = 100;
 
 type PaymentsListPageProps = {
-  /** searchParams da rota (?status=, ?de=, ?ate=, ?cliente=, ?metodo= e ?page=). */
+  /** searchParams da rota (?status=, ?de=, ?ate=, ?periodo=, ?cliente=, ?metodo=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -42,30 +48,49 @@ export async function PaymentsListPage({
   const filter =
     PAYMENT_FILTERS.find((item) => item.id === searchParams.status) ??
     PAYMENT_FILTERS.find((item) => item.id === DEFAULT_PAYMENT_FILTER)!;
+  const allPeriod = searchParams.periodo === "todos";
   const filters: PaymentFiltersState = {
     status: filter.id,
-    from: date(searchParams.de),
-    to: date(searchParams.ate),
+    from: allPeriod ? "" : date(searchParams.de),
+    to: allPeriod ? "" : date(searchParams.ate),
+    allPeriod,
     client: text(searchParams.cliente) || ALL,
     method: text(searchParams.metodo) || ALL,
   };
   const clientId = filters.client === ALL ? undefined : filters.client;
   const methodId = filters.method === ALL ? undefined : filters.method;
   const page = Math.max(1, Number(searchParams.page) || 1);
-  const period = {
-    clientId,
-    dueFrom: filters.from || undefined,
-    dueTo: filters.to || undefined,
-  };
+  // Ordem pelo cabeçalho da coluna; padrão: vencimento mais próximo primeiro.
+  const sort = readSort(searchParams, PAYMENT_SORT_KEYS, "dueDate");
+  const keptSort = sortQuery(sort, "dueDate");
 
-  const [{ company }, result, summary, methods, clients, filteredClient] =
-    await Promise.all([
-      getCurrentUser(),
+  // Sem período escolhido, vale o mês atual (no fuso da empresa), mas sem
+  // esconder o que precisa ser cobrado: os atrasados de antes e os pendentes
+  // sem vencimento continuam (includeOpen).
+  const { company } = await getCurrentUser();
+  const currentMonth = monthBounds(toDateString(renderedAt, company.timezone));
+  const defaultPeriod = isDefaultPeriod(filters);
+  const period = defaultPeriod
+    ? {
+        clientId,
+        dueFrom: currentMonth.from,
+        dueTo: currentMonth.to,
+        includeOpen: true,
+      }
+    : {
+        clientId,
+        dueFrom: filters.from || undefined,
+        dueTo: filters.to || undefined,
+      };
+
+  const [result, summary, methods, clients, filteredClient] = await Promise.all(
+    [
       listPayments({
         ...period,
         status: filter.status,
         overdue: "overdue" in filter ? filter.overdue : undefined,
         paymentMethodId: methodId,
+        sort,
         page,
         limit: PAGE_SIZE,
       }),
@@ -74,7 +99,8 @@ export async function PaymentsListPage({
       listPeople({ type: "CLIENT", page: 1, limit: LOOKUP_LIMIT }),
       // O cliente filtrado pode não estar entre os primeiros: busca o nome.
       clientId ? getPerson(clientId).catch(() => undefined) : undefined,
-    ]);
+    ],
+  );
 
   const clientOptions = clients.items
     .filter((client) => client.deletedAt === null)
@@ -91,14 +117,15 @@ export async function PaymentsListPage({
     (method) => method.deletedAt === null,
   );
   const query = paymentQuery(filters);
-  const queryObject = Object.fromEntries(query);
+  const queryObject = { ...Object.fromEntries(query), ...keptSort };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <h1 className="text-2xl font-semibold">Contas a receber</h1>
-      <PaymentsSummary summary={summary} filters={filters} />
+      <PaymentsSummary summary={summary} filters={filters} sort={keptSort} />
       <PaymentsToolbar
         filters={filters}
+        currentMonth={currentMonth}
         clients={clientOptions}
         methods={methods.items.map((method) => ({
           id: method.id,

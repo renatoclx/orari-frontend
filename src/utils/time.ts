@@ -59,6 +59,18 @@ export function shiftDateString(value: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Primeiro e último dia do mês de uma data de calendário ("2026-02-10" → 01 a 28). */
+export function monthBounds(value: string): { from: string; to: string } {
+  const [year, month] = value.split("-").map(Number);
+  // Dia 0 do mês seguinte é o último dia deste.
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const prefix = value.slice(0, 7);
+  return {
+    from: `${prefix}-01`,
+    to: `${prefix}-${String(last).padStart(2, "0")}`,
+  };
+}
+
 /** Dia da semana de uma data de calendário. */
 export function weekDayOf(value: string): WeekDay {
   return WEEK_DAYS[new Date(`${value}T00:00:00Z`).getUTCDay()];

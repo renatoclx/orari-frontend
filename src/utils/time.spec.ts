@@ -4,6 +4,7 @@ import {
   formatLongDate,
   isDateString,
   minutesToTime,
+  monthBounds,
   shiftDateString,
   timeToMinutes,
   toDateString,
@@ -199,5 +200,23 @@ describe("formatLongDate", () => {
     expect(formatLongDate(new Date("2026-10-15T01:00:00Z"))).toBe(
       "Quarta-feira, 14 de outubro",
     );
+  });
+});
+
+describe("monthBounds", () => {
+  it("vai do dia 1 ao último dia do mês", () => {
+    expect(monthBounds("2026-12-01")).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    expect(monthBounds("2026-11-15")).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+  });
+
+  it("respeita fevereiro e o ano bissexto", () => {
+    expect(monthBounds("2026-02-10").to).toBe("2026-02-28");
+    expect(monthBounds("2028-02-10").to).toBe("2028-02-29");
   });
 });

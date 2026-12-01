@@ -56,15 +56,17 @@ export function CommissionList({
       // Sem nada clicável nas linhas: a área com rolagem recebe foco.
       scrollLabel="Comissões por atendimento"
       columns={[
-        "Data",
-        "Cliente",
-        "Serviço",
-        "Base",
+        { key: "Data", sortKey: "date" },
+        { key: "Cliente", sortKey: "client" },
+        { key: "Serviço", sortKey: "service" },
+        { key: "Base", sortKey: "base" },
         "Regra",
-        "Comissão",
+        { key: "Comissão", sortKey: "amount" },
         "Cliente pagou",
         "Situação",
       ]}
+      // Sem coluna padrão: sem clique, o atendimento mais recente primeiro.
+      defaultSort=""
       emptyMessage={
         items.length > 0
           ? undefined

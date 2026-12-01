@@ -19,6 +19,7 @@ import {
   PEOPLE_KINDS,
   type PeopleKind,
 } from "@/components/people/people-kinds";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 import { PersonAvatar } from "@/components/shared/PersonAvatar";
 import { EmptyValue } from "@/components/shared/EmptyValue";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -249,32 +250,47 @@ function PersonTable({
     <table className="hidden w-full text-left text-sm md:table">
       <thead>
         <tr>
-          <th scope="col" className={headerClass}>
-            Nome
-          </th>
+          <SortableHeader
+            label="Nome"
+            sortKey="name"
+            defaultKey="name"
+            className={headerClass}
+          />
           <th scope="col" className={headerClass}>
             Celular
           </th>
-          <th scope="col" className={headerClass}>
-            {supplier ? "CPF/CNPJ" : "CPF"}
-          </th>
+          <SortableHeader
+            label={supplier ? "CPF/CNPJ" : "CPF"}
+            sortKey="document"
+            defaultKey="name"
+            className={headerClass}
+          />
           {supplier ? (
             <th scope="col" className={`${headerClass} hidden lg:table-cell`}>
               Categoria principal
             </th>
           ) : (
             <>
-              <th scope="col" className={`${headerClass} hidden xl:table-cell`}>
-                Data de nascimento
-              </th>
-              <th scope="col" className={`${headerClass} hidden lg:table-cell`}>
-                Profissão
-              </th>
+              <SortableHeader
+                label="Data de nascimento"
+                sortKey="birthDate"
+                defaultKey="name"
+                className={`${headerClass} hidden xl:table-cell`}
+              />
+              <SortableHeader
+                label="Profissão"
+                sortKey="profession"
+                defaultKey="name"
+                className={`${headerClass} hidden lg:table-cell`}
+              />
             </>
           )}
-          <th scope="col" className={headerClass}>
-            Status
-          </th>
+          <SortableHeader
+            label="Status"
+            sortKey="status"
+            defaultKey="name"
+            className={headerClass}
+          />
           <th scope="col" className={`${headerClass}`}>
             Ações
           </th>

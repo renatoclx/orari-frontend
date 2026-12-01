@@ -5,11 +5,14 @@ import { CalendarDays } from "lucide-react";
 import { ptBR } from "react-day-picker/locale";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { maskDate, parseBrDate } from "@/utils/masks";
 
 type DatePickerProps = {
   id: string;
@@ -40,8 +43,16 @@ function toIsoDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// Campo de data com calendário. O valor vai no formulário como "aaaa-mm-dd"
-// (campo oculto), o formato que a API espera.
+// Data local como "dd/mm/aaaa", o que aparece no campo.
+const formatBr = (date: Date) => new Intl.DateTimeFormat("pt-BR").format(date);
+
+/**
+ * Campo de data digitável (dd/mm/aaaa, as barras entram sozinhas) ou pelo
+ * calendário do ícone. O valor vai no formulário como "aaaa-mm-dd" (campo
+ * oculto), o formato que a API espera. A data só vale completa, existente e
+ * dentro dos limites; enquanto não, a borda fica vermelha e, ao sair do campo,
+ * o texto volta à última data válida.
+ */
 export function DatePicker({
   id,
   name,
@@ -54,38 +65,75 @@ export function DatePicker({
   const [date, setDate] = useState<Date | undefined>(() =>
     parseIsoDate(initialValue),
   );
+  const [text, setText] = useState(() => (date ? formatBr(date) : ""));
   const [open, setOpen] = useState(false);
+
+  // Os limites comparam só o dia: minDate/maxDate podem vir com horário.
+  const inRange = (value: Date) =>
+    (!minDate || toIsoDate(value) >= toIsoDate(minDate)) &&
+    (!maxDate || toIsoDate(value) <= toIsoDate(maxDate));
+
+  const typed = parseBrDate(text);
+  const invalid = text !== "" && (!typed || !inRange(typed));
+
+  // Guarda a data e avisa quem usa só quando ela muda de fato (os filtros
+  // trocam a URL a cada aviso).
+  function commit(next: Date | undefined) {
+    const changed =
+      (next ? toIsoDate(next) : "") !== (date ? toIsoDate(date) : "");
+    setDate(next);
+    if (changed) onValueChange?.(next ? toIsoDate(next) : "");
+  }
+
+  function handleType(value: string) {
+    const masked = maskDate(value);
+    setText(masked);
+    if (masked === "") return commit(undefined);
+    const parsed = parseBrDate(masked);
+    if (parsed && inRange(parsed)) commit(parsed);
+  }
 
   return (
     <>
       <input type="hidden" name={name} value={date ? toIsoDate(date) : ""} />
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            id={id}
-            type="button"
-            variant="outline"
-            className="w-full justify-between bg-transparent px-2.5 font-normal"
-          >
-            <span className={date ? undefined : "text-muted-foreground"}>
-              {date
-                ? new Intl.DateTimeFormat("pt-BR").format(date)
-                : placeholder}
-            </span>
-            <CalendarDays
-              className="size-4 text-muted-foreground"
-              aria-hidden="true"
+        <PopoverAnchor asChild>
+          <div className="relative">
+            <Input
+              id={id}
+              value={text}
+              onChange={(event) => handleType(event.target.value)}
+              onBlur={() => {
+                if (invalid) setText(date ? formatBr(date) : "");
+              }}
+              placeholder={placeholder}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={10}
+              aria-invalid={invalid || undefined}
+              className="pr-10"
             />
-          </Button>
-        </PopoverTrigger>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-1 right-1 text-muted-foreground"
+                aria-label="Abrir calendário"
+              >
+                <CalendarDays aria-hidden="true" />
+              </Button>
+            </PopoverTrigger>
+          </div>
+        </PopoverAnchor>
         <PopoverContent align="start" className="w-auto p-2">
           <Calendar
             mode="single"
             selected={date}
             onSelect={(selected) => {
-              setDate(selected);
+              setText(selected ? formatBr(selected) : "");
+              commit(selected);
               setOpen(false);
-              onValueChange?.(selected ? toIsoDate(selected) : "");
             }}
             locale={ptBR}
             // Datas futuras (agendamento): navega mês a mês, a partir de hoje.

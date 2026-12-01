@@ -207,13 +207,14 @@ export function UserList({
   return (
     <ListCard
       columns={[
-        "Nome",
-        "E-mail",
+        { key: "Nome", sortKey: "name" },
+        { key: "E-mail", sortKey: "email" },
         "Tipo de usuário",
         "Função",
-        "Status",
+        { key: "Status", sortKey: "status" },
         "Ações",
       ]}
+      defaultSort="name"
       emptyMessage={
         users.length === 0
           ? search

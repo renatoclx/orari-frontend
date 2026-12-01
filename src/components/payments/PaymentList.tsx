@@ -21,6 +21,7 @@ import type { PaymentItem } from "@/types/payment";
 import type { PaymentMethodItem } from "@/types/payment-method";
 import { formatDateOnly, formatPrice } from "@/utils/format";
 import { toDateString } from "@/utils/time";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type PaymentListProps = {
   payments: PaymentItem[];
@@ -247,19 +248,31 @@ export function PaymentList({
                   <th scope="col" className={`${headerClass} w-10`}>
                     <span className="sr-only">Selecionar</span>
                   </th>
-                  {[
-                    "Vencimento",
-                    "Cliente",
-                    "Descrição",
-                    "Valor",
-                    "Status",
-                    "Pago em",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {(
+                    [
+                      ["Vencimento", "dueDate"],
+                      ["Cliente", undefined],
+                      ["Descrição", undefined],
+                      ["Valor", "amount"],
+                      ["Status", undefined],
+                      ["Pago em", "paidAt"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="dueDate"
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

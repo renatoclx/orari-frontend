@@ -8,6 +8,7 @@ import type {
   ClientPlanStatus,
   NewClientPlanInput,
 } from "@/types/client-plan";
+import { appendSort, type SortState } from "@/utils/sort";
 
 // A API devolve as datas de calendário como instante à meia-noite UTC e as
 // agendas em `recurringAppointments`; a tela usa "aaaa-mm-dd" e `schedules`.
@@ -36,15 +37,26 @@ function toItem({
   };
 }
 
+/** Colunas pelas quais a listagem de contratações ordena (as mesmas da API). */
+export const CLIENT_PLAN_SORT_KEYS = [
+  "client",
+  "plan",
+  "period",
+  "total",
+] as const;
+export type ClientPlanSortKey = (typeof CLIENT_PLAN_SORT_KEYS)[number];
+
 type ListClientPlansParams = {
   clientId?: string;
   planId?: string;
   status?: ClientPlanStatus;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, cliente A→Z. */
+  sort?: SortState<ClientPlanSortKey>;
   page: number;
   limit: number;
 };
 
-/** Contratações, da mais recente para a mais antiga. */
+/** Contratações, pelo cliente A→Z (a mais recente primeiro) ou pela coluna escolhida. */
 export async function listClientPlans(
   params: ListClientPlansParams,
 ): Promise<Paginated<ClientPlanItem>> {
@@ -55,6 +67,7 @@ export async function listClientPlans(
   if (params.clientId) query.set("clientId", params.clientId);
   if (params.planId) query.set("planId", params.planId);
   if (params.status) query.set("status", params.status);
+  appendSort(query, params.sort);
 
   const result = await apiFetch<Paginated<ClientPlanResponse>>(
     `/client-plans?${query}`,

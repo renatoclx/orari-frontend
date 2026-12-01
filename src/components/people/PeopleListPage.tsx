@@ -3,7 +3,8 @@ import { PersonList } from "@/components/people/PersonList";
 import type { PeopleKind } from "@/components/people/people-kinds";
 import { TablePagination } from "@/components/shared/TablePagination";
 import { getCurrentUser } from "@/services/auth.service";
-import { listPeople } from "@/services/people.service";
+import { listPeople, PEOPLE_SORT_KEYS } from "@/services/people.service";
+import { readSort, sortQuery } from "@/utils/sort";
 import { canAccess } from "@/utils/access";
 
 // Itens por página da listagem (a API aceita até 100).
@@ -11,7 +12,7 @@ const PAGE_SIZE = 10;
 
 type PeopleListPageProps = {
   kind: PeopleKind;
-  /** searchParams da rota (?q=, ?status= e ?page=). */
+  /** searchParams da rota (?q=, ?status=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
 };
 
@@ -28,12 +29,16 @@ export async function PeopleListPage({
       ? searchParams.status
       : undefined;
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
+  const sort = readSort(searchParams, PEOPLE_SORT_KEYS, "name");
+  const keptSort = sortQuery(sort, "name");
 
   const [result, user] = await Promise.all([
     listPeople({
       type: kind.type,
       name: search || undefined,
       isActive: status && status === "active",
+      sort,
       page,
       limit: PAGE_SIZE,
     }),
@@ -61,7 +66,7 @@ export async function PeopleListPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={kind.path}
-            query={{ q: search || undefined, status }}
+            query={{ q: search || undefined, status, ...keptSort }}
           />
         }
       />

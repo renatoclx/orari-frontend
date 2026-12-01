@@ -7,6 +7,7 @@ import type {
   CreateCompanyInput,
   UpdateCompanyInput,
 } from "@/types/company";
+import { appendSort, type SortState } from "@/utils/sort";
 
 /** Dados cadastrais da empresa (o ADMIN só lê a própria). */
 export function getCompany(id: string): Promise<Company> {
@@ -34,14 +35,26 @@ export async function removeCompanyLogo(): Promise<void> {
   await apiFetch("/companies/me/logo", { method: "DELETE" });
 }
 
+/** Colunas pelas quais a listagem de empresas ordena (as mesmas da API). */
+export const COMPANY_SORT_KEYS = [
+  "corporateReason",
+  "fantasyName",
+  "document",
+  "subdomain",
+  "status",
+] as const;
+export type CompanySortKey = (typeof COMPANY_SORT_KEYS)[number];
+
 type ListCompaniesParams = {
   /** Só o SUPER_ADMIN filtra por status; sem ele, ativas e inativas. */
   isActive?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, razão social A→Z. */
+  sort?: SortState<CompanySortKey>;
   page: number;
   limit: number;
 };
 
-/** Empresas da plataforma, da mais recente para a mais antiga (só o SUPER_ADMIN vê todas). */
+/** Empresas da plataforma, pela razão social ou pela coluna escolhida (só o SUPER_ADMIN vê todas). */
 export function listCompanies(
   params: ListCompaniesParams,
 ): Promise<Paginated<Company>> {
@@ -53,6 +66,7 @@ export function listCompanies(
     query.set("isActive", String(params.isActive));
   }
 
+  appendSort(query, params.sort);
   return apiFetch<Paginated<Company>>(`/companies?${query}`);
 }
 

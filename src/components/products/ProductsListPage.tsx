@@ -17,10 +17,11 @@ import { listExpenseCategories } from "@/services/expense-category.service";
 import { listPaymentMethods } from "@/services/payment-method.service";
 import { listPeople } from "@/services/people.service";
 import { listProductCategories } from "@/services/product-category.service";
-import { listProducts } from "@/services/product.service";
+import { listProducts, PRODUCT_SORT_KEYS } from "@/services/product.service";
 import type { CurrentUser } from "@/types/auth";
 import { canAccess } from "@/utils/access";
 import { toDateString } from "@/utils/time";
+import { readSort, sortQuery } from "@/utils/sort";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
@@ -28,7 +29,7 @@ const PAGE_SIZE = 10;
 const LOOKUP_LIMIT = 100;
 
 type ProductsListPageProps = {
-  /** searchParams da rota (?q=, ?categoria=, ?fornecedor=, ?status= e ?page=). */
+  /** searchParams da rota (?q=, ?categoria=, ?fornecedor=, ?status=, ?ordem=, ?dir= e ?page=). */
   searchParams: Record<string, string | string[] | undefined>;
   /** Quem está logado: o acesso da empresa e o fuso. */
   user: CurrentUser;
@@ -44,6 +45,8 @@ export async function ProductsListPage({
 }: ProductsListPageProps) {
   const filters = readProductFilters(searchParams);
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
+  const sort = readSort(searchParams, PRODUCT_SORT_KEYS, "name");
 
   // A compra só lança conta a pagar com o Contas a pagar (e as categorias
   // de despesa) no plano; "Já está paga" pede os métodos de pagamento.
@@ -54,7 +57,12 @@ export async function ProductsListPage({
 
   const [result, categories, suppliers, expenseCategories, methods] =
     await Promise.all([
-      listProducts({ ...productApiFilters(filters), page, limit: PAGE_SIZE }),
+      listProducts({
+        ...productApiFilters(filters),
+        sort,
+        page,
+        limit: PAGE_SIZE,
+      }),
       // Todas as categorias, inclusive as inativas: produtos antigos ainda usam.
       listProductCategories({ page: 1, limit: LOOKUP_LIMIT }),
       // Sem Fornecedores na empresa, a lista vem vazia (a API recusaria).
@@ -125,7 +133,7 @@ export async function ProductsListPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={PRODUCTS_PATH}
-            query={query}
+            query={{ ...query, ...sortQuery(sort, "name") }}
           />
         }
       />

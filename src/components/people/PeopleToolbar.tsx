@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { PeopleKind } from "@/components/people/people-kinds";
 import { ListSearch } from "@/components/shared/ListSearch";
@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Can } from "@/components/layout/Access";
+import { keepSort } from "@/utils/sort";
 
 type PeopleToolbarProps = {
   kind: PeopleKind;
@@ -26,10 +27,12 @@ type PeopleToolbarProps = {
 /** Busca por nome, filtro de status e botão de novo cadastro do tipo de pessoa. */
 export function PeopleToolbar({ kind, search, status }: PeopleToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Troca o status mantendo a busca, e volta para a primeira página.
   function changeStatus(next: string) {
-    const params = new URLSearchParams();
+    // A ordem escolhida no cabeçalho continua.
+    const params = keepSort(searchParams, new URLSearchParams());
     if (search) params.set("q", search);
     if (next !== "all") params.set("status", next);
     const query = params.toString();

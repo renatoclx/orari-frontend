@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import {
   ALL_PROFESSIONALS,
@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 type CommissionsToolbarProps = {
   filters: CommissionFilters;
@@ -36,9 +37,14 @@ export function CommissionsToolbar({
   professionals,
 }: CommissionsToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   function change(overrides: Partial<CommissionFilters>) {
-    const query = commissionsQuery(filters, month, overrides).toString();
+    // A ordem escolhida no cabeçalho continua.
+    const query = keepSort(
+      searchParams,
+      commissionsQuery(filters, month, overrides),
+    ).toString();
     router.push(query ? `${COMMISSIONS_PATH}?${query}` : COMMISSIONS_PATH);
   }
 

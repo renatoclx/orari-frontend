@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import {
   ALL,
@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 type Option = { id: string; name: string };
 
@@ -38,11 +39,16 @@ export function PayablesToolbar({
   categories: Option[];
 }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   // O vencimento filtra também o que ainda vai vencer.
   const maxDate = new Date(new Date().getFullYear() + 5, 11, 31);
 
   function change(overrides: Partial<PayableFiltersState>) {
-    const query = payableQuery(filters, overrides).toString();
+    // A ordem escolhida no cabeçalho continua.
+    const query = keepSort(
+      searchParams,
+      payableQuery(filters, overrides),
+    ).toString();
     router.push(query ? `${PAYABLES_PATH}?${query}` : PAYABLES_PATH);
   }
 

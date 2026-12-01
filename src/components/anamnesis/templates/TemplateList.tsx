@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { TemplateItem } from "@/types/anamnesis";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type TemplateListProps = {
   templates: TemplateItem[];
@@ -205,8 +206,24 @@ export function TemplateList({
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  {["Nome", "Perguntas", "Versão", "Status", "Ações"].map(
-                    (title) => (
+                  {(
+                    [
+                      ["Nome", "name"],
+                      ["Perguntas", undefined],
+                      ["Versão", undefined],
+                      ["Status", "status"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="name"
+                        className={headerClass}
+                      />
+                    ) : (
                       <th key={title} scope="col" className={headerClass}>
                         {title}
                       </th>

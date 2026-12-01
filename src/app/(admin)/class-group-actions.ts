@@ -13,6 +13,7 @@ import { isUuid } from "@/lib/uuid";
 import { getCurrentUser } from "@/services/auth.service";
 import {
   createClassGroup,
+  deleteClassGroup,
   listClassGroupMembers,
   listClassGroups,
   updateClassGroup,
@@ -100,6 +101,22 @@ export async function setClassGroupActiveAction(
 
   try {
     await updateClassGroup(id, { isActive });
+  } catch (error) {
+    return failureFrom(error);
+  }
+
+  revalidatePath(BASE_PATH);
+  return { ok: true };
+}
+
+/** Exclui a turma inativa sem vínculos (a API confere e responde 409 se não puder). */
+export async function deleteClassGroupAction(
+  id: string,
+): Promise<ClassGroupActionResult> {
+  if (!isUuid(id)) return { ok: false, message: "Turma não encontrada." };
+
+  try {
+    await deleteClassGroup(id);
   } catch (error) {
     return failureFrom(error);
   }

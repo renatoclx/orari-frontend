@@ -37,6 +37,7 @@ import {
 import { UserFormDialog } from "@/components/users/UserFormDialog";
 import type { Company } from "@/types/company";
 import { documentLabel, formatDateOnly, formatDocument } from "@/utils/format";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type CompanyListProps = {
   companies: Company[];
@@ -284,18 +285,30 @@ export function CompanyList({
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  {[
-                    "Razão social",
-                    "Nome fantasia",
-                    "Documento",
-                    "Subdomínio",
-                    "Status",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {(
+                    [
+                      ["Razão social", "corporateReason"],
+                      ["Nome fantasia", "fantasyName"],
+                      ["Documento", "document"],
+                      ["Subdomínio", "subdomain"],
+                      ["Status", "status"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="corporateReason"
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

@@ -289,14 +289,15 @@ export function ProductList({
   return (
     <ListCard
       columns={[
-        "Produto",
-        "Categoria",
-        "Preço de venda",
-        "Margem",
-        "Estoque",
-        "Status",
+        { key: "Produto", sortKey: "name" },
+        { key: "Categoria", sortKey: "category" },
+        { key: "Preço de venda", sortKey: "salePrice" },
+        { key: "Margem", sortKey: "margin" },
+        { key: "Estoque", sortKey: "stock" },
+        { key: "Status", sortKey: "status" },
         "Ações",
       ]}
+      defaultSort="name"
       emptyMessage={
         products.length === 0
           ? filtered

@@ -19,11 +19,13 @@ import {
   getPayableCommissions,
   getPayableSummary,
   listPayables,
+  PAYABLE_SORT_KEYS,
 } from "@/services/payable.service";
 import { listPaymentMethods } from "@/services/payment-method.service";
 import { listPeople } from "@/services/people.service";
 import { canAccess } from "@/utils/access";
 import { toDateString } from "@/utils/time";
+import { readSort, SORT_PARAM, sortQuery } from "@/utils/sort";
 
 const PAGE_SIZE = 10;
 // Máximo da API por página: favorecidos, categorias e métodos cabem numa só.
@@ -41,6 +43,11 @@ export async function PayablesPage({
 }) {
   const filters = readPayableFilters(searchParams);
   const page = Math.max(1, Number(searchParams.page) || 1);
+  // Ordem pelo cabeçalho; sem clique, vale a da API (pagas da mais recente,
+  // as demais do vencimento mais próximo), sem coluna marcada.
+  const sort = searchParams[SORT_PARAM]
+    ? readSort(searchParams, PAYABLE_SORT_KEYS, "dueDate")
+    : undefined;
   const params = {
     payeeId: filters.payee === ALL ? undefined : filters.payee,
     categoryId: filters.category === ALL ? undefined : filters.category,
@@ -69,7 +76,7 @@ export async function PayablesPage({
 
   const [result, summary, suppliers, professionals, methods, commissions] =
     await Promise.all([
-      listPayables({ ...params, status: api, page, limit: PAGE_SIZE }),
+      listPayables({ ...params, status: api, sort, page, limit: PAGE_SIZE }),
       getPayableSummary(params),
       lookupIfAllowed(user.access, "suppliers", () =>
         listPeople({
@@ -171,7 +178,10 @@ export async function PayablesPage({
             limit={PAGE_SIZE}
             total={result.total}
             basePath={PAYABLES_PATH}
-            query={Object.fromEntries(query)}
+            query={{
+              ...Object.fromEntries(query),
+              ...(sort && sortQuery(sort, "")),
+            }}
           />
         }
       />

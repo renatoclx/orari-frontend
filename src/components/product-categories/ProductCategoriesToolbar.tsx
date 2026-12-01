@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { ProductCategoryFormDialog } from "@/components/product-categories/ProductCategoryFormDialog";
 import { Can } from "@/components/layout/Access";
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { keepSort } from "@/utils/sort";
 
 const BASE_PATH = "/produtos/categorias";
 
@@ -30,11 +31,13 @@ export function ProductCategoriesToolbar({
   status,
 }: ProductCategoriesToolbarProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [creating, setCreating] = useState(false);
 
   // Troca a situação mantendo a busca, e volta para a primeira página.
   function changeStatus(next: string) {
-    const params = new URLSearchParams();
+    // A ordem escolhida no cabeçalho continua.
+    const params = keepSort(searchParams, new URLSearchParams());
     if (search) params.set("q", search);
     if (next !== "all") params.set("status", next);
     const query = params.toString();

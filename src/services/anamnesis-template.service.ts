@@ -7,11 +7,18 @@ import type {
   TemplateItem,
   TemplateUpdateInput,
 } from "@/types/anamnesis";
+import {
+  appendSort,
+  type NameStatusSortKey,
+  type SortState,
+} from "@/utils/sort";
 
 type ListTemplatesParams = {
   /** Busca parcial pelo nome, sem diferenciar acentos nem maiúsculas. */
   name?: string;
   isActive?: boolean;
+  /** Coluna e sentido (cabeçalho da listagem); sem eles, nome A→Z. */
+  sort?: SortState<NameStatusSortKey>;
   page: number;
   limit: number;
 };
@@ -29,6 +36,7 @@ export function listTemplates(
   if (params.isActive !== undefined) {
     query.set("isActive", String(params.isActive));
   }
+  appendSort(query, params.sort);
   return apiFetch<Paginated<TemplateItem>>(`/anamnesis-templates?${query}`);
 }
 

@@ -57,6 +57,11 @@ export function deletePerson(id: string): Promise<void> {
   return apiFetch<void>(`/people/${id}`, { method: "DELETE" });
 }
 
+/** Exclusão definitiva do cliente inativo sem vínculos (a API confere: 409). */
+export function purgePerson(id: string): Promise<void> {
+  return apiFetch<void>(`/people/${id}/permanent`, { method: "DELETE" });
+}
+
 /** Cadastro: pessoa, contatos e endereços são criados juntos (ou nada é criado). */
 export function createPerson(
   input: CreatePersonInput,

@@ -181,9 +181,9 @@
     <h2>Alterar, inativar e visualizar</h2>
     <ul>
       <li>
-        <span class="ui">Alterar</span> (o lápis) muda só o <b>nome</b> e as
-        <b>vagas</b>. Serviço, profissional e horários não mudam: para
-        trocá-los, inative a turma e cadastre outra.
+        <span class="ui">Alterar</span> (o lápis) muda o <b>nome</b>, as
+        <b>vagas</b>, o <b>profissional</b> e os <b>dias e horários</b>. O
+        serviço não muda: para trocá-lo, inative a turma e cadastre outra.
       </li>
       <li>
         <span class="ui">Inativar</span> (no menu de três pontos) faz a turma
@@ -197,6 +197,29 @@
         vagas e os alunos de cada uma.
       </li>
     </ul>
+    <h3>Mudar os horários ou o profissional</h3>
+    <p>
+      Na alteração, os dias e horários aparecem como no cadastro: dá para
+      adicionar um horário, mudar o início ou remover. Um horário só sai (ou muda
+      de início) quando não tem aluno: o horário com <b>alunos fixos</b> fica
+      travado, com o aviso de quantos são. O <b>profissional</b> só muda com a
+      turma sem alunos fixos.
+    </p>
+    <figure class="w70">
+      <img src="images/84b-turma-alterar.png" alt="" />
+      <figcaption>
+        Alterar turma: o horário com alunos fixos fica travado.
+      </figcaption>
+    </figure>
+    <p>
+      Se um horário que sai tiver aulas marcadas nas próximas sessões, o Orari
+      não grava e diz quais são, por exemplo: “sexta-feira às 09:00: 1 aluno
+      fixo (Ana) e 2 aulas marcadas”. Tire os alunos antes, com
+      <span class="ui">Sair da turma</span> ou
+      <span class="ui">Trocar turma ou dias</span>, e cancele as aulas marcadas.
+      As sessões futuras do horário removido, já sem alunos, são canceladas
+      sozinhas; as passadas continuam no histórico.
+    </p>
     <figure class="w55">
       <img src="images/85-turma-visualizar.png" alt="" />
       <figcaption>Visualização: alunos fixos e próximas sessões.</figcaption>
@@ -425,15 +448,30 @@
       Na contratação de um plano (<span class="ui">Pacotes</span> &rarr;
       <span class="ui">Contratações</span> &rarr;
       <span class="ui">Nova contratação</span>), cada serviço do plano que tenha
-      turma ganha o campo <b>Turma</b>. Escolhida a turma, o profissional é o
-      dela, e os dias são escolhidos entre os horários da turma, até a
-      quantidade de vezes por semana do plano. Num mesmo plano, um serviço pode
-      ficar na turma e outro, em horário individual.
+      turma mostra <span class="ui">Dias fixos</span> e
+      <span class="ui">A combinar</span>.
     </p>
+    <ul>
+      <li>
+        <b>Dias fixos:</b> no campo <b>Turma</b>, escolha a turma. O
+        profissional é o dela, e os dias são escolhidos entre os horários da
+        turma, até a quantidade de vezes por semana do plano. Num mesmo plano,
+        um serviço pode ficar na turma e outro, em horário individual.
+      </li>
+      <li>
+        <b>A combinar:</b> o aluno não tem dia fixo. A cada semana, você o
+        encaixa numa sessão de turma do serviço (pela agenda ou em
+        <span class="ui">Turmas</span> &rarr;
+        <span class="ui">Adicionar alunos</span>), até a quantidade de aulas
+        por semana do plano. A aula entra pelo plano, sem cobrança à parte, e a
+        aula a mais na semana é recusada.
+      </li>
+    </ul>
     <figure class="w70">
       <img src="images/95-contratacao-em-turma.png" alt="" />
       <figcaption>
-        Serviço do plano na turma: uma vez por semana, às segundas.
+        Serviço do plano na turma das 9h: duas vezes por semana, segunda e
+        quarta.
       </figcaption>
     </figure>
     <div class="box warn">
@@ -529,14 +567,29 @@
     </p>
     <ul>
       <li>
-        <b>Recorrência avulsa:</b> a recorrência é encerrada. Para colocar o
-        aluno em outra turma, crie uma recorrência nova.
+        <b>Recorrência avulsa:</b> a recorrência é encerrada. Para só mudar o
+        aluno de turma ou de dia, use
+        <span class="ui">Trocar turma ou dias</span> (abaixo), sem sair.
       </li>
       <li>
         <b>Plano:</b> o plano continua, e as aulas canceladas ficam disponíveis
         para reposição.
       </li>
     </ul>
+
+    <h2>Trocar turma ou dias</h2>
+    <p>
+      Para levar o aluno fixo para outra turma do mesmo serviço, ou para outros
+      dias da mesma turma, use <span class="ui">Trocar turma ou dias</span>, ao
+      lado de <span class="ui">Sair da turma</span> (ou o ícone de setas em
+      <b>Alunos fixos</b>, na turma). Escolha a turma e os dias, na mesma
+      quantidade de hoje, e a data a partir da qual vale. As aulas futuras
+      mudam para os dias novos da mesma semana; as passadas ficam como estão.
+    </p>
+    <figure class="w55">
+      <img src="images/99b-trocar-turma.png" alt="" />
+      <figcaption>Trocar turma ou dias.</figcaption>
+    </figure>
 
     <h2>Repor em turma</h2>
     <p>
@@ -609,6 +662,17 @@
       Abra a sessão, clique no nome do aluno e cancele o agendamento dele. Para
       tirá-lo de todas as aulas seguintes (aluno de recorrência ou plano), use
       <span class="ui">Sair da turma</span>.
+    </p>
+    <h3>A clínica não abre às sextas, mas a turma tem sexta.</h3>
+    <p>
+      Em <span class="ui">Turmas</span>, use <span class="ui">Alterar</span> e
+      remova o horário de sexta. Se ele tiver alunos, tire-os antes (veja
+      <b>Mudar os horários ou o profissional</b>).
+    </p>
+    <h3>O aluno não tem dia fixo.</h3>
+    <p>
+      Contrate o plano com <span class="ui">A combinar</span> e encaixe o aluno
+      numa sessão de turma a cada semana, até as aulas por semana do plano.
     </p>
     <h3>Cancelei a sessão por engano.</h3>
     <p>

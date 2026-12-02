@@ -90,3 +90,15 @@ O sumário é numerado pelo `build.mjs` em duas passadas. Textos: `manual.html`.
     repõe e não cancela). Precisa de uma contratação mensal em turma no Aurora
     (padrão: a da Sofia Barreto; outra pelo `CLIENT_PLAN_ID`). PDF:
     `node build.mjs manual-pilates-mensal`; copie para `public/manuais/`.
+
+14. Recorrências, contratações e turmas de dezembro/2026 (filtro e ordenação das
+    recorrências, aviso de plano vigente, Alterar agenda, Trocar plano, alterar
+    horários da turma e Trocar turma ou dias): `node scripts/cap-17-contratacoes-turmas.mjs`,
+    no Studio Aurora. Imagens `18`, `19`, `24`, `24b`, `24c` e `25` (administrador),
+    `84b`, `95` e `99b` (Turmas) e `pm03b` (Pilates mensal). Usa o Playwright e
+    **só abre e preenche telas**: não cadastra, não contrata, não troca plano nem
+    turma e não salva a turma. Precisa da contratação mensal em turma da Sofia
+    Barreto (`CLIENT_PLAN_ID`) e da recorrência em turma da Fernanda Gomes
+    (`RECURRENCE_ID`). PDFs: `node build.mjs`, `manual-turmas` e
+    `manual-pilates-mensal`; copie-os para `public/manuais/` (o do administrador
+    como `manual-administrador.pdf`).

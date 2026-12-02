@@ -81,7 +81,7 @@
       <li><b>Calendário</b>: vai direto a um dia da agenda.</li>
       <li><b>Cadastrar cliente rapidamente</b>: só nome e celular.</li>
       <li><b>Novo agendamento</b>.</li>
-      <li><b>Nova Recorrência</b>.</li>
+      <li><b>Nova recorrência</b>.</li>
       <li><b>Comandas</b>: o fechamento dos atendimentos do dia.</li>
     </ul>
   </div>
@@ -277,15 +277,16 @@
 
 <p>Uma <b>recorrência</b> reserva dias e horários fixos da semana, com um profissional e um serviço, durante um período. O sistema cria todos os agendamentos de uma só vez, em vez de você marcar um por um.</p>
 <figure><img src="images/18-recorrencias-lista.png" alt=""><figcaption>Lista de recorrências.</figcaption></figure>
+<p>A lista abre nas recorrências <b>ativas</b>. Filtre por <b>cliente</b>, <b>profissional</b> ou situação (<span class="ui">Todos os status</span> traz também as canceladas) e clique no título de uma coluna para ordenar por ela; um novo clique inverte a ordem. A coluna <b>Origem</b> diz se a recorrência é <b>Avulsa</b> ou a agenda de um <b>Plano</b>, e, quando o cliente está numa turma, o nome dela aparece abaixo do serviço.</p>
 
 <h2>Criar uma recorrência</h2>
 <ol class="steps">
-  <li>Clique em <span class="ui">Recorrências</span> no menu e depois em <span class="ui">Nova Recorrência</span> (ou use o atalho da barra da direita).</li>
-  <li>Escolha o <b>cliente</b>, o <b>serviço</b> e o <b>profissional</b>.</li>
+  <li>Clique em <span class="ui">Recorrências</span> no menu e depois em <span class="ui">Nova recorrência</span> (ou use o atalho da barra da direita).</li>
+  <li>Escolha o <b>cliente</b>, o <b>serviço</b> e o <b>profissional</b>. Se o cliente for de uma turma, escolha a <b>turma</b> ao lado do cliente: o serviço, o profissional e os horários passam a ser os dela.</li>
   <li>Informe a <b>data inicial</b> e a <b>data final</b>. O período pode ter até 12 meses.</li>
-  <li>Marque os <b>dias da semana</b>. Em cada dia marcado, escolha o período e o horário.</li>
+  <li>Toque nos <b>dias da semana</b> (Seg, Ter, Qua…). Para cada dia marcado, aparece abaixo a escolha do período e do horário.</li>
   <li>Confira o resumo no rodapé: ele diz quantas sessões serão criadas, a primeira e a última.</li>
-  <li>Clique em <span class="ui">Salvar</span>.</li>
+  <li>Clique em <span class="ui">Cadastrar</span>.</li>
 </ol>
 <figure><img src="images/19-recorrencia-nova.png" alt=""><figcaption>Nova recorrência.</figcaption></figure>
 <div class="box warn"><b class="t">Tudo ou nada</b><p>Se qualquer uma das sessões esbarrar em outro agendamento, <b>nenhuma</b> é criada, e o sistema informa a data e o horário que deram conflito. Só são oferecidos horários livres em <b>todas</b> as semanas do período.</p></div>
@@ -299,7 +300,7 @@
   <li><b>Cancelar a recorrência</b>: cancela todas as sessões futuras que ainda não começaram. As sessões passadas permanecem.</li>
   <li><b>Observações</b>: podem ser editadas a qualquer momento.</li>
 </ul>
-<div class="box tip"><b class="t">Dica</b><p>Para mudar o dia, o horário ou o profissional de toda a recorrência, cancele-a e crie uma nova.</p></div>
+<div class="box tip"><b class="t">Dica</b><p>Na recorrência em turma, use <span class="ui">Trocar turma ou dias</span> para mudar a turma ou os dias. Nas demais, para mudar o dia, o horário ou o profissional de toda a recorrência, cancele-a e crie uma nova.</p></div>
 
 <!-- ===== 6 ===== -->
 <h1 class="chapter" data-toc="Pacotes"><span class="num"></span>Pacotes</h1>
@@ -329,16 +330,40 @@
 <h3>Vender um plano</h3>
 <ol class="steps">
   <li>Em <span class="ui">Contratações</span>, clique em <span class="ui">Nova contratação</span>.</li>
-  <li>Escolha o <b>cliente</b>, o <b>plano</b> e o <b>período</b> (em meses).</li>
+  <li>Escolha o <b>cliente</b>, o <b>plano</b> e o <b>período</b> (em meses). Se o cliente já tem um plano vigente, uma linha abaixo do nome avisa qual é e até quando vale (é só um aviso: ele pode ter mais de um plano).</li>
   <li>Escolha a forma de pagamento: <b>integral</b> (à vista) ou <b>mensal</b> (em parcelas).</li>
   <li>Informe a data de início e o vencimento. Para cada serviço do plano, defina os dias e horários da semana.</li>
-  <li>Clique em <span class="ui">Salvar</span>. O sistema cria as sessões na agenda e as cobranças.</li>
+  <li>Clique em <span class="ui">Contratar</span>. O sistema cria as sessões na agenda e as cobranças.</li>
 </ol>
-<figure><img src="images/25-contratacao-nova.png" alt=""><figcaption>Nova contratação.</figcaption></figure>
+<figure><img src="images/25-contratacao-nova.png" alt=""><figcaption>Nova contratação, com o aviso de plano vigente.</figcaption></figure>
+<p>No serviço que tem turma, o bloco dele mostra <span class="ui">Dias fixos</span> e <span class="ui">A combinar</span>:</p>
+<ul>
+  <li><b>Dias fixos</b>: o cliente vem nos mesmos dias toda semana, numa turma ou em horário livre.</li>
+  <li><b>A combinar</b>: sem dias fixos. A cada semana, você encaixa o cliente numa sessão de turma do serviço, até a quantidade de aulas por semana do plano; as aulas a mais são recusadas. A aula encaixada entra pelo plano, sem cobrança à parte.</li>
+</ul>
 
 <h3>Acompanhar uma contratação</h3>
-<p>Ao abrir uma contratação, você vê os valores, as agendas de cada serviço e as parcelas, com a situação de cada uma.</p>
+<p>Ao abrir uma contratação, o topo mostra o andamento: <b>sessões realizadas</b> (e as faltas), <b>parcelas pagas</b> (as atrasadas em vermelho) e a <b>próxima sessão</b>. Abaixo vêm os valores, as agendas de cada serviço e as parcelas, com a situação de cada uma.</p>
 <figure><img src="images/24-contratacao-detalhe.png" alt=""><figcaption>Detalhe da contratação.</figcaption></figure>
+
+<h3>Mudar os dias do cliente</h3>
+<p>Na agenda do serviço, clique em <span class="ui">Alterar agenda</span>. Os valores não mudam:</p>
+<ul>
+  <li>Na agenda de <b>dias fixos</b>, todos os dias passam a ser <b>a combinar</b>. As aulas futuras deles são canceladas e o horário fica livre.</li>
+  <li>Na agenda <b>a combinar</b>, escolha os dias fixos (numa turma ou em horário livre), um para cada aula da semana. As aulas são criadas a partir de hoje.</li>
+</ul>
+<figure><img src="images/24b-alterar-agenda.png" alt=""><figcaption>Alterar agenda: os dias fixos passam a ser a combinar.</figcaption></figure>
+<p>Para trocar só a turma ou os dias dentro das turmas, use <span class="ui">Trocar turma ou dias</span>, em <span class="ui">Ver sessões</span>.</p>
+
+<h3>Trocar o plano do cliente</h3>
+<p>Para passar o cliente para outro plano (por exemplo, de 2 para 1 vez por semana), clique em <span class="ui">Trocar plano</span> no detalhe da contratação:</p>
+<ol class="steps">
+  <li>Escolha o novo <b>plano</b>, o <b>período</b>, a forma de pagamento e a <b>data da troca</b>. O cliente já vem preenchido.</li>
+  <li>Defina os dias de cada serviço, como numa contratação nova.</li>
+  <li>Clique em <span class="ui">Trocar plano</span>.</li>
+</ol>
+<figure><img src="images/24c-trocar-plano.png" alt=""><figcaption>Trocar plano.</figcaption></figure>
+<p>A contratação atual termina na véspera da data da troca: as aulas dela a partir dessa data são canceladas e, no mensal, as parcelas que vencem a partir dela também. Ela fica como <b>Trocada</b>, com um link para a nova. Se a atual foi paga à vista, a tela mostra quanto sobra, proporcional aos dias não usados, para você combinar com o cliente.</p>
 <h3>Repor uma sessão em que o cliente faltou</h3>
 <p>Se o cliente faltou a uma sessão do pacote (veja <b>Agenda</b> &rarr; <b>Marcar que o cliente faltou</b>), a sessão pode ser reposta: abra <span class="ui">Ver sessões</span>, e na sessão <b>Não compareceu</b> clique no ícone <span class="ui">Repor sessão</span>. Escolha o novo dia e horário, dentro do período da contratação, e clique em <span class="ui">Repor</span>. A sessão volta a <b>Agendado</b> na nova data, e o total de sessões do pacote não muda.</p>
 <div class="box tip"><b class="t">Dica</b><p>Os atendimentos do pacote aparecem na agenda com o ícone de pacote. Eles não geram cobrança avulsa: o valor já está nas parcelas do pacote. As parcelas são recebidas em <span class="ui">Financeiro</span> &rarr; <span class="ui">Contas a receber</span>.</p></div>

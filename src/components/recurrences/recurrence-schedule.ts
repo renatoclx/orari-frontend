@@ -27,13 +27,25 @@ export function shortDayLabel(date: string): string {
   return `${weekDayName(date).replace("-feira", "")}, ${day}/${month}`;
 }
 
-/** "Seg 09:00–10:00, Qua 14:00–15:00" */
-export function describeDays(days: RecurrenceDay[]): string {
+/**
+ * Dias agrupados pelo horário, na ordem da semana: um texto por horário
+ * ("Ter, Qui 10:00–11:00"). A tabela mostra um por linha, sem quebrar o horário.
+ */
+export function scheduleLines(days: RecurrenceDay[]): string[] {
   const order = WEEK_DAYS.map((d) => d.id);
-  return [...days]
-    .sort((a, b) => order.indexOf(a.weekDay) - order.indexOf(b.weekDay))
-    .map((d) => `${SHORT[d.weekDay]} ${d.startTime}–${d.endTime}`)
-    .join(", ");
+  const groups = new Map<string, string[]>();
+  for (const day of [...days].sort(
+    (a, b) => order.indexOf(a.weekDay) - order.indexOf(b.weekDay),
+  )) {
+    const time = `${day.startTime}–${day.endTime}`;
+    groups.set(time, [...(groups.get(time) ?? []), SHORT[day.weekDay]]);
+  }
+  return [...groups].map(([time, names]) => `${names.join(", ")} ${time}`);
+}
+
+/** "Seg, Qua 09:00–10:00 · Sex 14:00–15:00" */
+export function describeDays(days: RecurrenceDay[]): string {
+  return scheduleLines(days).join(" · ");
 }
 
 /**

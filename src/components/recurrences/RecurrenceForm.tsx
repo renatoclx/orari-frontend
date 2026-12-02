@@ -262,38 +262,6 @@ export function RecurrenceForm({
       {/* relative: os inputs escondidos do Radix (Switch e Select num form) são
           absolutos; presos aqui, não aumentam a altura da página. */}
       <div className="relative min-h-0 flex-1 space-y-4 overflow-auto p-4 md:p-6">
-        {classOptions.length > 0 && (
-          <div className="max-w-md">
-            <FormField
-              id="recurrence-class"
-              label="Vincular recorrência à turma:"
-            >
-              <ClassGroupSelect
-                id="recurrence-class"
-                classGroups={classOptions}
-                value={classGroupId}
-                showService
-                onChange={(next) => {
-                  setClassGroupId(next);
-                  const group = classOptions.find((item) => item.id === next);
-                  // Com turma, serviço e profissional são os dela.
-                  if (group) {
-                    setServiceId(group.serviceId);
-                    setProfessionalId(group.professionalId);
-                    clear("service");
-                    clear("professional");
-                  }
-                  // Os dias mudam de natureza (livres ou da turma): recomeçam,
-                  // e as outras turmas também.
-                  setDayTimes({});
-                  setOthers([]);
-                  clear("days");
-                }}
-              />
-            </FormField>
-          </div>
-        )}
-
         <div className="grid gap-4 md:grid-cols-2">
           <FormField
             id="recurrence-client"
@@ -321,6 +289,35 @@ export function RecurrenceForm({
               onSearchChange={clientSearch.search}
             />
           </FormField>
+
+          {/* Turma (opcional): ao lado do cliente, antes do serviço e do
+              profissional, que ela fixa. Como na contratação. */}
+          {classOptions.length > 0 && (
+            <FormField id="recurrence-class" label="Turma">
+              <ClassGroupSelect
+                id="recurrence-class"
+                classGroups={classOptions}
+                value={classGroupId}
+                showService
+                onChange={(next) => {
+                  setClassGroupId(next);
+                  const group = classOptions.find((item) => item.id === next);
+                  // Com turma, serviço e profissional são os dela.
+                  if (group) {
+                    setServiceId(group.serviceId);
+                    setProfessionalId(group.professionalId);
+                    clear("service");
+                    clear("professional");
+                  }
+                  // Os dias mudam de natureza (livres ou da turma): recomeçam,
+                  // e as outras turmas também.
+                  setDayTimes({});
+                  setOthers([]);
+                  clear("days");
+                }}
+              />
+            </FormField>
+          )}
 
           <FormField
             id="recurrence-service"
@@ -487,11 +484,17 @@ export function RecurrenceForm({
 
       <FormFooter
         note={
-          sessions.length > 0
-            ? sessions.length === 1
-              ? `1 sessão, em ${shortDayLabel(sessions[0].date)}`
-              : `${sessions.length} sessões, a primeira em ${shortDayLabel(sessions[0].date)} e a última em ${formatDateOnly(sessions[sessions.length - 1].date)}`
-            : "Campos marcados com * são obrigatórios."
+          sessions.length > 0 ? (
+            sessions.length === 1 ? (
+              `1 sessão, em ${shortDayLabel(sessions[0].date)}`
+            ) : (
+              `${sessions.length} sessões, a primeira em ${shortDayLabel(sessions[0].date)} e a última em ${formatDateOnly(sessions[sessions.length - 1].date)}`
+            )
+          ) : (
+            <>
+              <span className="text-destructive">*</span> Campos obrigatórios
+            </>
+          )
         }
       >
         <Button asChild variant="outline" disabled={pending}>

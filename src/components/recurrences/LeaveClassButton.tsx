@@ -50,7 +50,7 @@ export function LeaveClassButton({
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <LogOut aria-hidden="true" />
         Sair da turma
       </Button>

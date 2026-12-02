@@ -3,7 +3,7 @@ import { NewRecurrencePage } from "@/components/recurrences/NewRecurrencePage";
 import { requireFeature } from "@/lib/require-feature";
 
 export const metadata: Metadata = {
-  title: "Nova Recorrência | Orari",
+  title: "Nova recorrência | Orari",
 };
 
 export default async function NewRecurrenceRoute() {

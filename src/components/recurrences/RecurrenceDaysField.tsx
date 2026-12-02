@@ -9,7 +9,7 @@ import {
 import { AvailableTimes } from "@/components/agenda/AvailableTimes";
 import { periodStarts } from "@/components/agenda/period-availability";
 import { WEEK_DAYS } from "@/components/recurrences/recurrence-schedule";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import type { TimeRange } from "@/types/agenda";
 import type { WeekDay } from "@/types/business-hour";
 import { cn } from "cn";
@@ -44,8 +44,8 @@ type RecurrenceDaysFieldProps = {
 };
 
 /**
- * Dias da semana: marca o dia e escolhe o horário inicial na mesma linha, com o
- * período e os horários livres. Só aparece o horário livre em TODAS as datas
+ * Dias da semana: os sete numa linha de botões; cada dia marcado ganha, abaixo,
+ * a escolha do horário inicial (período e horários livres). Só aparece o horário livre em TODAS as datas
  * daquele dia da semana no período (profissional e cliente).
  */
 export function RecurrenceDaysField({
@@ -120,69 +120,86 @@ export function RecurrenceDaysField({
     onChange(next);
   }
 
+  // Dias marcados na ordem da semana: cada um ganha a linha dos horários.
+  const marked = WEEK_DAYS.filter((day) => day.id in value);
+
   return (
-    <ul
-      id={id}
-      tabIndex={-1}
-      className={cn(
-        "divide-y divide-border rounded-control border border-border",
-        invalid && "border-destructive",
-      )}
-    >
-      {WEEK_DAYS.map((day) => {
-        const on = day.id in value;
-        const starts = availability
-          ? periodStarts({
-              availability,
-              weekDay: day.id,
-              startDate,
-              endDate,
-              duration,
-              extraBusy: extraBusy[day.id],
-            })
-          : [];
-        return (
-          <li
-            key={day.id}
-            className="flex flex-col gap-3 px-3 py-2 md:flex-row md:items-start"
-          >
-            <label className="flex min-h-10 items-center gap-3 md:w-48 md:shrink-0">
-              <Switch
-                checked={on}
-                disabled={full && !on}
-                onCheckedChange={(checked) => toggle(day.id, checked)}
-              />
-              <span
-                className={cn(
-                  "text-sm",
-                  full && !on && "text-muted-foreground",
-                )}
+    <div id={id} tabIndex={-1} className="space-y-3">
+      {/* Os sete dias numa linha só: marca e desmarca. No limite, os não
+          marcados ficam desabilitados. */}
+      <div
+        role="group"
+        aria-label="Dias da semana"
+        className={cn(
+          "grid grid-cols-7 gap-1 rounded-control border border-border p-1 sm:inline-grid",
+          invalid && "border-destructive",
+        )}
+      >
+        {WEEK_DAYS.map((day) => {
+          const on = day.id in value;
+          return (
+            <Button
+              key={day.id}
+              type="button"
+              variant={on ? "default" : "ghost"}
+              aria-pressed={on}
+              aria-label={day.long}
+              disabled={full && !on}
+              onClick={() => toggle(day.id, !on)}
+              className="px-0 sm:w-14"
+            >
+              {day.short}
+            </Button>
+          );
+        })}
+      </div>
+
+      {marked.length > 0 && (
+        <ul className="divide-y divide-border rounded-control border border-border">
+          {marked.map((day) => {
+            const starts = availability
+              ? periodStarts({
+                  availability,
+                  weekDay: day.id,
+                  startDate,
+                  endDate,
+                  duration,
+                  extraBusy: extraBusy[day.id],
+                })
+              : [];
+            return (
+              <li
+                key={day.id}
+                className="flex flex-col gap-2 px-3 py-2 md:flex-row md:items-start md:gap-3"
               >
-                {day.long}
-              </span>
-            </label>
-            {on && (
-              <div className="min-w-0 flex-1">
-                {hint ? (
-                  <Hint>{hint}</Hint>
-                ) : starts.length === 0 ? (
-                  <Hint>
-                    Nenhum horário livre em todas as datas deste dia no período.
-                  </Hint>
-                ) : (
-                  <AvailableTimes
-                    id={`${id}-${day.id}`}
-                    starts={starts}
-                    value={value[day.id] ?? ""}
-                    onChange={(time) => onChange({ ...value, [day.id]: time })}
-                  />
-                )}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+                <span className="flex min-h-10 items-center text-sm font-medium md:w-36 md:shrink-0">
+                  {day.long}
+                </span>
+                <div className="min-w-0 flex-1">
+                  {hint ? (
+                    <Hint>{hint}</Hint>
+                  ) : starts.length === 0 ? (
+                    <Hint>
+                      Nenhum horário livre em todas as datas deste dia no
+                      período.
+                    </Hint>
+                  ) : (
+                    <AvailableTimes
+                      id={`${id}-${day.id}`}
+                      starts={starts}
+                      value={value[day.id] ?? ""}
+                      onChange={(time) =>
+                        onChange({ ...value, [day.id]: time })
+                      }
+                    />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 

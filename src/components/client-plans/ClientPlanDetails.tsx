@@ -13,6 +13,7 @@ import {
   ClientPlanPayments,
   ClientPlanSchedules,
 } from "@/components/client-plans/ClientPlanParts";
+import { ClientPlanProgress } from "@/components/client-plans/ClientPlanProgress";
 import { ClientPlanStatusBadge } from "@/components/client-plans/ClientPlanStatusBadge";
 import { Button } from "@/components/ui/button";
 import type { ClientPlanItem } from "@/types/client-plan";
@@ -26,7 +27,7 @@ type ClientPlanDetailsProps = {
   serverNow: number;
 };
 
-/** Detalhes da contratação: dados, valores, agendas, parcelas e cancelamento. */
+/** Detalhes da contratação: andamento, dados, valores, agendas, parcelas e cancelamento. */
 export function ClientPlanDetails({
   item,
   payments,
@@ -58,6 +59,15 @@ export function ClientPlanDetails({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto">
+      {/* Andamento no topo: sessões, parcelas e a próxima aula. */}
+      {item.progress && (
+        <ClientPlanProgress
+          progress={item.progress}
+          payments={payments}
+          timeZone={timeZone}
+        />
+      )}
+
       <section className="rounded-card border border-border bg-card p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

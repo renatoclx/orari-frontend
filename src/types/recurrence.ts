@@ -33,6 +33,8 @@ export type RecurrenceItem = {
   clientPlanId: string | null;
   /** Turma fixa em que a recorrência está encaixada (nulo fora de turma). */
   classGroupId: string | null;
+  /** Id e nome da turma (nulo fora de turma). */
+  classGroup?: { id: string; name: string } | null;
   /** Saída da turma: quando o aluno saiu (nulo enquanto está nela) e o motivo. */
   classLeftAt: string | null;
   classLeaveNote: string | null;

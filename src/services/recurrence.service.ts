@@ -2,6 +2,7 @@ import "server-only";
 
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
+import { appendSort, type SortState } from "@/utils/sort";
 import type { AppointmentItem } from "@/types/appointment";
 import type {
   NewRecurrenceInput,
@@ -26,15 +27,27 @@ function toItem(response: RecurrenceResponse): RecurrenceItem {
   };
 }
 
+/** Colunas pelas quais a listagem de recorrências ordena (as mesmas da API). */
+export const RECURRENCE_SORT_KEYS = [
+  "client",
+  "professional",
+  "service",
+  "period",
+  "status",
+] as const;
+export type RecurrenceSortKey = (typeof RECURRENCE_SORT_KEYS)[number];
+
 type ListRecurrencesParams = {
   professionalId?: string;
   clientId?: string;
   isActive?: boolean;
+  /** Sem ordem, a API ordena pela data inicial. */
+  sort?: SortState<RecurrenceSortKey>;
   page: number;
   limit: number;
 };
 
-/** Recorrências ativas e canceladas (o status vem de `isActive`), por data inicial. */
+/** Recorrências ativas e canceladas (o status vem de `isActive`), na ordem pedida. */
 export async function listRecurrences(
   params: ListRecurrencesParams,
 ): Promise<Paginated<RecurrenceItem>> {
@@ -47,6 +60,7 @@ export async function listRecurrences(
   if (params.isActive !== undefined) {
     query.set("isActive", String(params.isActive));
   }
+  appendSort(query, params.sort);
 
   const result = await apiFetch<Paginated<RecurrenceResponse>>(
     `/recurring-appointments?${query}`,

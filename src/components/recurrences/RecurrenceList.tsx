@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Ban, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { cancelRecurrenceAction } from "@/app/(admin)/recurrence-actions";
-import { describeDays } from "@/components/recurrences/recurrence-schedule";
+import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
 import { RecurrenceStatusBadge } from "@/components/recurrences/RecurrenceStatusBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Hint } from "@/components/shared/Hint";
@@ -120,7 +120,7 @@ export function RecurrenceList({
                     <dt className="text-muted-foreground">Profissional</dt>
                     <dd>{item.professional.name}</dd>
                     <dt className="text-muted-foreground">Dias</dt>
-                    <dd>{describeDays(item.days)}</dd>
+                    <dd>{describeSchedule(item)}</dd>
                     <dt className="text-muted-foreground">Período</dt>
                     <dd className="tabular-nums">{period(item)}</dd>
                     <dt className="text-muted-foreground">Status</dt>
@@ -158,7 +158,7 @@ export function RecurrenceList({
                     </td>
                     <td className="px-4 py-3">{item.professional.name}</td>
                     <td className="px-4 py-3">{item.service.name}</td>
-                    <td className="px-4 py-3">{describeDays(item.days)}</td>
+                    <td className="px-4 py-3">{describeSchedule(item)}</td>
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {period(item)}
                     </td>

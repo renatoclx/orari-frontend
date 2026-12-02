@@ -8,7 +8,7 @@ import {
   updateRecurrenceNoteAction,
 } from "@/app/(admin)/recurrence-actions";
 import { useAgendaClock } from "@/components/agenda/useAgendaClock";
-import { describeDays } from "@/components/recurrences/recurrence-schedule";
+import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
 import { RecurrenceStatusBadge } from "@/components/recurrences/RecurrenceStatusBadge";
 import { RecurrenceSessions } from "@/components/recurrences/RecurrenceSessions";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
@@ -87,7 +87,7 @@ export function RecurrenceDetails({
       "Serviço",
       `${recurrence.service.name} · ${formatDuration(recurrence.service.duration)}`,
     ],
-    ["Dias", describeDays(recurrence.days)],
+    ["Dias", describeSchedule(recurrence)],
     [
       "Período",
       `${formatDateOnly(recurrence.startDate)} a ${formatDateOnly(recurrence.endDate)}`,

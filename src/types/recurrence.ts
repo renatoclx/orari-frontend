@@ -37,6 +37,8 @@ export type RecurrenceItem = {
   classLeftAt: string | null;
   classLeaveNote: string | null;
   days: RecurrenceDay[];
+  /** Agenda "a combinar" de um plano: aulas por semana, sem dias (nulo = dias fixos). */
+  weeklyQuota?: number | null;
 };
 
 /** Sessão (agendamento) gerada pela recorrência. */

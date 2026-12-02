@@ -39,7 +39,9 @@ export default async function AccountAppLayout({
         )
       : 0;
   return (
-    <div className="flex flex-1 flex-col">
+    // overflow-x-clip: rede de segurança, nada do app rola de lado (a regra do
+    // celular); diferente do hidden, não quebra os elementos "sticky".
+    <div className="flex flex-1 flex-col overflow-x-clip">
       {/* Margem lateral de 20 px: no celular, o conteúdo não encosta na borda. */}
       <main className="flex flex-1 flex-col gap-6 px-5 pt-8 pb-6">
         {kind === "professional" && (

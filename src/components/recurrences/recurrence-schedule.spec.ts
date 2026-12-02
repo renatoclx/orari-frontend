@@ -55,7 +55,7 @@ describe("weekDayName e shortDayLabel", () => {
 describe("describeDays", () => {
   it("lista os dias na ordem da semana, não na ordem recebida", () => {
     expect(describeDays([wednesday(), monday()])).toBe(
-      "Seg 09:00–10:00, Qua 14:00–15:00",
+      "Seg 09:00–10:00 · Qua 14:00–15:00",
     );
   });
 
@@ -69,6 +69,16 @@ describe("describeDays", () => {
 
   it("lista vazia vira texto vazio", () => {
     expect(describeDays([])).toBe("");
+  });
+
+  it("agrupa os dias com o mesmo horário", () => {
+    expect(
+      describeDays([
+        { weekDay: "THURSDAY", startTime: "10:00", endTime: "11:00" },
+        { weekDay: "FRIDAY", startTime: "14:00", endTime: "15:00" },
+        { weekDay: "TUESDAY", startTime: "10:00", endTime: "11:00" },
+      ]),
+    ).toBe("Ter, Qui 10:00–11:00 · Sex 14:00–15:00");
   });
 });
 

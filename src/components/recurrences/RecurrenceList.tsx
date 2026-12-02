@@ -5,18 +5,20 @@ import { useState, useTransition } from "react";
 import { Ban, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { cancelRecurrenceAction } from "@/app/(admin)/recurrence-actions";
-import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
+import { scheduleLines } from "@/components/recurrences/recurrence-schedule";
 import { RecurrenceStatusBadge } from "@/components/recurrences/RecurrenceStatusBadge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Hint } from "@/components/shared/Hint";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { RecurrenceItem } from "@/types/recurrence";
 import { formatDateOnly } from "@/utils/format";
 import { useCan } from "@/components/layout/Access";
+import { SortableHeader } from "@/components/shared/SortableHeader";
 
 type RecurrenceListProps = {
   recurrences: RecurrenceItem[];
-  /** Há filtro aplicado, para a mensagem de lista vazia. */
+  /** Há filtro além do padrão (ativas), para a mensagem de lista vazia. */
   filtered: boolean;
   /** Rodapé fixo do card (paginação). */
   footer: React.ReactNode;
@@ -24,6 +26,43 @@ type RecurrenceListProps = {
 
 const period = (item: RecurrenceItem) =>
   `${formatDateOnly(item.startDate)} a ${formatDateOnly(item.endDate)}`;
+
+// Dias: um horário por linha (o horário não quebra no meio), ou "A combinar".
+function Days({ item }: { item: RecurrenceItem }) {
+  if (item.weeklyQuota) return <>A combinar · {item.weeklyQuota}× por semana</>;
+  return (
+    <>
+      {scheduleLines(item.days).map((line) => (
+        <span key={line} className="block whitespace-nowrap tabular-nums">
+          {line}
+        </span>
+      ))}
+    </>
+  );
+}
+
+// Origem: agenda de plano (encerrada pela contratação) ou recorrência avulsa.
+function Origin({ item }: { item: RecurrenceItem }) {
+  return item.clientPlanId ? (
+    <Badge variant="secondary">Plano</Badge>
+  ) : (
+    <span className="text-muted-foreground">Avulsa</span>
+  );
+}
+
+// Serviço e, abaixo, a turma em que a recorrência está.
+function Service({ item }: { item: RecurrenceItem }) {
+  return (
+    <>
+      {item.service.name}
+      {item.classGroup && (
+        <span className="block text-xs text-muted-foreground">
+          {item.classGroup.name}
+        </span>
+      )}
+    </>
+  );
+}
 
 // Coluna Ações: Visualizar e, enquanto a recorrência está ativa, Cancelar.
 function RecurrenceActions({
@@ -103,7 +142,7 @@ export function RecurrenceList({
           <p className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">
             {filtered
               ? "Nenhuma recorrência encontrada para os filtros."
-              : "Nenhuma recorrência cadastrada. Cadastre a primeira!"}
+              : "Nenhuma recorrência ativa. Cadastre uma nova!"}
           </p>
         ) : (
           <>
@@ -116,11 +155,19 @@ export function RecurrenceList({
                   </div>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
                     <dt className="text-muted-foreground">Serviço</dt>
-                    <dd>{item.service.name}</dd>
+                    <dd>
+                      <Service item={item} />
+                    </dd>
                     <dt className="text-muted-foreground">Profissional</dt>
                     <dd>{item.professional.name}</dd>
                     <dt className="text-muted-foreground">Dias</dt>
-                    <dd>{describeSchedule(item)}</dd>
+                    <dd>
+                      <Days item={item} />
+                    </dd>
+                    <dt className="text-muted-foreground">Origem</dt>
+                    <dd>
+                      <Origin item={item} />
+                    </dd>
                     <dt className="text-muted-foreground">Período</dt>
                     <dd className="tabular-nums">{period(item)}</dd>
                     <dt className="text-muted-foreground">Status</dt>
@@ -135,19 +182,32 @@ export function RecurrenceList({
             <table className="hidden w-full text-left text-sm md:table">
               <thead>
                 <tr>
-                  {[
-                    "Cliente",
-                    "Profissional",
-                    "Serviço",
-                    "Dias",
-                    "Período",
-                    "Status",
-                    "Ações",
-                  ].map((title) => (
-                    <th key={title} scope="col" className={headerClass}>
-                      {title}
-                    </th>
-                  ))}
+                  {(
+                    [
+                      ["Cliente", "client"],
+                      ["Profissional", "professional"],
+                      ["Serviço", "service"],
+                      ["Dias", undefined],
+                      ["Origem", undefined],
+                      ["Período", "period"],
+                      ["Status", "status"],
+                      ["Ações", undefined],
+                    ] as const
+                  ).map(([title, sortKey]) =>
+                    sortKey ? (
+                      <SortableHeader
+                        key={title}
+                        label={title}
+                        sortKey={sortKey}
+                        defaultKey="client"
+                        className={headerClass}
+                      />
+                    ) : (
+                      <th key={title} scope="col" className={headerClass}>
+                        {title}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -157,8 +217,15 @@ export function RecurrenceList({
                       {item.client.name}
                     </td>
                     <td className="px-4 py-3">{item.professional.name}</td>
-                    <td className="px-4 py-3">{item.service.name}</td>
-                    <td className="px-4 py-3">{describeSchedule(item)}</td>
+                    <td className="px-4 py-3">
+                      <Service item={item} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <Days item={item} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <Origin item={item} />
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {period(item)}
                     </td>

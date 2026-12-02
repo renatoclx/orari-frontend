@@ -38,6 +38,19 @@ export type ClientPlanItem = {
   client: { id: string; name: string; photoUrl: string | null };
   plan: { id: string; name: string };
   schedules: ClientPlanSchedule[];
+  /** Andamento das sessões (só na consulta de uma contratação). */
+  progress?: ClientPlanProgress;
+};
+
+/**
+ * Sessões previstas (as não canceladas dos dias fixos e as aulas previstas da
+ * agenda a combinar), realizadas, faltas e o início da próxima (ISO, ou nulo).
+ */
+export type ClientPlanProgress = {
+  total: number;
+  completed: number;
+  noShows: number;
+  nextAt: string | null;
 };
 
 /** Corpo de POST /client-plans. */

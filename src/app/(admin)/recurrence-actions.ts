@@ -13,9 +13,11 @@ import {
   cancelRecurrenceSession,
   changeClassGroup,
   createRecurrence,
+  fixFlexibleDays,
   getRecurrence,
   leaveClassGroup,
   listRecurrenceSessions,
+  releaseToFlexible,
   replaceInClassGroup,
   rescheduleRecurrenceSession,
   updateRecurrenceNote,
@@ -176,6 +178,48 @@ export async function changeClassGroupAction(
   }
   const result = await run(id, () => changeClassGroup(id, input));
   // A turma e a contratação também mostram em que turma o aluno está.
+  if (result.ok) {
+    revalidatePath("/turmas");
+    revalidatePath("/pacotes/contratacoes", "layout");
+  }
+  return result;
+}
+
+/** Agenda de plano: dias fixos passam a ser a combinar. */
+export async function releaseToFlexibleAction(
+  id: string,
+  days: RecurrenceDay[],
+) {
+  if (!isUuid(id) || days.length === 0) {
+    return { ok: false as const, message: "Dados inválidos." };
+  }
+  const result = await run(id, () => releaseToFlexible(id, days));
+  // A contratação e a turma mostram as agendas.
+  if (result.ok) {
+    revalidatePath("/turmas");
+    revalidatePath("/pacotes/contratacoes", "layout");
+  }
+  return result;
+}
+
+/** Agenda a combinar de plano: parte da cota vira dias fixos. */
+export async function fixFlexibleDaysAction(
+  id: string,
+  input: {
+    professionalId: string;
+    classGroupId?: string;
+    days: RecurrenceDay[];
+  },
+) {
+  if (
+    !isUuid(id) ||
+    !isUuid(input.professionalId) ||
+    (input.classGroupId !== undefined && !isUuid(input.classGroupId)) ||
+    input.days.length === 0
+  ) {
+    return { ok: false as const, message: "Dados inválidos." };
+  }
+  const result = await run(id, () => fixFlexibleDays(id, input));
   if (result.ok) {
     revalidatePath("/turmas");
     revalidatePath("/pacotes/contratacoes", "layout");

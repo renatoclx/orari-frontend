@@ -95,6 +95,23 @@ export async function createClientPlan(
   );
 }
 
+/**
+ * Troca de plano: a contratação `id` termina na véspera de `startDate` (a data
+ * da troca) e a nova, do mesmo cliente, começa nela. Devolve a nova.
+ */
+export async function changeClientPlan(
+  id: string,
+  input: NewClientPlanInput,
+): Promise<ClientPlanItem> {
+  return toItem(
+    await apiFetch<ClientPlanResponse>(`/client-plans/${id}/change`, {
+      method: "POST",
+      // O cliente é o da contratação atual: a API não aceita o campo.
+      body: JSON.stringify({ ...input, clientId: undefined }),
+    }),
+  );
+}
+
 /** Encerra as agendas, cancela as sessões futuras e as parcelas a vencer. */
 export async function cancelClientPlan(id: string): Promise<void> {
   await apiFetch(`/client-plans/${id}/cancel`, { method: "PATCH" });

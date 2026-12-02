@@ -5,6 +5,7 @@ export const CLIENT_PLAN_STATUS: Record<ClientPlanStatus, string> = {
   active: "Ativa",
   cancelled: "Cancelada",
   ended: "Encerrada",
+  replaced: "Trocada",
 };
 
 /**
@@ -13,11 +14,13 @@ export const CLIENT_PLAN_STATUS: Record<ClientPlanStatus, string> = {
  * a que ainda vai começar). `today` no fuso da empresa.
  */
 export function clientPlanStatus(
-  item: Pick<ClientPlanItem, "cancelledAt" | "endDate">,
+  item: Pick<ClientPlanItem, "cancelledAt" | "endDate" | "replacedById">,
   today: string,
 ): ClientPlanStatus {
   if (item.cancelledAt) return "cancelled";
-  return item.endDate < today ? "ended" : "active";
+  if (item.endDate >= today) return "active";
+  // Terminou: por troca de plano ou pelo fim do período.
+  return item.replacedById ? "replaced" : "ended";
 }
 
 export const BILLING_LABEL = {

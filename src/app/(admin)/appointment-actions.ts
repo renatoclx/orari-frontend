@@ -141,8 +141,14 @@ export async function getPeriodAvailabilityAction(input: {
   clientId: string;
   startDate: string;
   endDate: string;
+  /**
+   * Troca de plano: as aulas desta contratação no período não ocupam horário
+   * (serão canceladas na troca, que começa em `startDate`).
+   */
+  ignoreClientPlanId?: string;
 }): Promise<PeriodAvailabilityResult> {
-  const { professionalId, clientId, startDate, endDate } = input;
+  const { professionalId, clientId, startDate, endDate, ignoreClientPlanId } =
+    input;
   if (
     !professionalId ||
     !clientId ||
@@ -181,6 +187,12 @@ export async function getPeriodAvailabilityAction(input: {
     const busy: PeriodAvailability["busy"] = {};
     for (const item of [...ofProfessional, ...ofClient]) {
       if (item.status === "CANCELLED") continue;
+      if (
+        ignoreClientPlanId &&
+        item.recurringAppointment?.clientPlanId === ignoreClientPlanId
+      ) {
+        continue;
+      }
       const date = toDateString(new Date(item.startAt), timeZone);
       const sameDay = toDateString(new Date(item.endAt), timeZone) === date;
       (busy[date] ??= []).push({

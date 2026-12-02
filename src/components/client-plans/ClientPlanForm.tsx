@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FileSignature, X } from "lucide-react";
+import { ArrowLeftRight, FileSignature, X } from "lucide-react";
 import { toast } from "sonner";
 import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import { createClientPlanAction } from "@/app/(admin)/client-plan-actions";
+import { ActiveClientPlansHint } from "@/components/client-plans/ActiveClientPlansHint";
 import { ClientPlanSummary } from "@/components/client-plans/ClientPlanSummary";
 import {
   otherClassDayCount,
@@ -42,7 +43,7 @@ import type { ClassGroupItem } from "@/types/class-group";
 import type { BillingType, NewClientPlanInput } from "@/types/client-plan";
 import type { PlanItem } from "@/types/plan";
 import type { RecurrenceDay } from "@/types/recurrence";
-import { formatDateOnly } from "@/utils/format";
+import { formatDateOnly, formatPrice } from "@/utils/format";
 import { shiftDateString } from "@/utils/time";
 
 type ServiceInfo = {
@@ -64,7 +65,30 @@ type ClientPlanFormProps = {
   /** Hoje e agora no fuso da empresa. */
   today: string;
   nowMinutes: number;
+  /**
+   * Troca de plano: a contratação atual, que termina na véspera da data da
+   * troca. O cliente vem fixo e a "Data de início" vira "Data da troca".
+   */
+  replacing?: ReplacingPlan;
 };
+
+export type ReplacingPlan = {
+  id: string;
+  client: ClientOption;
+  planName: string;
+  /** Período ("aaaa-mm-dd"), modalidade e total da contratação atual. */
+  startDate: string;
+  endDate: string;
+  billingType: BillingType;
+  totalAmount: string;
+};
+
+// Dias entre duas datas "aaaa-mm-dd", contando as duas pontas.
+const daysBetween = (from: string, to: string) =>
+  Math.round(
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) /
+      86_400_000,
+  ) + 1;
 
 type Errors = Partial<
   Record<"client" | "plan" | "months" | "billing" | "start" | "due", string>
@@ -101,9 +125,10 @@ export function ClientPlanForm({
   classGroups,
   today,
   nowMinutes,
+  replacing,
 }: ClientPlanFormProps) {
   const router = useRouter();
-  const [clientId, setClientId] = useState("");
+  const [clientId, setClientId] = useState(replacing?.client.id ?? "");
   const [planId, setPlanId] = useState("");
   const [months, setMonths] = useState("");
   const [billingType, setBillingType] = useState<BillingType | "">("");
@@ -179,14 +204,18 @@ export function ClientPlanForm({
           .map((item) => item.date)
           .sort()
       : [];
+  // Mista: dias fixos + o restante da frequência a combinar.
+  const isMixed = (serviceId: string) =>
+    !isFlexible(serviceId) && Boolean(schedules[serviceId]?.restFlexible);
+  const perWeekOf = (serviceId: string) =>
+    plan?.services.find((item) => item.id === serviceId)?.sessionsPerWeek ?? 0;
   const sessionsOf = (serviceId: string) => {
-    if (isFlexible(serviceId)) {
-      const perWeek =
-        plan?.services.find((item) => item.id === serviceId)?.sessionsPerWeek ??
-        0;
-      return expectedSessions(perWeek);
-    }
-    return sessionDatesOf(serviceId).length;
+    if (isFlexible(serviceId)) return expectedSessions(perWeekOf(serviceId));
+    const fixed = sessionDatesOf(serviceId).length;
+    if (!isMixed(serviceId)) return fixed;
+    // As aulas a combinar previstas: a cota que os dias fixos não cobrem.
+    const quota = perWeekOf(serviceId) - daysOf(serviceId).length;
+    return fixed + (quota > 0 ? expectedSessions(quota) : 0);
   };
 
   // Comparativo com o avulso: só com todas as agendas completas.
@@ -195,7 +224,10 @@ export function ClientPlanForm({
     plan.services.every(
       (service) =>
         isFlexible(service.id) ||
-        daysOf(service.id).length === service.sessionsPerWeek,
+        (isMixed(service.id)
+          ? daysOf(service.id).length >= 1 &&
+            daysOf(service.id).length < service.sessionsPerWeek
+          : daysOf(service.id).length === service.sessionsPerWeek),
     );
   const standalone =
     complete && endDate
@@ -262,7 +294,14 @@ export function ClientPlanForm({
         if (error.professional) scheduleErrors[service.id] = error;
         continue;
       }
-      if (marked !== service.sessionsPerWeek) {
+      if (draft.restFlexible) {
+        // Mista: ao menos um dia fixo e ao menos uma aula a combinar.
+        if (marked < 1 || marked >= service.sessionsPerWeek) {
+          error.days = `Escolha de 1 a ${service.sessionsPerWeek - 1} ${service.sessionsPerWeek - 1 === 1 ? "dia fixo" : "dias fixos"}; o restante fica a combinar.`;
+        } else if (daysOf(service.id).length < marked) {
+          error.days = "Escolha o horário de cada dia.";
+        }
+      } else if (marked !== service.sessionsPerWeek) {
         error.days = `Escolha ${service.sessionsPerWeek} ${service.sessionsPerWeek === 1 ? "dia" : "dias"} da semana (o plano prevê ${service.sessionsPerWeek}× por semana).`;
       } else if (Object.keys(draft.dayTimes).length === 0) {
         // A agenda principal também precisa de dia.
@@ -314,62 +353,96 @@ export function ClientPlanForm({
     }
 
     startTransition(async () => {
-      const result = await createClientPlanAction({
-        clientId,
-        planId,
-        months: period.months,
-        billingType,
-        startDate,
-        ...(firstDueDate && { firstDueDate }),
-        // Uma agenda por turma: a principal e as outras (com o profissional
-        // de cada turma).
-        schedules: plan.services.flatMap(
-          (service): NewClientPlanInput["schedules"] => {
-            const draft = schedules[service.id];
-            const duration = services[service.id]?.duration ?? 0;
-            // A combinar: uma agenda só, sem dias nem turma.
-            if (draft.flexible) {
+      const result = await createClientPlanAction(
+        {
+          clientId,
+          planId,
+          months: period.months,
+          billingType,
+          startDate,
+          ...(firstDueDate && { firstDueDate }),
+          // Uma agenda por turma: a principal e as outras (com o profissional
+          // de cada turma).
+          schedules: plan.services.flatMap(
+            (service): NewClientPlanInput["schedules"] => {
+              const draft = schedules[service.id];
+              const duration = services[service.id]?.duration ?? 0;
+              // A combinar: uma agenda só, sem dias nem turma.
+              if (draft.flexible) {
+                return [
+                  {
+                    serviceId: service.id,
+                    professionalId: draft.professionalId,
+                    days: [],
+                    flexible: true,
+                  },
+                ];
+              }
               return [
                 {
                   serviceId: service.id,
                   professionalId: draft.professionalId,
-                  days: [],
-                  flexible: true,
+                  days: mainDaysOf(service.id),
+                  classGroupId: draft.classGroupId || undefined,
                 },
+                ...(draft.others ?? []).map((other) => ({
+                  serviceId: service.id,
+                  professionalId:
+                    classGroups.find((group) => group.id === other.classGroupId)
+                      ?.professionalId ?? "",
+                  days: toRecurrenceDays(other.dayTimes, duration),
+                  classGroupId: other.classGroupId,
+                })),
+                // Mista: o restante da frequência numa agenda a combinar.
+                ...(draft.restFlexible
+                  ? [
+                      {
+                        serviceId: service.id,
+                        professionalId: draft.professionalId,
+                        days: [],
+                        flexible: true,
+                      },
+                    ]
+                  : []),
               ];
-            }
-            return [
-              {
-                serviceId: service.id,
-                professionalId: draft.professionalId,
-                days: mainDaysOf(service.id),
-                classGroupId: draft.classGroupId || undefined,
-              },
-              ...(draft.others ?? []).map((other) => ({
-                serviceId: service.id,
-                professionalId:
-                  classGroups.find((group) => group.id === other.classGroupId)
-                    ?.professionalId ?? "",
-                days: toRecurrenceDays(other.dayTimes, duration),
-                classGroupId: other.classGroupId,
-              })),
-            ];
-          },
-        ),
-      });
+            },
+          ),
+        },
+        replacing?.id,
+      );
 
       if (result.ok) {
-        toast.success("Contratação realizada.", {
+        toast.success(replacing ? "Plano trocado." : "Contratação realizada.", {
           description: `${plan.name} · ${period.months} meses`,
         });
         router.push(`/pacotes/contratacoes/${result.id}`);
         return;
       }
-      toast.error("Não foi possível contratar o plano.", {
-        description: result.message,
-      });
+      toast.error(
+        replacing
+          ? "Não foi possível trocar o plano."
+          : "Não foi possível contratar o plano.",
+        {
+          description: result.message,
+        },
+      );
     });
   }
+
+  // Troca: a data vai do dia seguinte ao início da atual (e não antes de hoje)
+  // até o fim dela.
+  const minStart = replacing
+    ? [today, shiftDateString(replacing.startDate, 1)].sort()[1]
+    : today;
+  // Integral: o valor proporcional aos dias que a atual não vai usar (aproximado).
+  const unused =
+    replacing?.billingType === "INTEGRAL" &&
+    startDate &&
+    startDate <= replacing.endDate
+      ? (Number(replacing.totalAmount) *
+          daysBetween(startDate, replacing.endDate)) /
+        daysBetween(replacing.startDate, replacing.endDate)
+      : null;
 
   return (
     <form
@@ -380,6 +453,29 @@ export function ClientPlanForm({
       {/* relative: os inputs escondidos do Radix (Switch e Select num form) são
           absolutos; presos aqui, não aumentam a altura da página. */}
       <div className="relative min-h-0 flex-1 space-y-8 overflow-auto p-4 md:p-6">
+        {replacing && (
+          <section className="space-y-1 rounded-control border border-border bg-muted/40 p-4 text-sm">
+            <h2 className="font-semibold">Troca de plano</h2>
+            <p className="text-muted-foreground">
+              A contratação atual ({replacing.planName}, até{" "}
+              {formatDateOnly(replacing.endDate)}) termina na véspera da data da
+              troca: as aulas dela a partir dessa data são canceladas
+              {replacing.billingType === "MONTHLY"
+                ? " e as parcelas que vencem a partir dela também."
+                : "."}{" "}
+              A nova contratação começa na data da troca.
+            </p>
+            {replacing.billingType === "INTEGRAL" && (
+              <p className="text-muted-foreground">
+                A atual foi paga à vista:{" "}
+                {unused === null
+                  ? "escolha a data da troca para ver o valor que sobra."
+                  : `sobram cerca de ${formatPrice(unused)} (proporcional aos dias não usados). Combine a diferença com o cliente.`}
+              </p>
+            )}
+          </section>
+        )}
+
         <section className="space-y-4">
           <h2 className="font-semibold">Cliente e plano</h2>
           <div className="grid gap-4 md:grid-cols-2">
@@ -407,7 +503,10 @@ export function ClientPlanForm({
                 emptyMessage="Nenhum cliente encontrado."
                 loading={clientSearch.loading}
                 onSearchChange={clientSearch.search}
+                // Na troca, o cliente é o da contratação atual.
+                disabled={Boolean(replacing)}
               />
+              {!replacing && <ActiveClientPlansHint clientId={clientId} />}
             </FormField>
             <FormField
               id="client-plan-plan"
@@ -500,14 +599,15 @@ export function ClientPlanForm({
             </FormField>
             <FormField
               id="client-plan-start"
-              label="Data de início"
+              label={replacing ? "Data da troca" : "Data de início"}
               required
               error={errors.start}
             >
               <DatePicker
                 id="client-plan-start"
                 name="startDate"
-                minDate={parseDay(today)}
+                minDate={parseDay(minStart)}
+                maxDate={replacing ? parseDay(replacing.endDate) : undefined}
                 onValueChange={(next) => {
                   setStartDate(next);
                   resetTimes();
@@ -602,6 +702,7 @@ export function ClientPlanForm({
                 sessions={sessionsOf(service.id)}
                 firstSession={sessionDatesOf(service.id)[0]}
                 error={errors.schedules?.[service.id]}
+                ignoreClientPlanId={replacing?.id}
               />
             ))
           ) : (
@@ -620,15 +721,28 @@ export function ClientPlanForm({
         }
       >
         <Button asChild variant="outline">
-          <Link href="/pacotes/contratacoes">
+          <Link
+            href={
+              replacing
+                ? `/pacotes/contratacoes/${replacing.id}`
+                : "/pacotes/contratacoes"
+            }
+          >
             <X aria-hidden="true" />
             Cancelar
           </Link>
         </Button>
-        <Button type="submit" disabled={pending}>
-          <FileSignature aria-hidden="true" />
-          {pending ? "Contratando…" : "Contratar"}
-        </Button>
+        {replacing ? (
+          <Button type="submit" disabled={pending}>
+            <ArrowLeftRight aria-hidden="true" />
+            {pending ? "Trocando…" : "Trocar plano"}
+          </Button>
+        ) : (
+          <Button type="submit" disabled={pending}>
+            <FileSignature aria-hidden="true" />
+            {pending ? "Contratando…" : "Contratar"}
+          </Button>
+        )}
       </FormFooter>
     </form>
   );

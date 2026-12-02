@@ -13,9 +13,6 @@ import type { ClassGroupItem } from "@/types/class-group";
 // Valor do Select para "sem turma" (o Radix não aceita valor vazio no item).
 const NO_CLASS = "none";
 
-/** Valor da opção "A combinar" (contratação): encaixe semanal nas turmas. */
-export const FLEXIBLE_CLASS = "flexible";
-
 type ClassGroupSelectProps = {
   id: string;
   /** Turmas ativas que servem a este formulário (ex.: do serviço do plano). */
@@ -25,12 +22,6 @@ type ClassGroupSelectProps = {
   onChange: (classGroupId: string) => void;
   /** Mostra serviço e profissional no item (quando o serviço ainda não foi escolhido). */
   showService?: boolean;
-  /**
-   * Contratação: oferece "A combinar" (sem turma fixa; a cada semana, o aluno
-   * é encaixado nas turmas do serviço). Escolhida, `onChange` recebe
-   * FLEXIBLE_CLASS, e `value` FLEXIBLE_CLASS a mostra marcada.
-   */
-  allowFlexible?: boolean;
 };
 
 /**
@@ -43,7 +34,6 @@ export function ClassGroupSelect({
   value,
   onChange,
   showService = false,
-  allowFlexible = false,
 }: ClassGroupSelectProps) {
   return (
     <Select
@@ -54,9 +44,7 @@ export function ClassGroupSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={NO_CLASS}>
-          {allowFlexible ? "Sem turma (horário livre)" : "Sem turma..."}
-        </SelectItem>
+        <SelectItem value={NO_CLASS}>Sem turma...</SelectItem>
         {classGroups.map((group) => (
           <SelectItem key={group.id} value={group.id}>
             {classGroupLabel(group)}
@@ -65,11 +53,6 @@ export function ClassGroupSelect({
               : ` · ${group.professional.name}`}
           </SelectItem>
         ))}
-        {allowFlexible && (
-          <SelectItem value={FLEXIBLE_CLASS}>
-            A combinar (encaixe semanal nas turmas)
-          </SelectItem>
-        )}
       </SelectContent>
     </Select>
   );

@@ -19,9 +19,16 @@ import {
 import type { AgendaProfessional } from "@/types/agenda";
 import { formatLongDate, shiftDateString } from "@/utils/time";
 import { Can } from "@/components/layout/Access";
+import {
+  agendaHref,
+  type AgendaViewMode,
+} from "@/components/agenda/agenda-href";
+import { weekDays, weekLabel } from "@/components/agenda/agenda-week";
 
 type AgendaToolbarProps = {
-  /** Dia exibido, "aaaa-mm-dd". */
+  /** Visão: as setas andam um dia ou uma semana. */
+  mode?: AgendaViewMode;
+  /** Dia exibido (na semana, um dia dela), "aaaa-mm-dd". */
   date: string;
   dateLabel: string;
   /** Clique em "Novo Agendamento". */
@@ -33,28 +40,26 @@ type AgendaToolbarProps = {
   /** Profissional filtrado; nulo = exibição padrão. */
   filterId?: string | null;
   onFilterChange?: (professionalId: string) => void;
+  /** Nome do filtro para leitor de tela (na semana, é a escolha do profissional). */
+  filterLabel?: string;
+  /** "Mostrar Todos": só no dia (a semana é de um profissional). */
   onShowAll?: () => void;
+  /** Escolha entre Dia e Semana (só no computador). */
+  viewSwitch?: React.ReactNode;
   /** Escolha entre Lista e Grade, ao lado da data (só no celular). */
   viewToggle?: React.ReactNode;
 };
 
-// O dia (?date=) e o filtro de profissional (?professional=) ficam na URL: os
-// botões são links, então a navegação funciona sem estado no navegador, o
-// filtro acompanha a troca de dia e a tela pode ser compartilhada ou recarregada.
-function agendaHref(date: string | null, professionalId: string | null) {
-  const params = new URLSearchParams();
-  if (date) params.set("date", date);
-  if (professionalId) params.set("professional", professionalId);
-  const query = params.toString();
-  return query ? `/?${query}` : "/";
-}
-
-// "terça-feira, 13 de outubro": diz para onde o botão leva.
-const dayName = (date: string) =>
-  formatLongDate(new Date(`${date}T12:00:00Z`)).toLowerCase();
+// "terça-feira, 13 de outubro" ou "a semana de 7 a 13 de dezembro de 2026":
+// diz para onde o botão leva.
+const targetName = (date: string, mode: AgendaViewMode) =>
+  mode === "semana"
+    ? `a semana de ${weekLabel(weekDays(date))}`
+    : formatLongDate(new Date(`${date}T12:00:00Z`)).toLowerCase();
 
 /** Navegação entre dias, filtro de profissional e as ações de agendamento. */
 export function AgendaToolbar({
+  mode = "dia",
   date,
   dateLabel,
   onNewAppointment,
@@ -62,37 +67,51 @@ export function AgendaToolbar({
   professionals = [],
   filterId = null,
   onFilterChange,
+  filterLabel = "Filtrar por profissional",
   onShowAll,
+  viewSwitch,
   viewToggle,
 }: AgendaToolbarProps) {
+  // As setas andam um dia ou uma semana; os links levam a visão junto.
+  const step = mode === "semana" ? 7 : 1;
+  const previous = shiftDateString(date, -step);
+  const next = shiftDateString(date, step);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {/* Só no computador (a partir de md): no celular, a faixa de dias acima da
           agenda troca o dia. */}
       <div className="hidden items-center gap-1 md:flex">
-        <Hint label={`Ir para ${dayName(shiftDateString(date, -1))}`}>
+        <Hint label={`Ir para ${targetName(previous, mode)}`}>
           <Button variant="outline" size="icon" asChild>
             <Link
-              href={agendaHref(shiftDateString(date, -1), filterId)}
-              aria-label="Dia anterior"
+              href={agendaHref(previous, filterId, mode)}
+              aria-label={
+                mode === "semana" ? "Semana anterior" : "Dia anterior"
+              }
             >
               <ChevronLeft aria-hidden="true" />
             </Link>
           </Button>
         </Hint>
-        <Hint label={`Ir para ${dayName(shiftDateString(date, 1))}`}>
+        <Hint label={`Ir para ${targetName(next, mode)}`}>
           <Button variant="outline" size="icon" asChild>
             <Link
-              href={agendaHref(shiftDateString(date, 1), filterId)}
-              aria-label="Próximo dia"
+              href={agendaHref(next, filterId, mode)}
+              aria-label={mode === "semana" ? "Próxima semana" : "Próximo dia"}
             >
               <ChevronRight aria-hidden="true" />
             </Link>
           </Button>
         </Hint>
-        <Hint label="Voltar para a agenda de hoje">
+        <Hint
+          label={
+            mode === "semana"
+              ? "Voltar para a semana atual"
+              : "Voltar para a agenda de hoje"
+          }
+        >
           <Button variant="outline" asChild>
-            <Link href={agendaHref(null, filterId)}>
+            <Link href={agendaHref(null, filterId, mode)}>
               <CalendarCheck aria-hidden="true" />
               Hoje
             </Link>
@@ -111,16 +130,14 @@ export function AgendaToolbar({
           espaço e o encaixe vira só o ícone, ao lado (row-reverse: no código o
           encaixe vem antes). */}
       <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-row-reverse max-sm:flex-nowrap">
+        {viewSwitch}
         {/* Filtro por profissional: só no computador (no celular, a troca é no
             cabeçalho da coluna). */}
         {onFilterChange && professionals.length > 0 && (
           <div className="hidden items-center gap-2 md:flex">
             <Select value={filterId ?? ""} onValueChange={onFilterChange}>
-              <SelectTrigger
-                aria-label="Filtrar por profissional"
-                className="w-52 bg-card"
-              >
-                <SelectValue placeholder="Filtrar por profissional" />
+              <SelectTrigger aria-label={filterLabel} className="w-52 bg-card">
+                <SelectValue placeholder={filterLabel} />
               </SelectTrigger>
               <SelectContent>
                 {professionals.map((professional) => (
@@ -131,28 +148,30 @@ export function AgendaToolbar({
               </SelectContent>
             </Select>
 
-            {/* Sempre visível; sem filtro, não há o que desfazer. */}
-            <Hint
-              label={
-                filterId === null
-                  ? "Já exibindo todos os profissionais"
-                  : "Voltar a exibir todos os profissionais"
-              }
-            >
-              <span
-                className="inline-flex"
-                tabIndex={filterId === null ? 0 : -1}
+            {/* No dia, sempre visível; sem filtro, não há o que desfazer. */}
+            {onShowAll && (
+              <Hint
+                label={
+                  filterId === null
+                    ? "Já exibindo todos os profissionais"
+                    : "Voltar a exibir todos os profissionais"
+                }
               >
-                <Button
-                  variant="ghost"
-                  onClick={onShowAll}
-                  disabled={filterId === null}
+                <span
+                  className="inline-flex"
+                  tabIndex={filterId === null ? 0 : -1}
                 >
-                  <RotateCcw aria-hidden="true" />
-                  Mostrar Todos
-                </Button>
-              </span>
-            </Hint>
+                  <Button
+                    variant="ghost"
+                    onClick={onShowAll}
+                    disabled={filterId === null}
+                  >
+                    <RotateCcw aria-hidden="true" />
+                    Mostrar Todos
+                  </Button>
+                </span>
+              </Hint>
+            )}
           </div>
         )}
 

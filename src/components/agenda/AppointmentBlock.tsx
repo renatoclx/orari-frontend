@@ -26,7 +26,12 @@ type AppointmentBlockProps = {
   height: number;
   /** Clique (ou Enter) no bloco: abre os detalhes do agendamento. */
   onSelect?: (appointment: AgendaAppointment) => void;
+  /** Coluna estreita (semana): a situação só pelo ícone; o nome fica no cartão. */
+  compact?: boolean;
 };
+
+/** Abaixo desta altura (px) cabe só a primeira linha do bloco. */
+export const TWO_LINES_MIN_HEIGHT = 40;
 
 /**
  * Bloco de um agendamento na grade, posicionado por `top` e `height` (em px).
@@ -38,6 +43,7 @@ export function AppointmentBlock({
   height,
   lane = { lane: 0, lanes: 1 },
   onSelect,
+  compact = false,
 }: AppointmentBlockProps) {
   const { status, serviceColor } = appointment;
   const { label: statusLabel, icon: StatusIcon } = APPOINTMENT_STATUS[status];
@@ -100,38 +106,40 @@ export function AppointmentBlock({
                 }
                 aria-hidden="true"
               />
-              {lane.lanes === 1 && statusLabel}
+              {lane.lanes === 1 && !compact && statusLabel}
             </span>
           </div>
           {/* Encaixe, recorrência e pacote: ícone e nome (um pouco mais encorpado),
               um hífen e o serviço, que é quem encurta quando falta espaço. */}
-          <p className="flex items-center gap-x-1.5 text-xs text-muted-foreground">
-            {appointment.overbooking && (
-              <span className="flex shrink-0 items-center gap-1.5">
-                <span className="flex items-center gap-1 font-medium">
-                  <CalendarClock
-                    className="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  Encaixe
+          {height >= TWO_LINES_MIN_HEIGHT && (
+            <p className="flex items-center gap-x-1.5 text-xs text-muted-foreground">
+              {appointment.overbooking && (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex items-center gap-1 font-medium">
+                    <CalendarClock
+                      className="size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    Encaixe
+                  </span>
+                  <span aria-hidden="true">-</span>
                 </span>
-                <span aria-hidden="true">-</span>
-              </span>
-            )}
-            {appointment.recurrence && (
-              <span className="flex shrink-0 items-center gap-1.5">
-                <span className="flex items-center gap-1 font-medium">
-                  <RecurrenceOriginIcon
-                    recurrence={appointment.recurrence}
-                    className="size-4 shrink-0"
-                  />
-                  {recurrenceShortLabel(appointment.recurrence)}
+              )}
+              {appointment.recurrence && (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex items-center gap-1 font-medium">
+                    <RecurrenceOriginIcon
+                      recurrence={appointment.recurrence}
+                      className="size-4 shrink-0"
+                    />
+                    {recurrenceShortLabel(appointment.recurrence)}
+                  </span>
+                  <span aria-hidden="true">-</span>
                 </span>
-                <span aria-hidden="true">-</span>
-              </span>
-            )}
-            <span className="truncate">{appointment.serviceName}</span>
-          </p>
+              )}
+              <span className="truncate">{appointment.serviceName}</span>
+            </p>
+          )}
         </div>
       </HoverCardTrigger>
 

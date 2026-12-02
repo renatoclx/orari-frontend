@@ -1,30 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { LayoutGrid, LayoutList } from "lucide-react";
 import { toast } from "sonner";
 import { initialGridMinute } from "@/components/agenda/agenda-day-position";
+import { agendaHref } from "@/components/agenda/agenda-href";
 import { agendaListEntries } from "@/components/agenda/agenda-list";
 import { AgendaDayList } from "@/components/agenda/AgendaDayList";
+import {
+  AgendaDialogs,
+  useAgendaDialogs,
+} from "@/components/agenda/AgendaDialogs";
+import { AgendaViewSwitch } from "@/components/agenda/AgendaViewSwitch";
 import { Hint } from "@/components/shared/Hint";
 import { Button } from "@/components/ui/button";
 import { useAgendaClock } from "@/components/agenda/useAgendaClock";
-import { timeToMinutes } from "@/utils/time";
-import { RescheduleAppointmentDialog } from "@/components/agenda/RescheduleAppointmentDialog";
-import { RecurrenceSessionsDialog } from "@/components/recurrences/RecurrenceSessionsDialog";
-import { ClientPlanDialog } from "@/components/client-plans/ClientPlanDialog";
-import { canMarkNoShow } from "@/components/agenda/appointment-rules";
-import { AppointmentDetailsDialog } from "@/components/agenda/AppointmentDetailsDialog";
 import { AgendaMobileDays } from "@/components/agenda/AgendaMobileDays";
 import { AgendaToolbar } from "@/components/agenda/AgendaToolbar";
 import type { AgendaClassSession } from "@/components/agenda/class-session-blocks";
-import { ClassSessionDialog } from "@/components/agenda/ClassSessionDialog";
-import { ConvertToClassDialog } from "@/components/agenda/ConvertToClassDialog";
 import { DayGrid } from "@/components/agenda/DayGrid";
-import {
-  NewAppointmentDialog,
-  type AgendaClientOption,
-  type AgendaServiceOption,
+import type {
+  AgendaClientOption,
+  AgendaServiceOption,
 } from "@/components/agenda/NewAppointmentDialog";
 import type { GridRange } from "@/components/agenda/agenda-range";
 import type {
@@ -86,14 +83,6 @@ function subscribeToStorage(onChange: () => void) {
   return () => window.removeEventListener("storage", onChange);
 }
 
-// Novo agendamento: aberto pelo botão (sem preenchimento), por um intervalo
-// livre ou pelo "Encaixar horário" (fora do funcionamento).
-type CreatingState = {
-  professionalId: string | null;
-  time: string | null;
-  overbooking: boolean;
-};
-
 /**
  * Barra, grade e diálogos do dia. No computador a grade mostra, por padrão, todos
  * os profissionais ativos (o filtro mostra só um); no celular, um
@@ -117,31 +106,8 @@ export function AgendaDayView({
   const pastMinutes = date < today ? 24 * 60 : date === today ? nowMinutes : 0;
   const [selectedId, setSelectedId] = useState<string>();
   const [filterId, setFilterId] = useState<string | null>(initialFilterId);
-  const [creating, setCreating] = useState<CreatingState | null>(null);
-  const [viewing, setViewing] = useState<AgendaAppointment | null>(null);
-  // Agendamento em alteração (o dialog de novo agendamento em modo de edição).
-  const [editing, setEditing] = useState<AgendaAppointment | null>(null);
-  // Recorrência cujas sessões estão abertas em diálogo ("Ver sessões").
-  const [sessionsOf, setSessionsOf] = useState<string | null>(null);
-  // Contratação aberta em diálogo ("Ver contratação" na sessão de pacote).
-  const [clientPlanOf, setClientPlanOf] = useState<string | null>(null);
-  // Sessão de recorrência em remanejamento.
-  const [rescheduling, setRescheduling] = useState<AgendaAppointment | null>(
-    null,
-  );
-  // Estável: o diálogo de remanejar o usa como dependência de um efeito.
-  // O setter é estável; ele entra nas dependências só para o React Compiler.
-  const closeReschedule = useCallback(
-    () => setRescheduling(null),
-    [setRescheduling],
-  );
-  // Sessão de turma aberta em diálogo (vagas e alunos).
-  const [classSession, setClassSession] = useState<AgendaClassSession | null>(
-    null,
-  );
-  // Agendamento que está virando turma (o diálogo pede as vagas).
-  const [converting, setConverting] = useState<AgendaAppointment | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
+  // Diálogos da agenda (os mesmos da semana), sempre com o dia exibido.
+  const dialogs = useAgendaDialogs();
   // Celular: "Lista do dia" por padrão; a grade a um toque. A escolha guardada
   // no aparelho é lida como "loja externa": no servidor vale a lista, e o
   // navegador troca para a guardada sem divergir do HTML do servidor.
@@ -232,51 +198,6 @@ export function AgendaDayView({
     warnIfEmpty(professionalId);
   }
 
-  // Cancelar só vale para agendamento ainda não iniciado e não encerrado: o
-  // horário de início ainda não chegou (dia futuro, ou hoje depois de agora).
-  function canCancel(appointment: AgendaAppointment): boolean {
-    if (
-      appointment.status !== "SCHEDULED" &&
-      appointment.status !== "CONFIRMED"
-    ) {
-      return false;
-    }
-    if (date < today) return false;
-    if (date > today) return true;
-    return timeToMinutes(appointment.start) > nowMinutes;
-  }
-
-  // Já começou (ou é de dia passado): não recebe alunos nem muda vagas.
-  function hasStarted(start: string): boolean {
-    if (date !== today) return date < today;
-    return timeToMinutes(start) <= nowMinutes;
-  }
-
-  // Vira turma: ainda não começou, serviço que aceita turma e fora de turma.
-  function canConvertToClass(appointment: AgendaAppointment): boolean {
-    return (
-      canCancel(appointment) &&
-      appointment.classSession === null &&
-      services.some(
-        (service) =>
-          service.id === appointment.serviceId && service.allowsClasses,
-      )
-    );
-  }
-
-  // O aluno da sessão abre o diálogo do agendamento dele (falta, cancelar).
-  function openParticipant(appointmentId: string) {
-    const appointment = grid.appointments.find(
-      (item) => item.id === appointmentId,
-    );
-    if (!appointment) {
-      toast.info("Atualize a agenda para ver este agendamento.");
-      return;
-    }
-    setClassSession(null);
-    setViewing(appointment);
-  }
-
   return (
     <>
       {/* No celular, a troca de dia é pela faixa (as setas são do computador). */}
@@ -290,15 +211,28 @@ export function AgendaDayView({
         onFilterChange={handleFilterChange}
         onShowAll={() => applyFilter(null)}
         viewToggle={<ViewToggle view={view} onChange={changeView} />}
+        // A semana é de um profissional: o filtrado agora (sem filtro, o
+        // servidor escolhe o primeiro).
+        viewSwitch={
+          <AgendaViewSwitch
+            view="dia"
+            hrefs={{
+              dia: agendaHref(date, filterId, "dia"),
+              semana: agendaHref(date, filterId, "semana"),
+            }}
+          />
+        }
         onNewAppointment={() =>
-          setCreating({
+          dialogs.create({
+            date,
             professionalId: filterId ?? activeId ?? null,
             time: null,
             overbooking: false,
           })
         }
         onOverbooking={() =>
-          setCreating({
+          dialogs.create({
+            date,
             professionalId: filterId ?? activeId ?? null,
             time: null,
             overbooking: true,
@@ -312,16 +246,18 @@ export function AgendaDayView({
         mobileProfessionalId={activeId}
         onMobileProfessionalChange={setSelectedId}
         onSlotSelect={(professionalId, time) =>
-          setCreating({ professionalId, time, overbooking: false })
+          dialogs.create({ date, professionalId, time, overbooking: false })
         }
         onSlotPast={() =>
           toast.info("Não é possível agendar em horário que já passou.")
         }
         onSlotOverbooking={(professionalId, time) =>
-          setCreating({ professionalId, time, overbooking: true })
+          dialogs.create({ date, professionalId, time, overbooking: true })
         }
-        onAppointmentSelect={setViewing}
-        onClassSessionSelect={setClassSession}
+        onAppointmentSelect={(appointment) => dialogs.view(date, appointment)}
+        onClassSessionSelect={(session) =>
+          dialogs.openClassSession(date, session)
+        }
         now={date === today ? nowTime : null}
         pastMinutes={pastMinutes}
         initialMinute={gridStartMinute}
@@ -337,130 +273,24 @@ export function AgendaDayView({
           entries={listEntries}
           nowMinutes={todayMinutes}
           scrollKey={`${date}-${view}`}
-          onAppointmentSelect={setViewing}
-          onClassSessionSelect={setClassSession}
+          onAppointmentSelect={(appointment) => dialogs.view(date, appointment)}
+          onClassSessionSelect={(session) =>
+            dialogs.openClassSession(date, session)
+          }
           className="md:hidden"
         />
       )}
 
-      <NewAppointmentDialog
-        // Remonta o formulário a cada abertura, para os campos começarem limpos.
-        key={`${creating?.professionalId}-${creating?.time}-${creating?.overbooking}`}
-        open={creating !== null}
-        onOpenChange={(open) => !open && setCreating(null)}
+      <AgendaDialogs
+        controller={dialogs}
         professionals={professionals}
         services={services}
         clients={clients}
-        date={date}
-        today={today}
-        initial={
-          creating ?? { professionalId: null, time: null, overbooking: false }
-        }
-      />
-
-      {/* Alteração: o mesmo dialog, preenchido com o agendamento. */}
-      <NewAppointmentDialog
-        key={editing?.id ?? "editing"}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        professionals={professionals}
-        services={services}
-        clients={clients}
-        date={date}
-        today={today}
-        initial={{ professionalId: null, time: null, overbooking: false }}
-        editing={editing ?? undefined}
-      />
-
-      <AppointmentDetailsDialog
-        appointment={viewing}
-        canCancel={canCancel}
-        canMarkNoShow={(appointment) =>
-          canMarkNoShow(appointment, date, today, nowMinutes)
-        }
-        canConvertToClass={canConvertToClass}
-        onConvertToClass={(appointment) => {
-          setViewing(null);
-          setConverting(appointment);
-        }}
-        onEdit={(appointment) => {
-          setViewing(null);
-          setEditing(appointment);
-          setEditOpen(true);
-        }}
-        onViewSessions={(recurrenceId) => {
-          setViewing(null);
-          setSessionsOf(recurrenceId);
-        }}
-        onViewClientPlan={(clientPlanId) => {
-          setViewing(null);
-          setClientPlanOf(clientPlanId);
-        }}
-        onReschedule={(appointment) => {
-          setViewing(null);
-          setRescheduling(appointment);
-        }}
-        onOpenChange={(open) => !open && setViewing(null)}
-      />
-
-      <ClassSessionDialog
-        session={classSession}
-        date={date}
-        started={classSession !== null && hasStarted(classSession.start)}
-        clients={clients}
-        onOpenAppointment={openParticipant}
-        onOpenChange={(open) => !open && setClassSession(null)}
-      />
-
-      <ConvertToClassDialog
-        appointment={converting}
-        onClose={() => setConverting(null)}
-        onConverted={(appointment, session) => {
-          setConverting(null);
-          // Abre a turma recém-criada, com o cliente do agendamento como aluno.
-          setClassSession({
-            id: session.id,
-            professionalId: appointment.professionalId,
-            classGroupId: null,
-            classGroupName: null,
-            start: appointment.start,
-            end: appointment.end,
-            serviceName: appointment.serviceName,
-            serviceColor: appointment.serviceColor,
-            durationMinutes: appointment.durationMinutes,
-            professionalName: appointment.professionalName,
-            capacity: session.capacity,
-            occupied: session.occupied,
-            members: [appointment],
-            cancelledAt: null,
-            cancellationNote: null,
-          });
-        }}
-      />
-
-      <ClientPlanDialog
-        clientPlanId={clientPlanOf}
-        today={today}
-        onViewSessions={(recurrenceId) => {
-          setClientPlanOf(null);
-          setSessionsOf(recurrenceId);
-        }}
-        onOpenChange={(open) => !open && setClientPlanOf(null)}
-      />
-
-      <RecurrenceSessionsDialog
-        recurrenceId={sessionsOf}
+        appointments={grid.appointments}
         timeZone={timeZone}
         today={today}
         nowTime={nowTime}
-        onOpenChange={(open) => !open && setSessionsOf(null)}
-      />
-
-      <RescheduleAppointmentDialog
-        appointment={rescheduling}
-        date={date}
-        today={today}
-        onClose={closeReschedule}
+        nowMinutes={nowMinutes}
       />
     </>
   );

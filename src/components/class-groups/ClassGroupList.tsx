@@ -59,6 +59,8 @@ type ClassGroupListProps = {
   footer: React.ReactNode;
   /** Primeiros clientes, para o "Adicionar alunos". */
   clients: ClientOption[];
+  /** Profissionais ativos, para trocar o da turma na alteração. */
+  professionals: { id: string; name: string }[];
 };
 
 // Serviço com a bolinha da cor dele (a mesma do agendamento).
@@ -247,6 +249,7 @@ export function ClassGroupList({
   filtered,
   footer,
   clients,
+  professionals,
 }: ClassGroupListProps) {
   // A turma fica guardada ao fechar, para o dialog não trocar de título durante
   // a animação de saída.
@@ -408,6 +411,7 @@ export function ClassGroupList({
         open={editOpen}
         onOpenChange={setEditOpen}
         classGroup={editing}
+        professionals={professionals}
       />
 
       <Dialog

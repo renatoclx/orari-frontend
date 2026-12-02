@@ -41,6 +41,8 @@ type RecurrenceDaysFieldProps = {
    * limite atingido, os dias não marcados ficam desabilitados.
    */
   maxDays?: number;
+  /** Troca de plano: as aulas desta contratação não ocupam horário. */
+  ignoreClientPlanId?: string;
 };
 
 /**
@@ -60,6 +62,7 @@ export function RecurrenceDaysField({
   endDate,
   extraBusy = {},
   maxDays,
+  ignoreClientPlanId,
 }: RecurrenceDaysFieldProps) {
   const full = maxDays !== undefined && Object.keys(value).length >= maxDays;
   const ready = Boolean(
@@ -73,7 +76,7 @@ export function RecurrenceDaysField({
 
   // Uma busca para o período inteiro. O resultado guarda a chave a que se
   // refere: outra chave = ainda carregando.
-  const key = `${clientId}|${professionalId}|${startDate}|${endDate}`;
+  const key = `${clientId}|${professionalId}|${startDate}|${endDate}|${ignoreClientPlanId ?? ""}`;
   const [loaded, setLoaded] = useState<{
     key: string;
     availability?: PeriodAvailability;
@@ -88,6 +91,7 @@ export function RecurrenceDaysField({
       clientId,
       startDate,
       endDate,
+      ignoreClientPlanId,
     }).then((result) => {
       if (cancelled) return;
       if (!result.ok) {
@@ -103,7 +107,15 @@ export function RecurrenceDaysField({
     return () => {
       cancelled = true;
     };
-  }, [ready, clientId, professionalId, startDate, endDate, key]);
+  }, [
+    ready,
+    clientId,
+    professionalId,
+    startDate,
+    endDate,
+    ignoreClientPlanId,
+    key,
+  ]);
 
   const availability =
     ready && loaded?.key === key ? loaded.availability : undefined;

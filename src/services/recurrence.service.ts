@@ -142,6 +142,38 @@ export async function changeClassGroup(
 }
 
 /**
+ * Agenda de plano: os dias escolhidos deixam de ser fixos e passam a ser a
+ * combinar (as aulas futuras deles são canceladas; a cota semanal cresce).
+ */
+export async function releaseToFlexible(
+  id: string,
+  days: RecurrenceDay[],
+): Promise<void> {
+  await apiFetch(`/recurring-appointments/${id}/release-to-flexible`, {
+    method: "PATCH",
+    body: JSON.stringify({ days }),
+  });
+}
+
+/**
+ * Agenda a combinar de plano: parte da cota vira dias fixos a partir de hoje
+ * (numa turma ou em horário livre); a cota diminui o mesmo tanto.
+ */
+export async function fixFlexibleDays(
+  id: string,
+  input: {
+    professionalId: string;
+    classGroupId?: string;
+    days: RecurrenceDay[];
+  },
+): Promise<void> {
+  await apiFetch(`/recurring-appointments/${id}/fix-days`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+/**
  * Cancela a recorrência: as sessões futuras que não começaram são canceladas.
  * A de um pacote só é encerrada pelo cancelamento da contratação (400).
  */

@@ -170,7 +170,7 @@ export function ChangeClassButton({
           </Button>
         </Hint>
       ) : (
-        <Button variant="outline" size="sm" onClick={openDialog}>
+        <Button variant="outline" onClick={openDialog}>
           <ArrowLeftRight aria-hidden="true" />
           Trocar turma ou dias
         </Button>

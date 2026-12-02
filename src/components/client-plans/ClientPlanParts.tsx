@@ -1,4 +1,4 @@
-import { ListChecks } from "lucide-react";
+import { CalendarCog, ListChecks } from "lucide-react";
 import { BILLING_LABEL } from "@/components/client-plans/client-plan-status";
 import { formatPercent } from "@/components/plans/plan-pricing";
 import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { ClientPlanItem, ClientPlanSchedule } from "@/types/client-plan";
 import type { PaymentItem } from "@/types/payment";
 import { formatDateOnly, formatPrice } from "@/utils/format";
+import { cn } from "cn";
 
 // Partes de exibição da contratação, usadas na página de detalhes e no diálogo
 // aberto pela agenda.
@@ -17,13 +18,32 @@ const headerClass =
 
 /** Dados e valores congelados da contratação. */
 
-// Os dias da agenda; na "a combinar", também o uso da semana atual, quando a
-// consulta o traz (ex.: "A combinar · 2× por semana · nesta semana: 1 de 2").
+// Os dias da agenda; na "a combinar" ativa, também o uso da semana atual, quando
+// a consulta o traz (ex.: "A combinar · 2× por semana · nesta semana: 1 de 2").
 function scheduleLabel(schedule: ClientPlanSchedule): string {
   const label = describeSchedule(schedule);
-  return schedule.weeklyQuota && typeof schedule.weekUsed === "number"
+  return schedule.isActive &&
+    schedule.weeklyQuota &&
+    typeof schedule.weekUsed === "number"
     ? `${label} · nesta semana: ${schedule.weekUsed} de ${schedule.weeklyQuota}`
     : label;
+}
+
+const day = (value?: string | null) => value?.slice(0, 10);
+
+/**
+ * Agendas na ordem de leitura: as ativas primeiro, depois as encerradas pela
+ * alteração da agenda. A que terminou antes de começar (alterada no mesmo dia)
+ * nunca valeu e não aparece.
+ */
+function visibleSchedules(schedules: ClientPlanSchedule[]) {
+  return schedules
+    .filter((schedule) => {
+      const start = day(schedule.startDate);
+      const end = day(schedule.endDate);
+      return !(start && end && end < start);
+    })
+    .sort((a, b) => Number(b.isActive) - Number(a.isActive));
 }
 
 export function ClientPlanInfo({ item }: { item: ClientPlanItem }) {
@@ -32,7 +52,8 @@ export function ClientPlanInfo({ item }: { item: ClientPlanItem }) {
     ["Plano", item.plan.name],
     [
       "Período",
-      `${formatDateOnly(item.startDate)} a ${formatDateOnly(item.endDate)} (${item.months} ${item.months === 1 ? "mês" : "meses"})`,
+      // Na troca de plano, o período encurta: os meses contratados não valem mais.
+      `${formatDateOnly(item.startDate)} a ${formatDateOnly(item.endDate)}${item.replacedById ? "" : ` (${item.months} ${item.months === 1 ? "mês" : "meses"})`}`,
     ],
     ["Modalidade", BILLING_LABEL[item.billingType]],
     [
@@ -72,35 +93,77 @@ export function ClientPlanInfo({ item }: { item: ClientPlanItem }) {
 export function ClientPlanSchedules({
   item,
   onViewSessions,
+  onChangeSchedule,
 }: {
   item: ClientPlanItem;
   onViewSessions: (recurrenceId: string) => void;
+  /** "Alterar agenda" (só na contratação vigente, para o ADMIN). */
+  onChangeSchedule?: (schedule: ClientPlanSchedule) => void;
 }) {
+  // Alterar agenda: só nas agendas ativas, quando a tela oferece.
+  const changeButton = (schedule: ClientPlanSchedule, compact: boolean) =>
+    canChange &&
+    schedule.isActive && (
+      <Button
+        type="button"
+        variant="outline"
+        size={compact ? "icon" : "default"}
+        aria-label={
+          compact ? `Alterar agenda de ${schedule.service.name}` : undefined
+        }
+        onClick={() => onChangeSchedule?.(schedule)}
+      >
+        <CalendarCog aria-hidden="true" />
+        {!compact && "Alterar agenda"}
+      </Button>
+    );
+  // Agenda encerrada (dias passados para a combinar, ou cota alterada): só consulta.
+  const ended = (schedule: ClientPlanSchedule) =>
+    !schedule.isActive &&
+    !item.cancelledAt && (
+      <>
+        {" · encerrada"}
+        {schedule.endDate &&
+          ` em ${formatDateOnly(`${day(schedule.endDate)}T00:00:00Z`)}`}
+      </>
+    );
+  // A contratação trocada não muda mais a agenda.
+  const canChange = onChangeSchedule && !item.replacedById;
+
   return (
     <>
       {/* Celular: um cartão por agenda, sem rolagem lateral; a tabela vem do md. */}
       <ul className="divide-y divide-border md:hidden">
-        {item.schedules.map((schedule) => (
+        {visibleSchedules(item.schedules).map((schedule) => (
           <li
             key={schedule.id}
-            className="flex items-center justify-between gap-2 p-4"
+            className={cn(
+              "flex items-center justify-between gap-2 p-4",
+              !schedule.isActive && "text-muted-foreground",
+            )}
           >
             <div className="min-w-0 space-y-0.5 text-sm">
               <p className="font-medium">{schedule.service.name}</p>
               <p className="text-muted-foreground">
                 com {schedule.professional.name}
               </p>
-              <p>{scheduleLabel(schedule)}</p>
+              <p>
+                {scheduleLabel(schedule)}
+                {ended(schedule)}
+              </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={`Ver sessões de ${schedule.service.name}`}
-              onClick={() => onViewSessions(schedule.id)}
-            >
-              <ListChecks aria-hidden="true" />
-            </Button>
+            <div className="flex shrink-0 gap-1">
+              {changeButton(schedule, true)}
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={`Ver sessões de ${schedule.service.name}`}
+                onClick={() => onViewSessions(schedule.id)}
+              >
+                <ListChecks aria-hidden="true" />
+              </Button>
+            </div>
           </li>
         ))}
       </ul>
@@ -123,20 +186,29 @@ export function ClientPlanSchedules({
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {item.schedules.map((schedule) => (
-            <tr key={schedule.id}>
+          {visibleSchedules(item.schedules).map((schedule) => (
+            <tr
+              key={schedule.id}
+              className={cn(!schedule.isActive && "text-muted-foreground")}
+            >
               <td className="px-4 py-3 font-medium">{schedule.service.name}</td>
               <td className="px-4 py-3">{schedule.professional.name}</td>
-              <td className="px-4 py-3">{scheduleLabel(schedule)}</td>
+              <td className="px-4 py-3">
+                {scheduleLabel(schedule)}
+                {ended(schedule)}
+              </td>
               <td className="px-4 py-2 text-right">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onViewSessions(schedule.id)}
-                >
-                  <ListChecks aria-hidden="true" />
-                  Ver sessões
-                </Button>
+                <div className="flex justify-end gap-2">
+                  {changeButton(schedule, false)}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => onViewSessions(schedule.id)}
+                  >
+                    <ListChecks aria-hidden="true" />
+                    Ver sessões
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}

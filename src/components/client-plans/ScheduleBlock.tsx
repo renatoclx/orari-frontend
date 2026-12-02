@@ -15,6 +15,7 @@ import {
 import { OtherClassGroupsField } from "@/components/class-groups/OtherClassGroupsField";
 import { FormField } from "@/components/shared/FormField";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -43,6 +44,11 @@ export type ScheduleDraft = {
    * do serviço, até a frequência do plano por semana, sem cobrança.
    */
   flexible?: boolean;
+  /**
+   * Agenda mista (só em "Dias fixos"): os dias marcados ficam abaixo da
+   * frequência e o restante da semana fica a combinar.
+   */
+  restFlexible?: boolean;
 };
 
 /** Erros da agenda de um serviço, inclusive os de cada outra turma. */
@@ -77,6 +83,8 @@ type ScheduleBlockProps = {
   /** Data da primeira sessão ("aaaa-mm-dd"), quando há agenda. */
   firstSession?: string;
   error?: ScheduleError;
+  /** Troca de plano: as aulas da contratação atual não ocupam horário. */
+  ignoreClientPlanId?: string;
 };
 
 /**
@@ -97,6 +105,7 @@ export function ScheduleBlock({
   sessions,
   firstSession,
   error = {},
+  ignoreClientPlanId,
 }: ScheduleBlockProps) {
   const others = value.others ?? [];
   const mainMarked = Object.keys(value.dayTimes).length;
@@ -113,6 +122,10 @@ export function ScheduleBlock({
     (group) => group.id === value.classGroupId,
   );
   const flexible = Boolean(value.flexible);
+  // Mista: ao menos uma aula da semana fica a combinar.
+  const rest = !flexible && Boolean(value.restFlexible);
+  const fixedLimit = rest ? needed - 1 : needed;
+  const restCount = Math.max(needed - marked, 0);
   // Trocar o modo recomeça a agenda; o profissional continua.
   const setMode = (next: boolean) =>
     onChange({
@@ -133,14 +146,17 @@ export function ScheduleBlock({
         <p
           className={cn(
             "text-sm tabular-nums",
-            flexible || marked === needed
+            flexible ||
+              (rest ? marked >= 1 && marked < needed : marked === needed)
               ? "text-success"
               : "text-muted-foreground",
           )}
         >
           {flexible
             ? `A combinar · ${needed}× por semana`
-            : `${marked} de ${needed} ${needed === 1 ? "dia" : "dias"} por semana`}
+            : rest
+              ? `${marked} ${marked === 1 ? "dia fixo" : "dias fixos"} + ${restCount} a combinar por semana`
+              : `${marked} de ${needed} ${needed === 1 ? "dia" : "dias"} por semana`}
           {sessions > 0 &&
             ` · ${sessions} ${sessions === 1 ? "sessão" : "sessões"} no período`}
           {!flexible &&
@@ -232,6 +248,30 @@ export function ScheduleBlock({
         </FormField>
       </div>
 
+      {/* Mista: parte da frequência em dias fixos e o resto a combinar. */}
+      {allowsFlexible && !flexible && needed > 1 && (
+        <label className="flex max-w-2xl items-start gap-3">
+          <Switch
+            className="mt-0.5"
+            checked={rest}
+            onCheckedChange={(checked) =>
+              // Os dias continuam; no limite menor, sai o excesso pela validação.
+              onChange({ ...value, restFlexible: checked })
+            }
+          />
+          <span className="text-sm">
+            Parte dos dias fixa, o restante a combinar
+            <span className="block text-muted-foreground">
+              {needed - 1 === 1
+                ? "Marque 1 dia fixo"
+                : `Marque de 1 a ${needed - 1} dias fixos`}
+              ; as aulas que faltarem na semana são encaixadas nas turmas de{" "}
+              {service.name}.
+            </span>
+          </span>
+        </label>
+      )}
+
       {flexible ? (
         <p className="max-w-2xl text-sm text-muted-foreground">
           Sem dias fixos: a cada semana, a clínica coloca o aluno nas sessões de
@@ -242,7 +282,13 @@ export function ScheduleBlock({
       ) : (
         <FormField
           id={ids.days}
-          label={`Dias da semana (escolha ${needed})`}
+          label={
+            rest
+              ? needed - 1 === 1
+                ? "Dia fixo (escolha 1)"
+                : `Dias fixos (escolha de 1 a ${needed - 1})`
+              : `Dias da semana (escolha ${needed})`
+          }
           required
           error={error.days}
         >
@@ -254,8 +300,8 @@ export function ScheduleBlock({
               value={value.dayTimes}
               onChange={(dayTimes) => onChange({ ...value, dayTimes })}
               invalid={Boolean(error.days)}
-              // As outras turmas usam parte da frequência.
-              maxDays={needed - othersMarked}
+              // As outras turmas usam parte da frequência (e a mista, uma aula).
+              maxDays={fixedLimit - othersMarked}
             />
           ) : (
             <RecurrenceDaysField
@@ -269,7 +315,8 @@ export function ScheduleBlock({
               startDate={startDate}
               endDate={endDate}
               extraBusy={extraBusy}
-              maxDays={needed}
+              maxDays={fixedLimit}
+              ignoreClientPlanId={ignoreClientPlanId}
             />
           )}
         </FormField>
@@ -285,7 +332,7 @@ export function ScheduleBlock({
           )}
           value={others}
           onChange={(next) => onChange({ ...value, others: next })}
-          maxDays={needed - mainMarked}
+          maxDays={fixedLimit - mainMarked}
           errors={error.others}
         />
       )}

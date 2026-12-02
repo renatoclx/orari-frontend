@@ -4,7 +4,7 @@ import type { RecurrenceDay } from "@/types/recurrence";
 export type BillingType = "INTEGRAL" | "MONTHLY";
 
 /** Situação da contratação (filtro da API e etiqueta da tela). */
-export type ClientPlanStatus = "active" | "cancelled" | "ended";
+export type ClientPlanStatus = "active" | "cancelled" | "ended" | "replaced";
 
 /** Agenda de um serviço do plano (uma recorrência por serviço). */
 export type ClientPlanSchedule = {
@@ -14,6 +14,11 @@ export type ClientPlanSchedule = {
   service: { id: string; name: string; color: string | null; duration: number };
   professional: { id: string; name: string; photoUrl: string | null };
   days: RecurrenceDay[];
+  /** Período da agenda (instante ISO da data): muda quando a agenda é alterada. */
+  startDate?: string;
+  endDate?: string | null;
+  /** Turma em que a agenda está encaixada (nulo fora de turma). */
+  classGroupId?: string | null;
   /** Agenda "a combinar": aulas por semana, sem dias fixos (nulo = dias fixos). */
   weeklyQuota?: number | null;
   /** A combinar: aulas da semana atual que já contam na cota (só na consulta). */
@@ -35,6 +40,8 @@ export type ClientPlanItem = {
   totalAmount: string;
   /** Instante do cancelamento (ISO); nulo enquanto não cancelada. */
   cancelledAt: string | null;
+  /** Troca de plano: a contratação que substituiu esta (nulo sem troca). */
+  replacedById?: string | null;
   client: { id: string; name: string; photoUrl: string | null };
   plan: { id: string; name: string };
   schedules: ClientPlanSchedule[];

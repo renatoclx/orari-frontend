@@ -10,6 +10,13 @@ import { createRecurrenceAction } from "@/app/(admin)/recurrence-actions";
 import { ClassDaysField } from "@/components/class-groups/ClassDaysField";
 import { ClassGroupSelect } from "@/components/class-groups/ClassGroupSelect";
 import {
+  otherClassErrors,
+  toRecurrenceDays,
+  type OtherClassDraft,
+  type OtherClassError,
+} from "@/components/class-groups/other-class-groups";
+import { OtherClassGroupsField } from "@/components/class-groups/OtherClassGroupsField";
+import {
   RecurrenceDaysField,
   type DayTimes,
 } from "@/components/recurrences/RecurrenceDaysField";
@@ -62,7 +69,7 @@ type Errors = Partial<
     "client" | "service" | "professional" | "start" | "end" | "days",
     string
   >
->;
+> & { others?: Record<string, OtherClassError> };
 
 // "aaaa-mm-dd" → Date local (o calendário compara no relógio do navegador).
 const parseDay = (value: string) => {
@@ -88,6 +95,8 @@ export function RecurrenceForm({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [dayTimes, setDayTimes] = useState<DayTimes>({});
+  // Outras turmas do mesmo serviço (ex.: segunda numa, quinta em outra).
+  const [others, setOthers] = useState<OtherClassDraft[]>([]);
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [pending, startTransition] = useTransition();
@@ -118,9 +127,28 @@ export function RecurrenceForm({
       })
     : [];
 
+  // Dias das outras turmas: contam nas sessões e vão cada um na sua recorrência.
+  const otherDays = others.map((other) =>
+    toRecurrenceDays(other.dayTimes, service?.duration ?? 0),
+  );
+  // Outras turmas que podem entrar: do mesmo serviço, sem a principal.
+  const otherOptions = classGroup
+    ? classOptions.filter(
+        (group) =>
+          group.serviceId === classGroup.serviceId &&
+          group.id !== classGroup.id,
+      )
+    : [];
+
   const sessions =
     startDate && endDate
-      ? occurrences(startDate, endDate, days, today, nowMinutes)
+      ? occurrences(
+          startDate,
+          endDate,
+          [...days, ...otherDays.flat()],
+          today,
+          nowMinutes,
+        ).sort((a, b) => a.date.localeCompare(b.date))
       : [];
 
   // Cliente, profissional, serviço e período mudam os horários livres: os horários
@@ -161,6 +189,9 @@ export function RecurrenceForm({
             : sessions.length === 0
               ? "Nenhuma sessão cabe neste período."
               : undefined,
+      others: Object.keys(otherClassErrors(others)).length
+        ? otherClassErrors(others)
+        : undefined,
     };
     setErrors(found);
     const firstInvalid = (
@@ -173,8 +204,16 @@ export function RecurrenceForm({
         ["days", "recurrence-days"],
       ] as const
     ).find(([field]) => found[field]);
-    if (firstInvalid || !service) {
-      document.getElementById(firstInvalid?.[1] ?? "")?.focus();
+    const [otherKey, otherError] = Object.entries(found.others ?? {})[0] ?? [];
+    if (firstInvalid || otherKey || !service) {
+      document
+        .getElementById(
+          firstInvalid?.[1] ??
+            (otherKey
+              ? `recurrence-other-${otherKey}-${otherError.classGroup ? "class" : "days"}`
+              : ""),
+        )
+        ?.focus();
       return;
     }
 
@@ -188,6 +227,17 @@ export function RecurrenceForm({
         note: note.trim() || undefined,
         classGroupId: classGroup?.id,
         days,
+        // Cada outra turma com o profissional dela.
+        ...(classGroup &&
+          others.length > 0 && {
+            otherClassGroups: others.map((other, index) => ({
+              classGroupId: other.classGroupId,
+              professionalId:
+                otherOptions.find((group) => group.id === other.classGroupId)
+                  ?.professionalId ?? "",
+              days: otherDays[index],
+            })),
+          }),
       });
 
       if (result.ok) {
@@ -233,8 +283,10 @@ export function RecurrenceForm({
                     clear("service");
                     clear("professional");
                   }
-                  // Os dias mudam de natureza (livres ou da turma): recomeçam.
+                  // Os dias mudam de natureza (livres ou da turma): recomeçam,
+                  // e as outras turmas também.
                   setDayTimes({});
+                  setOthers([]);
                   clear("days");
                 }}
               />
@@ -400,6 +452,20 @@ export function RecurrenceForm({
             />
           )}
         </FormField>
+
+        {/* Outras turmas do mesmo serviço: a partir da turma principal. */}
+        {classGroup && otherOptions.length > 0 && (
+          <OtherClassGroupsField
+            idPrefix="recurrence-other"
+            classGroups={otherOptions}
+            value={others}
+            onChange={(next) => {
+              setOthers(next);
+              setErrors((current) => ({ ...current, others: undefined }));
+            }}
+            errors={errors.others}
+          />
+        )}
 
         {service && days.length > 0 && (
           <p className="text-sm text-muted-foreground">

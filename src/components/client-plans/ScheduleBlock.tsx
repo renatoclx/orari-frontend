@@ -7,6 +7,12 @@ import {
 } from "@/components/recurrences/RecurrenceDaysField";
 import { ClassDaysField } from "@/components/class-groups/ClassDaysField";
 import { ClassGroupSelect } from "@/components/class-groups/ClassGroupSelect";
+import {
+  otherClassDayCount,
+  type OtherClassDraft,
+  type OtherClassError,
+} from "@/components/class-groups/other-class-groups";
+import { OtherClassGroupsField } from "@/components/class-groups/OtherClassGroupsField";
 import { FormField } from "@/components/shared/FormField";
 import {
   Select,
@@ -26,6 +32,18 @@ export type ScheduleDraft = {
   professionalId: string;
   dayTimes: DayTimes;
   classGroupId?: string;
+  /**
+   * Outras turmas do mesmo serviço (ex.: segunda numa, quinta em outra): cada
+   * uma vira uma agenda, e os dias de todas somam a frequência do plano.
+   */
+  others?: OtherClassDraft[];
+};
+
+/** Erros da agenda de um serviço, inclusive os de cada outra turma. */
+export type ScheduleError = {
+  professional?: string;
+  days?: string;
+  others?: Record<string, OtherClassError>;
 };
 
 type ScheduleBlockProps = {
@@ -50,7 +68,7 @@ type ScheduleBlockProps = {
   sessions: number;
   /** Data da primeira sessão ("aaaa-mm-dd"), quando há agenda. */
   firstSession?: string;
-  error?: { professional?: string; days?: string };
+  error?: ScheduleError;
 };
 
 /**
@@ -71,7 +89,11 @@ export function ScheduleBlock({
   firstSession,
   error = {},
 }: ScheduleBlockProps) {
-  const marked = Object.keys(value.dayTimes).length;
+  const others = value.others ?? [];
+  const mainMarked = Object.keys(value.dayTimes).length;
+  // Os dias de todas as turmas contam para a frequência.
+  const othersMarked = otherClassDayCount(others);
+  const marked = mainMarked + othersMarked;
   const needed = service.sessionsPerWeek;
   const ids = {
     classGroup: `schedule-${service.id}-class`,
@@ -111,13 +133,15 @@ export function ScheduleBlock({
               id={ids.classGroup}
               classGroups={classGroups}
               value={value.classGroupId ?? ""}
-              // Com turma, o profissional é o dela; os dias recomeçam.
+              // Com turma, o profissional é o dela; os dias (e as outras
+              // turmas) recomeçam.
               onChange={(next) => {
                 const group = classGroups.find((item) => item.id === next);
                 onChange({
                   classGroupId: next,
                   professionalId: group?.professionalId ?? value.professionalId,
                   dayTimes: {},
+                  others: [],
                 });
               }}
             />
@@ -171,7 +195,8 @@ export function ScheduleBlock({
             value={value.dayTimes}
             onChange={(dayTimes) => onChange({ ...value, dayTimes })}
             invalid={Boolean(error.days)}
-            maxDays={needed}
+            // As outras turmas usam parte da frequência.
+            maxDays={needed - othersMarked}
           />
         ) : (
           <RecurrenceDaysField
@@ -189,6 +214,21 @@ export function ScheduleBlock({
           />
         )}
       </FormField>
+
+      {/* Outras turmas do serviço: só a partir da turma principal e quando a
+          frequência pede mais de um dia. */}
+      {classGroup && needed > 1 && classGroups.length > 1 && (
+        <OtherClassGroupsField
+          idPrefix={`schedule-${service.id}-other`}
+          classGroups={classGroups.filter(
+            (group) => group.id !== classGroup.id,
+          )}
+          value={others}
+          onChange={(next) => onChange({ ...value, others: next })}
+          maxDays={needed - mainMarked}
+          errors={error.others}
+        />
+      )}
     </div>
   );
 }

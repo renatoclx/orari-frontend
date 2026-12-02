@@ -9,13 +9,18 @@ import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import { createClientPlanAction } from "@/app/(admin)/client-plan-actions";
 import { ClientPlanSummary } from "@/components/client-plans/ClientPlanSummary";
 import {
+  otherClassDayCount,
+  otherClassErrors,
+  toRecurrenceDays,
+} from "@/components/class-groups/other-class-groups";
+import {
   ScheduleBlock,
+  type ScheduleError,
   type ScheduleDraft,
 } from "@/components/client-plans/ScheduleBlock";
 import {
   addMonths,
   occurrences,
-  WEEK_DAYS,
 } from "@/components/recurrences/recurrence-schedule";
 import { useClientSearch } from "@/components/recurrences/useClientSearch";
 import { WeekDayHint } from "@/components/recurrences/WeekDayHint";
@@ -38,7 +43,7 @@ import type { BillingType } from "@/types/client-plan";
 import type { PlanItem } from "@/types/plan";
 import type { RecurrenceDay } from "@/types/recurrence";
 import { formatDateOnly } from "@/utils/format";
-import { minutesToTime, shiftDateString, timeToMinutes } from "@/utils/time";
+import { shiftDateString } from "@/utils/time";
 
 type ServiceInfo = { duration: number; priceCents: number | null };
 
@@ -59,7 +64,7 @@ type ClientPlanFormProps = {
 type Errors = Partial<
   Record<"client" | "plan" | "months" | "billing" | "start" | "due", string>
 > & {
-  schedules?: Record<string, { professional?: string; days?: string }>;
+  schedules?: Record<string, ScheduleError>;
 };
 
 const parseDay = (value: string) => {
@@ -68,6 +73,16 @@ const parseDay = (value: string) => {
 };
 
 const EMPTY_SCHEDULE: ScheduleDraft = { professionalId: "", dayTimes: {} };
+
+// Primeiro campo com erro na agenda de um serviço (foco ao enviar).
+function scheduleFocusId(serviceId: string, error: ScheduleError): string {
+  if (error.professional) return `schedule-${serviceId}-professional`;
+  if (error.days) return `schedule-${serviceId}-days`;
+  const [key, other] = Object.entries(error.others ?? {})[0] ?? [];
+  return key
+    ? `schedule-${serviceId}-other-${key}-${other.classGroup ? "class" : "days"}`
+    : "";
+}
 
 /**
  * Nova contratação: cliente e plano, condições (período, modalidade, datas e
@@ -102,23 +117,22 @@ export function ClientPlanForm({
       ? shiftDateString(addMonths(startDate, period.months), -1)
       : "";
 
-  // Dias completos (com horário) de um serviço e o fim de cada sessão.
-  function daysOf(serviceId: string): RecurrenceDay[] {
+  // Dias completos (com horário) da agenda principal de um serviço e o fim
+  // de cada sessão.
+  function mainDaysOf(serviceId: string): RecurrenceDay[] {
     const duration = services[serviceId]?.duration ?? 0;
     const draft = schedules[serviceId] ?? EMPTY_SCHEDULE;
-    return WEEK_DAYS.flatMap(({ id }) => {
-      const start = draft.dayTimes[id];
-      if (!start) return [];
-      return [
-        {
-          weekDay: id,
-          startTime: start,
-          endTime: minutesToTime(
-            Math.min(24 * 60, timeToMinutes(start) + duration),
-          ),
-        },
-      ];
-    });
+    return toRecurrenceDays(draft.dayTimes, duration);
+  }
+
+  // Todos os dias do serviço: a agenda principal e as outras turmas.
+  function daysOf(serviceId: string): RecurrenceDay[] {
+    const duration = services[serviceId]?.duration ?? 0;
+    const others = schedules[serviceId]?.others ?? [];
+    return [
+      ...mainDaysOf(serviceId),
+      ...others.flatMap((other) => toRecurrenceDays(other.dayTimes, duration)),
+    ];
   }
 
   // Sessões dos OUTROS serviços, por dia da semana: o cliente não pode estar em
@@ -205,16 +219,26 @@ export function ClientPlanForm({
     const scheduleErrors: NonNullable<Errors["schedules"]> = {};
     for (const service of plan?.services ?? []) {
       const draft = schedules[service.id] ?? EMPTY_SCHEDULE;
-      const marked = Object.keys(draft.dayTimes).length;
-      const error: { professional?: string; days?: string } = {};
+      const others = draft.others ?? [];
+      // A frequência conta os dias de todas as turmas do serviço.
+      const marked =
+        Object.keys(draft.dayTimes).length + otherClassDayCount(others);
+      const error: ScheduleError = {};
       if (!draft.professionalId)
         error.professional = "Selecione o profissional.";
       if (marked !== service.sessionsPerWeek) {
         error.days = `Escolha ${service.sessionsPerWeek} ${service.sessionsPerWeek === 1 ? "dia" : "dias"} da semana (o plano prevê ${service.sessionsPerWeek}× por semana).`;
+      } else if (Object.keys(draft.dayTimes).length === 0) {
+        // A agenda principal também precisa de dia.
+        error.days = "Escolha ao menos um dia nesta turma.";
       } else if (daysOf(service.id).length < marked) {
         error.days = "Escolha o horário de cada dia.";
       }
-      if (error.professional || error.days) scheduleErrors[service.id] = error;
+      const othersErrors = otherClassErrors(others);
+      if (Object.keys(othersErrors).length > 0) error.others = othersErrors;
+      if (error.professional || error.days || error.others) {
+        scheduleErrors[service.id] = error;
+      }
     }
 
     const found: Errors = {
@@ -247,7 +271,7 @@ export function ClientPlanForm({
       const id = firstInvalid
         ? firstInvalid[1]
         : firstSchedule
-          ? `schedule-${firstSchedule[0]}-${firstSchedule[1].professional ? "professional" : "days"}`
+          ? scheduleFocusId(firstSchedule[0], firstSchedule[1])
           : "";
       document.getElementById(id)?.focus();
       return;
@@ -261,12 +285,28 @@ export function ClientPlanForm({
         billingType,
         startDate,
         ...(firstDueDate && { firstDueDate }),
-        schedules: plan.services.map((service) => ({
-          serviceId: service.id,
-          professionalId: schedules[service.id].professionalId,
-          days: daysOf(service.id),
-          classGroupId: schedules[service.id].classGroupId || undefined,
-        })),
+        // Uma agenda por turma: a principal e as outras (com o profissional
+        // de cada turma).
+        schedules: plan.services.flatMap((service) => {
+          const draft = schedules[service.id];
+          const duration = services[service.id]?.duration ?? 0;
+          return [
+            {
+              serviceId: service.id,
+              professionalId: draft.professionalId,
+              days: mainDaysOf(service.id),
+              classGroupId: draft.classGroupId || undefined,
+            },
+            ...(draft.others ?? []).map((other) => ({
+              serviceId: service.id,
+              professionalId:
+                classGroups.find((group) => group.id === other.classGroupId)
+                  ?.professionalId ?? "",
+              days: toRecurrenceDays(other.dayTimes, duration),
+              classGroupId: other.classGroupId,
+            })),
+          ];
+        }),
       });
 
       if (result.ok) {

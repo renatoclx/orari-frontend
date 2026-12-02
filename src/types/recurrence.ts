@@ -63,4 +63,13 @@ export type NewRecurrenceInput = {
   /** Turma fixa em que a recorrência entra (os dias são horários dela). */
   classGroupId?: string;
   days: RecurrenceDay[];
+  /**
+   * Outras turmas do mesmo serviço (só com `classGroupId`): cada uma vira uma
+   * recorrência, com o profissional da turma. Tudo é gravado junto, ou nada.
+   */
+  otherClassGroups?: {
+    classGroupId: string;
+    professionalId: string;
+    days: RecurrenceDay[];
+  }[];
 };

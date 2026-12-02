@@ -204,18 +204,11 @@ export function ClientPlanForm({
           .map((item) => item.date)
           .sort()
       : [];
-  // Mista: dias fixos + o restante da frequência a combinar.
-  const isMixed = (serviceId: string) =>
-    !isFlexible(serviceId) && Boolean(schedules[serviceId]?.restFlexible);
   const perWeekOf = (serviceId: string) =>
     plan?.services.find((item) => item.id === serviceId)?.sessionsPerWeek ?? 0;
   const sessionsOf = (serviceId: string) => {
     if (isFlexible(serviceId)) return expectedSessions(perWeekOf(serviceId));
-    const fixed = sessionDatesOf(serviceId).length;
-    if (!isMixed(serviceId)) return fixed;
-    // As aulas a combinar previstas: a cota que os dias fixos não cobrem.
-    const quota = perWeekOf(serviceId) - daysOf(serviceId).length;
-    return fixed + (quota > 0 ? expectedSessions(quota) : 0);
+    return sessionDatesOf(serviceId).length;
   };
 
   // Comparativo com o avulso: só com todas as agendas completas.
@@ -224,10 +217,7 @@ export function ClientPlanForm({
     plan.services.every(
       (service) =>
         isFlexible(service.id) ||
-        (isMixed(service.id)
-          ? daysOf(service.id).length >= 1 &&
-            daysOf(service.id).length < service.sessionsPerWeek
-          : daysOf(service.id).length === service.sessionsPerWeek),
+        daysOf(service.id).length === service.sessionsPerWeek,
     );
   const standalone =
     complete && endDate
@@ -294,14 +284,7 @@ export function ClientPlanForm({
         if (error.professional) scheduleErrors[service.id] = error;
         continue;
       }
-      if (draft.restFlexible) {
-        // Mista: ao menos um dia fixo e ao menos uma aula a combinar.
-        if (marked < 1 || marked >= service.sessionsPerWeek) {
-          error.days = `Escolha de 1 a ${service.sessionsPerWeek - 1} ${service.sessionsPerWeek - 1 === 1 ? "dia fixo" : "dias fixos"}; o restante fica a combinar.`;
-        } else if (daysOf(service.id).length < marked) {
-          error.days = "Escolha o horário de cada dia.";
-        }
-      } else if (marked !== service.sessionsPerWeek) {
+      if (marked !== service.sessionsPerWeek) {
         error.days = `Escolha ${service.sessionsPerWeek} ${service.sessionsPerWeek === 1 ? "dia" : "dias"} da semana (o plano prevê ${service.sessionsPerWeek}× por semana).`;
       } else if (Object.keys(draft.dayTimes).length === 0) {
         // A agenda principal também precisa de dia.
@@ -393,17 +376,6 @@ export function ClientPlanForm({
                   days: toRecurrenceDays(other.dayTimes, duration),
                   classGroupId: other.classGroupId,
                 })),
-                // Mista: o restante da frequência numa agenda a combinar.
-                ...(draft.restFlexible
-                  ? [
-                      {
-                        serviceId: service.id,
-                        professionalId: draft.professionalId,
-                        days: [],
-                        flexible: true,
-                      },
-                    ]
-                  : []),
               ];
             },
           ),

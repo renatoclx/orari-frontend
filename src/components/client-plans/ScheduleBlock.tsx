@@ -6,10 +6,7 @@ import {
   type DayTimes,
 } from "@/components/recurrences/RecurrenceDaysField";
 import { ClassDaysField } from "@/components/class-groups/ClassDaysField";
-import {
-  ClassGroupSelect,
-  FLEXIBLE_CLASS,
-} from "@/components/class-groups/ClassGroupSelect";
+import { ClassGroupSelect } from "@/components/class-groups/ClassGroupSelect";
 import {
   otherClassDayCount,
   type OtherClassDraft,
@@ -17,7 +14,7 @@ import {
 } from "@/components/class-groups/other-class-groups";
 import { OtherClassGroupsField } from "@/components/class-groups/OtherClassGroupsField";
 import { FormField } from "@/components/shared/FormField";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -46,11 +43,6 @@ export type ScheduleDraft = {
    * do serviço, até a frequência do plano por semana, sem cobrança.
    */
   flexible?: boolean;
-  /**
-   * Agenda mista (só em "Dias fixos"): os dias marcados ficam abaixo da
-   * frequência e o restante da semana fica a combinar.
-   */
-  restFlexible?: boolean;
 };
 
 /** Erros da agenda de um serviço, inclusive os de cada outra turma. */
@@ -124,34 +116,14 @@ export function ScheduleBlock({
     (group) => group.id === value.classGroupId,
   );
   const flexible = Boolean(value.flexible);
-  // Mista (só com turma): ao menos uma aula da semana fica a combinar.
-  const rest = Boolean(classGroup) && Boolean(value.restFlexible);
-  const fixedLimit = rest ? needed - 1 : needed;
-  const restCount = Math.max(needed - marked, 0);
-  // "A combinar" só faz sentido com turma do serviço onde encaixar o aluno.
-  const canFlex = allowsFlexible && classGroups.length > 0;
-
-  // A turma vem primeiro e decide o resto: sem turma (horário livre), uma
-  // turma (dias dela) ou a combinar (sem dias). Trocar recomeça a agenda; o
-  // profissional continua, menos quando vinha da turma.
-  function changeClassGroup(next: string) {
-    const keepProfessional = classGroup ? "" : value.professionalId;
-    if (next === FLEXIBLE_CLASS) {
-      onChange({
-        professionalId: keepProfessional,
-        dayTimes: {},
-        flexible: true,
-      });
-      return;
-    }
-    const group = classGroups.find((item) => item.id === next);
+  const fixedLimit = needed;
+  // Trocar o modo recomeça a agenda; o profissional continua.
+  const setMode = (next: boolean) =>
     onChange({
-      classGroupId: next,
-      professionalId: group?.professionalId ?? keepProfessional,
+      professionalId: classGroup ? "" : value.professionalId,
       dayTimes: {},
-      others: [],
+      flexible: next,
     });
-  }
 
   return (
     <div className="space-y-4 rounded-control border border-border p-4">
@@ -165,17 +137,14 @@ export function ScheduleBlock({
         <p
           className={cn(
             "text-sm tabular-nums",
-            flexible ||
-              (rest ? marked >= 1 && marked < needed : marked === needed)
+            flexible || marked === needed
               ? "text-success"
               : "text-muted-foreground",
           )}
         >
           {flexible
             ? `A combinar · ${needed}× por semana`
-            : rest
-              ? `${marked} ${marked === 1 ? "dia fixo" : "dias fixos"} + ${restCount} a combinar por semana`
-              : `${marked} de ${needed} ${needed === 1 ? "dia" : "dias"} por semana`}
+            : `${marked} de ${needed} ${needed === 1 ? "dia" : "dias"} por semana`}
           {sessions > 0 &&
             ` · ${sessions} ${sessions === 1 ? "sessão" : "sessões"} no período`}
           {!flexible &&
@@ -184,16 +153,52 @@ export function ScheduleBlock({
         </p>
       </div>
 
+      {/* Dias fixos (recorrência) ou a combinar (encaixe semana a semana nas
+          turmas): só para serviço que aceita turma. */}
+      {allowsFlexible && (
+        <div
+          role="group"
+          aria-label={`Agenda de ${service.name}`}
+          className="inline-flex gap-0.5 rounded-control border border-border bg-card p-0.5"
+        >
+          {(
+            [
+              [false, "Dias fixos"],
+              [true, "A combinar"],
+            ] as const
+          ).map(([mode, label]) => (
+            <Button
+              key={label}
+              type="button"
+              size="sm"
+              variant={flexible === mode ? "secondary" : "ghost"}
+              aria-pressed={flexible === mode}
+              onClick={() => flexible !== mode && setMode(mode)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
       <div className="grid max-w-2xl gap-4 md:grid-cols-2">
-        {/* Serviço sem turma ativa: não há o que escolher (horário livre). */}
-        {classGroups.length > 0 && (
+        {classGroups.length > 0 && !flexible && (
           <FormField id={ids.classGroup} label="Turma">
             <ClassGroupSelect
               id={ids.classGroup}
               classGroups={classGroups}
-              value={flexible ? FLEXIBLE_CLASS : (value.classGroupId ?? "")}
-              allowFlexible={canFlex}
-              onChange={changeClassGroup}
+              value={value.classGroupId ?? ""}
+              // Com turma, o profissional é o dela; os dias (e as outras
+              // turmas) recomeçam.
+              onChange={(next) => {
+                const group = classGroups.find((item) => item.id === next);
+                onChange({
+                  classGroupId: next,
+                  professionalId: group?.professionalId ?? value.professionalId,
+                  dayTimes: {},
+                  others: [],
+                });
+              }}
             />
           </FormField>
         )}
@@ -231,47 +236,15 @@ export function ScheduleBlock({
         </FormField>
       </div>
 
-      {/* Mista: parte da frequência em dias fixos e o resto a combinar. */}
-      {canFlex && classGroup && needed > 1 && (
-        <label className="flex max-w-2xl items-start gap-3">
-          <Switch
-            className="mt-0.5"
-            checked={rest}
-            onCheckedChange={(checked) =>
-              // Os dias continuam; no limite menor, sai o excesso pela validação.
-              onChange({ ...value, restFlexible: checked })
-            }
-          />
-          <span className="text-sm">
-            Parte dos dias fixa, o restante a combinar
-            <span className="block text-muted-foreground">
-              {needed - 1 === 1
-                ? "Marque 1 dia fixo"
-                : `Marque de 1 a ${needed - 1} dias fixos`}
-              ; as aulas que faltarem na semana são encaixadas nas turmas de{" "}
-              {service.name}.
-            </span>
-          </span>
-        </label>
-      )}
-
       {flexible ? (
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Sem dias fixos: a cada semana, a clínica coloca o aluno nas sessões de
-          turma de {service.name} (pela agenda ou em Turmas), até {needed}{" "}
-          {needed === 1 ? "aula" : "aulas"} por semana, sem cobrança. A aula a
-          mais na semana é recusada.
+          Sem dias fixos: até {needed} {needed === 1 ? "aula" : "aulas"} por
+          semana. As aulas a mais serão recusadas.
         </p>
       ) : (
         <FormField
           id={ids.days}
-          label={
-            rest
-              ? needed - 1 === 1
-                ? "Dia fixo (escolha 1)"
-                : `Dias fixos (escolha de 1 a ${needed - 1})`
-              : `Dias da semana (escolha ${needed})`
-          }
+          label={`Dias da semana (escolha ${needed})`}
           required
           error={error.days}
         >

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { canMarkNoShow } from "@/components/agenda/appointment-rules";
+import {
+  canCancelAppointment,
+  canMarkNoShow,
+  hasStarted,
+} from "@/components/agenda/appointment-rules";
 import type { AppointmentStatus } from "@/types/appointment";
 
 const TODAY = "2026-10-28";
@@ -53,5 +57,31 @@ describe("canMarkNoShow", () => {
   it("cancelado e quem já faltou são estados finais", () => {
     expect(mark("CANCELLED", "2026-10-27", "09:00")).toBe(false);
     expect(mark("NO_SHOW", "2026-10-27", "09:00")).toBe(false);
+  });
+});
+
+describe("canCancelAppointment", () => {
+  const cancel = (status: AppointmentStatus, date: string, start: string) =>
+    canCancelAppointment({ status, start }, date, TODAY, NOW);
+
+  it("agendado ou confirmado, antes do início", () => {
+    expect(cancel("SCHEDULED", "2026-10-29", "08:00")).toBe(true);
+    expect(cancel("CONFIRMED", TODAY, "10:30")).toBe(true);
+  });
+
+  it("não cancela o que já começou, é de dia passado ou está encerrado", () => {
+    expect(cancel("SCHEDULED", TODAY, "10:00")).toBe(false);
+    expect(cancel("SCHEDULED", "2026-10-27", "18:00")).toBe(false);
+    expect(cancel("COMPLETED", "2026-10-29", "08:00")).toBe(false);
+    expect(cancel("CANCELLED", "2026-10-29", "08:00")).toBe(false);
+  });
+});
+
+describe("hasStarted", () => {
+  it("pelo dia e, hoje, pelo horário (início incluído)", () => {
+    expect(hasStarted("18:00", "2026-10-27", TODAY, NOW)).toBe(true);
+    expect(hasStarted("08:00", "2026-10-29", TODAY, NOW)).toBe(false);
+    expect(hasStarted("10:00", TODAY, TODAY, NOW)).toBe(true);
+    expect(hasStarted("10:30", TODAY, TODAY, NOW)).toBe(false);
   });
 });

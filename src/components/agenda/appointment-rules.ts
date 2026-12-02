@@ -41,3 +41,39 @@ export function canMarkNoShow(
   if (date > today) return false;
   return timeToMinutes(appointment.start) <= nowMinutes;
 }
+
+/**
+ * Cancelar só vale para agendamento ainda não iniciado e não encerrado
+ * (agendado ou confirmado, com o horário de início ainda por vir). Mesma regra
+ * do backend, que decide.
+ *
+ * @param date dia do agendamento ("aaaa-mm-dd", no fuso da empresa)
+ * @param today dia de hoje, e `nowMinutes` o horário de agora em minutos
+ */
+export function canCancelAppointment(
+  appointment: { status: AppointmentStatus; start: string },
+  date: string,
+  today: string,
+  nowMinutes: number,
+): boolean {
+  if (
+    appointment.status !== "SCHEDULED" &&
+    appointment.status !== "CONFIRMED"
+  ) {
+    return false;
+  }
+  if (date < today) return false;
+  if (date > today) return true;
+  return timeToMinutes(appointment.start) > nowMinutes;
+}
+
+/** O horário já começou (ou é de dia passado): a sessão não recebe alunos nem muda vagas. */
+export function hasStarted(
+  start: string,
+  date: string,
+  today: string,
+  nowMinutes: number,
+): boolean {
+  if (date !== today) return date < today;
+  return timeToMinutes(start) <= nowMinutes;
+}

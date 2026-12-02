@@ -3,6 +3,7 @@ import {
   APPOINTMENT_STATUS,
   CANCEL_REASON_LABEL,
 } from "@/components/agenda/appointment-status";
+import { TWO_LINES_MIN_HEIGHT } from "@/components/agenda/AppointmentBlock";
 import { laneStyle, type Lane } from "@/components/agenda/block-lanes";
 import type { AgendaClassSession } from "@/components/agenda/class-session-blocks";
 import {
@@ -86,19 +87,21 @@ export function ClassSessionBlock({
             </span>
           </div>
           {/* "Turma" com o mesmo peso da origem no bloco do agendamento, e os alunos. */}
-          <p className="flex items-center gap-x-1.5 text-xs text-muted-foreground">
-            <span className="flex shrink-0 items-center gap-1.5">
-              <span className="font-medium">Turma</span>
-              <span aria-hidden="true">-</span>
-            </span>
-            <span className="truncate">
-              {cancelled
-                ? "Sessão cancelada"
-                : active.length > 0
-                  ? active.map((m) => m.clientName.split(" ")[0]).join(", ")
-                  : "Sem alunos"}
-            </span>
-          </p>
+          {height >= TWO_LINES_MIN_HEIGHT && (
+            <p className="flex items-center gap-x-1.5 text-xs text-muted-foreground">
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="font-medium">Turma</span>
+                <span aria-hidden="true">-</span>
+              </span>
+              <span className="truncate">
+                {cancelled
+                  ? "Sessão cancelada"
+                  : active.length > 0
+                    ? active.map((m) => m.clientName.split(" ")[0]).join(", ")
+                    : "Sem alunos"}
+              </span>
+            </p>
+          )}
         </div>
       </HoverCardTrigger>
 

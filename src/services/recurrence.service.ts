@@ -5,6 +5,7 @@ import type { Paginated } from "@/types/api";
 import type { AppointmentItem } from "@/types/appointment";
 import type {
   NewRecurrenceInput,
+  RecurrenceDay,
   RecurrenceItem,
   RecurrenceSession,
 } from "@/types/recurrence";
@@ -110,6 +111,20 @@ export async function createRecurrence(
       body: JSON.stringify(input),
     }),
   );
+}
+
+/**
+ * Troca de turma (só ADMIN): as aulas futuras vão para outra turma do mesmo
+ * serviço, nos dias novos da mesma semana (tudo ou nada; o erro diz a data).
+ */
+export async function changeClassGroup(
+  id: string,
+  input: { classGroupId: string; days: RecurrenceDay[]; from?: string },
+): Promise<void> {
+  await apiFetch(`/recurring-appointments/${id}/change-class`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
 }
 
 /**

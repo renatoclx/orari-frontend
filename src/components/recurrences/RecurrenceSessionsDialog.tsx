@@ -136,6 +136,7 @@ export function RecurrenceSessionsDialog({
               period={{ start: recurrence.startDate, end: recurrence.endDate }}
               serviceId={recurrence.service.id}
               classGroupId={recurrence.classGroupId}
+              days={recurrence.days}
               classLeftAt={recurrence.classLeftAt}
               classLeaveNote={recurrence.classLeaveNote}
               onChanged={() => setVersion((value) => value + 1)}

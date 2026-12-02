@@ -11,6 +11,7 @@ import { getCurrentUser } from "@/services/auth.service";
 import {
   cancelRecurrence,
   cancelRecurrenceSession,
+  changeClassGroup,
   createRecurrence,
   getRecurrence,
   leaveClassGroup,
@@ -21,6 +22,7 @@ import {
 } from "@/services/recurrence.service";
 import type {
   NewRecurrenceInput,
+  RecurrenceDay,
   RecurrenceItem,
   RecurrenceSession,
 } from "@/types/recurrence";
@@ -154,6 +156,31 @@ export async function updateRecurrenceNoteAction(id: string, note: string) {
 /** Saída da turma, com o motivo (opcional). */
 export async function leaveClassGroupAction(id: string, note: string) {
   return run(id, () => leaveClassGroup(id, note.trim() || undefined));
+}
+
+/**
+ * Troca de turma: a turma nova, os dias nela (a mesma quantidade de hoje) e,
+ * opcionalmente, o dia ("aaaa-mm-dd") a partir do qual vale.
+ */
+export async function changeClassGroupAction(
+  id: string,
+  input: { classGroupId: string; days: RecurrenceDay[]; from?: string },
+) {
+  if (
+    !isUuid(id) ||
+    !isUuid(input.classGroupId) ||
+    input.days.length === 0 ||
+    (input.from !== undefined && !isDateString(input.from))
+  ) {
+    return { ok: false as const, message: "Dados inválidos." };
+  }
+  const result = await run(id, () => changeClassGroup(id, input));
+  // A turma e a contratação também mostram em que turma o aluno está.
+  if (result.ok) {
+    revalidatePath("/turmas");
+    revalidatePath("/pacotes/contratacoes", "layout");
+  }
+  return result;
 }
 
 /** Reposição numa sessão de turma: dia ("aaaa-mm-dd") e horário dela, no fuso da empresa. */

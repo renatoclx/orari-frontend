@@ -9,7 +9,7 @@ import {
 } from "@/components/client-plans/client-plan-status";
 import { ClientPlanDialog } from "@/components/client-plans/ClientPlanDialog";
 import { ClientPlanStatusBadge } from "@/components/client-plans/ClientPlanStatusBadge";
-import { describeDays } from "@/components/recurrences/recurrence-schedule";
+import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
 import { RecurrenceSessionsDialog } from "@/components/recurrences/RecurrenceSessionsDialog";
 import { RecurrenceStatusBadge } from "@/components/recurrences/RecurrenceStatusBadge";
 import { ListCard } from "@/components/shared/ListCard";
@@ -117,7 +117,7 @@ export function HistoryRecurrencesAndPlans({
                   <p className="text-muted-foreground">
                     com {item.professional.name}
                   </p>
-                  <p>{describeDays(item.days)}</p>
+                  <p>{describeSchedule(item)}</p>
                   <p className="text-muted-foreground tabular-nums">
                     {period(item)}
                   </p>
@@ -165,7 +165,7 @@ export function HistoryRecurrencesAndPlans({
                   )}
                 </td>
                 <td className="px-4 py-3">{item.professional.name}</td>
-                <td className="px-4 py-3">{describeDays(item.days)}</td>
+                <td className="px-4 py-3">{describeSchedule(item)}</td>
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                   {period(item)}
                 </td>

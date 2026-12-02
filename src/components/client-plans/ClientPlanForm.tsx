@@ -39,13 +39,18 @@ import {
 import type { TimeRange } from "@/types/agenda";
 import type { WeekDay } from "@/types/business-hour";
 import type { ClassGroupItem } from "@/types/class-group";
-import type { BillingType } from "@/types/client-plan";
+import type { BillingType, NewClientPlanInput } from "@/types/client-plan";
 import type { PlanItem } from "@/types/plan";
 import type { RecurrenceDay } from "@/types/recurrence";
 import { formatDateOnly } from "@/utils/format";
 import { shiftDateString } from "@/utils/time";
 
-type ServiceInfo = { duration: number; priceCents: number | null };
+type ServiceInfo = {
+  duration: number;
+  priceCents: number | null;
+  /** Aceita turmas: pode ser "a combinar" no plano. */
+  allowsClasses: boolean;
+};
 
 type ClientPlanFormProps = {
   clients: ClientOption[];
@@ -122,7 +127,23 @@ export function ClientPlanForm({
   function mainDaysOf(serviceId: string): RecurrenceDay[] {
     const duration = services[serviceId]?.duration ?? 0;
     const draft = schedules[serviceId] ?? EMPTY_SCHEDULE;
+    // A combinar não tem dias (nem ocupa horário do cliente de antemão).
+    if (draft.flexible) return [];
     return toRecurrenceDays(draft.dayTimes, duration);
+  }
+
+  // A combinar: aulas previstas no período (frequência × semanas), como no backend.
+  const isFlexible = (serviceId: string) =>
+    Boolean(schedules[serviceId]?.flexible);
+  function expectedSessions(sessionsPerWeek: number): number {
+    if (!startDate || !endDate) return 0;
+    const days =
+      Math.round(
+        (Date.parse(`${endDate}T00:00:00Z`) -
+          Date.parse(`${startDate}T00:00:00Z`)) /
+          86_400_000,
+      ) + 1;
+    return Math.round((days * sessionsPerWeek) / 7);
   }
 
   // Todos os dias do serviço: a agenda principal e as outras turmas.
@@ -158,13 +179,23 @@ export function ClientPlanForm({
           .map((item) => item.date)
           .sort()
       : [];
-  const sessionsOf = (serviceId: string) => sessionDatesOf(serviceId).length;
+  const sessionsOf = (serviceId: string) => {
+    if (isFlexible(serviceId)) {
+      const perWeek =
+        plan?.services.find((item) => item.id === serviceId)?.sessionsPerWeek ??
+        0;
+      return expectedSessions(perWeek);
+    }
+    return sessionDatesOf(serviceId).length;
+  };
 
   // Comparativo com o avulso: só com todas as agendas completas.
   const complete =
     plan &&
     plan.services.every(
-      (service) => daysOf(service.id).length === service.sessionsPerWeek,
+      (service) =>
+        isFlexible(service.id) ||
+        daysOf(service.id).length === service.sessionsPerWeek,
     );
   const standalone =
     complete && endDate
@@ -226,6 +257,11 @@ export function ClientPlanForm({
       const error: ScheduleError = {};
       if (!draft.professionalId)
         error.professional = "Selecione o profissional.";
+      // A combinar: só o profissional (não há dias).
+      if (draft.flexible) {
+        if (error.professional) scheduleErrors[service.id] = error;
+        continue;
+      }
       if (marked !== service.sessionsPerWeek) {
         error.days = `Escolha ${service.sessionsPerWeek} ${service.sessionsPerWeek === 1 ? "dia" : "dias"} da semana (o plano prevê ${service.sessionsPerWeek}× por semana).`;
       } else if (Object.keys(draft.dayTimes).length === 0) {
@@ -287,26 +323,39 @@ export function ClientPlanForm({
         ...(firstDueDate && { firstDueDate }),
         // Uma agenda por turma: a principal e as outras (com o profissional
         // de cada turma).
-        schedules: plan.services.flatMap((service) => {
-          const draft = schedules[service.id];
-          const duration = services[service.id]?.duration ?? 0;
-          return [
-            {
-              serviceId: service.id,
-              professionalId: draft.professionalId,
-              days: mainDaysOf(service.id),
-              classGroupId: draft.classGroupId || undefined,
-            },
-            ...(draft.others ?? []).map((other) => ({
-              serviceId: service.id,
-              professionalId:
-                classGroups.find((group) => group.id === other.classGroupId)
-                  ?.professionalId ?? "",
-              days: toRecurrenceDays(other.dayTimes, duration),
-              classGroupId: other.classGroupId,
-            })),
-          ];
-        }),
+        schedules: plan.services.flatMap(
+          (service): NewClientPlanInput["schedules"] => {
+            const draft = schedules[service.id];
+            const duration = services[service.id]?.duration ?? 0;
+            // A combinar: uma agenda só, sem dias nem turma.
+            if (draft.flexible) {
+              return [
+                {
+                  serviceId: service.id,
+                  professionalId: draft.professionalId,
+                  days: [],
+                  flexible: true,
+                },
+              ];
+            }
+            return [
+              {
+                serviceId: service.id,
+                professionalId: draft.professionalId,
+                days: mainDaysOf(service.id),
+                classGroupId: draft.classGroupId || undefined,
+              },
+              ...(draft.others ?? []).map((other) => ({
+                serviceId: service.id,
+                professionalId:
+                  classGroups.find((group) => group.id === other.classGroupId)
+                    ?.professionalId ?? "",
+                days: toRecurrenceDays(other.dayTimes, duration),
+                classGroupId: other.classGroupId,
+              })),
+            ];
+          },
+        ),
       });
 
       if (result.ok) {
@@ -531,6 +580,7 @@ export function ClientPlanForm({
                 classGroups={classGroups.filter(
                   (group) => group.serviceId === service.id,
                 )}
+                allowsFlexible={services[service.id]?.allowsClasses ?? false}
                 value={schedules[service.id] ?? EMPTY_SCHEDULE}
                 onChange={(next) => {
                   setSchedules((current) => ({

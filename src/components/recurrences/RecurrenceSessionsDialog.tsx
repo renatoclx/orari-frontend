@@ -7,7 +7,7 @@ import {
   getRecurrenceAction,
   listRecurrenceSessionsAction,
 } from "@/app/(admin)/recurrence-actions";
-import { describeDays } from "@/components/recurrences/recurrence-schedule";
+import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
 import { RecurrenceSessions } from "@/components/recurrences/RecurrenceSessions";
 import { Button } from "@/components/ui/button";
 import {
@@ -104,7 +104,7 @@ export function RecurrenceSessionsDialog({
           </DialogTitle>
           <DialogDescription>
             {recurrence
-              ? `${recurrence.client.name} com ${recurrence.professional.name} · ${describeDays(recurrence.days)}`
+              ? `${recurrence.client.name} com ${recurrence.professional.name} · ${describeSchedule(recurrence)}`
               : "Sessões geradas pela recorrência."}
           </DialogDescription>
         </DialogHeader>

@@ -37,6 +37,19 @@ export function describeDays(days: RecurrenceDay[]): string {
 }
 
 /**
+ * Os dias da agenda, ou "A combinar · 2× por semana" na agenda de plano sem
+ * dias fixos (as aulas são encaixadas nas turmas, uma a uma).
+ */
+export function describeSchedule(schedule: {
+  days: RecurrenceDay[];
+  weeklyQuota?: number | null;
+}): string {
+  return schedule.weeklyQuota
+    ? `A combinar · ${schedule.weeklyQuota}× por semana`
+    : describeDays(schedule.days);
+}
+
+/**
  * Datas ("aaaa-mm-dd") das sessões da recorrência entre `startDate` e `endDate`,
  * com o horário de cada uma. Não inclui o que já passou (`today` e `nowMinutes`
  * no fuso da empresa): a API não gera ocorrências no passado.

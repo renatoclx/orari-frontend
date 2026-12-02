@@ -14,6 +14,7 @@ import {
 } from "@/components/class-groups/other-class-groups";
 import { OtherClassGroupsField } from "@/components/class-groups/OtherClassGroupsField";
 import { FormField } from "@/components/shared/FormField";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -37,6 +38,11 @@ export type ScheduleDraft = {
    * uma vira uma agenda, e os dias de todas somam a frequência do plano.
    */
   others?: OtherClassDraft[];
+  /**
+   * A combinar: sem dias fixos; a clínica encaixa o aluno nas sessões de turma
+   * do serviço, até a frequência do plano por semana, sem cobrança.
+   */
+  flexible?: boolean;
 };
 
 /** Erros da agenda de um serviço, inclusive os de cada outra turma. */
@@ -56,6 +62,8 @@ type ScheduleBlockProps = {
   professionals: { id: string; name: string }[];
   /** Turmas ativas deste serviço: a agenda pode entrar numa delas. */
   classGroups: ClassGroupItem[];
+  /** O serviço aceita turmas: pode ser "a combinar". */
+  allowsFlexible: boolean;
   value: ScheduleDraft;
   onChange: (value: ScheduleDraft) => void;
   /** Dados do período (sem eles, os horários pedem que sejam escolhidos). */
@@ -79,6 +87,7 @@ export function ScheduleBlock({
   service,
   professionals,
   classGroups,
+  allowsFlexible,
   value,
   onChange,
   clientId,
@@ -103,6 +112,14 @@ export function ScheduleBlock({
   const classGroup = classGroups.find(
     (group) => group.id === value.classGroupId,
   );
+  const flexible = Boolean(value.flexible);
+  // Trocar o modo recomeça a agenda; o profissional continua.
+  const setMode = (next: boolean) =>
+    onChange({
+      professionalId: classGroup ? "" : value.professionalId,
+      dayTimes: {},
+      flexible: next,
+    });
 
   return (
     <div className="space-y-4 rounded-control border border-border p-4">
@@ -116,18 +133,52 @@ export function ScheduleBlock({
         <p
           className={cn(
             "text-sm tabular-nums",
-            marked === needed ? "text-success" : "text-muted-foreground",
+            flexible || marked === needed
+              ? "text-success"
+              : "text-muted-foreground",
           )}
         >
-          {marked} de {needed} {needed === 1 ? "dia" : "dias"} por semana
+          {flexible
+            ? `A combinar · ${needed}× por semana`
+            : `${marked} de ${needed} ${needed === 1 ? "dia" : "dias"} por semana`}
           {sessions > 0 &&
             ` · ${sessions} ${sessions === 1 ? "sessão" : "sessões"} no período`}
-          {firstSession && ` · primeira em ${shortDayLabel(firstSession)}`}
+          {!flexible &&
+            firstSession &&
+            ` · primeira em ${shortDayLabel(firstSession)}`}
         </p>
       </div>
 
+      {/* Dias fixos (recorrência) ou a combinar (encaixe semana a semana nas
+          turmas): só para serviço que aceita turma. */}
+      {allowsFlexible && (
+        <div
+          role="group"
+          aria-label={`Agenda de ${service.name}`}
+          className="inline-flex gap-0.5 rounded-control border border-border bg-card p-0.5"
+        >
+          {(
+            [
+              [false, "Dias fixos"],
+              [true, "A combinar"],
+            ] as const
+          ).map(([mode, label]) => (
+            <Button
+              key={label}
+              type="button"
+              size="sm"
+              variant={flexible === mode ? "secondary" : "ghost"}
+              aria-pressed={flexible === mode}
+              onClick={() => flexible !== mode && setMode(mode)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
       <div className="grid max-w-2xl gap-4 md:grid-cols-2">
-        {classGroups.length > 0 && (
+        {classGroups.length > 0 && !flexible && (
           <FormField id={ids.classGroup} label="Turma">
             <ClassGroupSelect
               id={ids.classGroup}
@@ -181,43 +232,52 @@ export function ScheduleBlock({
         </FormField>
       </div>
 
-      <FormField
-        id={ids.days}
-        label={`Dias da semana (escolha ${needed})`}
-        required
-        error={error.days}
-      >
-        {/* Na turma, os dias são os horários dela; fora, os horários livres. */}
-        {classGroup ? (
-          <ClassDaysField
-            id={ids.days}
-            slots={classGroup.days}
-            value={value.dayTimes}
-            onChange={(dayTimes) => onChange({ ...value, dayTimes })}
-            invalid={Boolean(error.days)}
-            // As outras turmas usam parte da frequência.
-            maxDays={needed - othersMarked}
-          />
-        ) : (
-          <RecurrenceDaysField
-            id={ids.days}
-            value={value.dayTimes}
-            onChange={(dayTimes) => onChange({ ...value, dayTimes })}
-            invalid={Boolean(error.days)}
-            clientId={clientId}
-            professionalId={value.professionalId}
-            duration={service.duration}
-            startDate={startDate}
-            endDate={endDate}
-            extraBusy={extraBusy}
-            maxDays={needed}
-          />
-        )}
-      </FormField>
+      {flexible ? (
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Sem dias fixos: a cada semana, a clínica coloca o aluno nas sessões de
+          turma de {service.name} (pela agenda ou em Turmas), até {needed}{" "}
+          {needed === 1 ? "aula" : "aulas"} por semana, sem cobrança. A aula a
+          mais na semana é recusada.
+        </p>
+      ) : (
+        <FormField
+          id={ids.days}
+          label={`Dias da semana (escolha ${needed})`}
+          required
+          error={error.days}
+        >
+          {/* Na turma, os dias são os horários dela; fora, os horários livres. */}
+          {classGroup ? (
+            <ClassDaysField
+              id={ids.days}
+              slots={classGroup.days}
+              value={value.dayTimes}
+              onChange={(dayTimes) => onChange({ ...value, dayTimes })}
+              invalid={Boolean(error.days)}
+              // As outras turmas usam parte da frequência.
+              maxDays={needed - othersMarked}
+            />
+          ) : (
+            <RecurrenceDaysField
+              id={ids.days}
+              value={value.dayTimes}
+              onChange={(dayTimes) => onChange({ ...value, dayTimes })}
+              invalid={Boolean(error.days)}
+              clientId={clientId}
+              professionalId={value.professionalId}
+              duration={service.duration}
+              startDate={startDate}
+              endDate={endDate}
+              extraBusy={extraBusy}
+              maxDays={needed}
+            />
+          )}
+        </FormField>
+      )}
 
       {/* Outras turmas do serviço: só a partir da turma principal e quando a
           frequência pede mais de um dia. */}
-      {classGroup && needed > 1 && classGroups.length > 1 && (
+      {!flexible && classGroup && needed > 1 && classGroups.length > 1 && (
         <OtherClassGroupsField
           idPrefix={`schedule-${service.id}-other`}
           classGroups={classGroups.filter(

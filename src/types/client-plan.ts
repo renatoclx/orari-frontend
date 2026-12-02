@@ -14,6 +14,10 @@ export type ClientPlanSchedule = {
   service: { id: string; name: string; color: string | null; duration: number };
   professional: { id: string; name: string; photoUrl: string | null };
   days: RecurrenceDay[];
+  /** Agenda "a combinar": aulas por semana, sem dias fixos (nulo = dias fixos). */
+  weeklyQuota?: number | null;
+  /** A combinar: aulas da semana atual que já contam na cota (só na consulta). */
+  weekUsed?: number | null;
 };
 
 export type ClientPlanItem = {
@@ -50,5 +54,7 @@ export type NewClientPlanInput = {
     days: RecurrenceDay[];
     /** Turma fixa em que este serviço entra (os dias são horários dela). */
     classGroupId?: string;
+    /** A combinar: sem dias; a clínica encaixa o aluno nas turmas, até a frequência. */
+    flexible?: boolean;
   }[];
 };

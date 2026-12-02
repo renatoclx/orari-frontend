@@ -59,6 +59,7 @@ export async function NewClientPlanPage() {
               duration: service.duration,
               priceCents:
                 service.price === null ? null : toCents(service.price),
+              allowsClasses: service.allowsClasses,
             },
           ]),
         )}

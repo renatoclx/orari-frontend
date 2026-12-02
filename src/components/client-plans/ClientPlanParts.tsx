@@ -1,11 +1,11 @@
 import { ListChecks } from "lucide-react";
 import { BILLING_LABEL } from "@/components/client-plans/client-plan-status";
 import { formatPercent } from "@/components/plans/plan-pricing";
-import { describeDays } from "@/components/recurrences/recurrence-schedule";
+import { describeSchedule } from "@/components/recurrences/recurrence-schedule";
 import { EmptyValue } from "@/components/shared/EmptyValue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { ClientPlanItem } from "@/types/client-plan";
+import type { ClientPlanItem, ClientPlanSchedule } from "@/types/client-plan";
 import type { PaymentItem } from "@/types/payment";
 import { formatDateOnly, formatPrice } from "@/utils/format";
 
@@ -16,6 +16,16 @@ const headerClass =
   "border-b border-border px-4 py-3 font-medium text-muted-foreground";
 
 /** Dados e valores congelados da contratação. */
+
+// Os dias da agenda; na "a combinar", também o uso da semana atual, quando a
+// consulta o traz (ex.: "A combinar · 2× por semana · nesta semana: 1 de 2").
+function scheduleLabel(schedule: ClientPlanSchedule): string {
+  const label = describeSchedule(schedule);
+  return schedule.weeklyQuota && typeof schedule.weekUsed === "number"
+    ? `${label} · nesta semana: ${schedule.weekUsed} de ${schedule.weeklyQuota}`
+    : label;
+}
+
 export function ClientPlanInfo({ item }: { item: ClientPlanItem }) {
   const rows: [string, React.ReactNode][] = [
     ["Cliente", item.client.name],
@@ -80,7 +90,7 @@ export function ClientPlanSchedules({
               <p className="text-muted-foreground">
                 com {schedule.professional.name}
               </p>
-              <p>{describeDays(schedule.days)}</p>
+              <p>{scheduleLabel(schedule)}</p>
             </div>
             <Button
               type="button"
@@ -117,7 +127,7 @@ export function ClientPlanSchedules({
             <tr key={schedule.id}>
               <td className="px-4 py-3 font-medium">{schedule.service.name}</td>
               <td className="px-4 py-3">{schedule.professional.name}</td>
-              <td className="px-4 py-3">{describeDays(schedule.days)}</td>
+              <td className="px-4 py-3">{scheduleLabel(schedule)}</td>
               <td className="px-4 py-2 text-right">
                 <Button
                   type="button"

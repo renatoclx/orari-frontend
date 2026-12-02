@@ -42,6 +42,8 @@ export type PersonListItem = {
   /** Só profissional: recebe comissão (o vinculado a um usuário ADMIN nasce sem). */
   receivesCommission?: boolean;
   principalContact: PrincipalContact | null;
+  /** Cliente inativo e sem nenhum vínculo: pode ser excluído de vez. */
+  deletable?: boolean;
 };
 
 /** Contato enviado junto com a pessoa (POST /people). */

@@ -29,6 +29,7 @@ import { getCity, listStates } from "@/services/location.service";
 import {
   createPerson,
   deletePerson,
+  purgePerson,
   removePersonPhoto,
   restorePerson,
   updatePerson,
@@ -255,6 +256,27 @@ export async function deletePersonAction(
   }
 
   // A listagem é renderizada no servidor: recarrega com a pessoa inativa.
+  revalidatePath(PEOPLE_KINDS[type].path);
+  return { ok: true };
+}
+
+/**
+ * Exclusão definitiva do cliente inativo sem vínculos; some da listagem. A API
+ * recusa (409) o ativo e o que tem histórico.
+ */
+export async function purgePersonAction(
+  id: string,
+  type: PeopleType,
+): Promise<DeletePersonResult> {
+  if (!isPeopleType(type)) return INVALID_TYPE;
+  if (!isUuid(id)) return { ok: false, message: "Cliente não encontrado." };
+
+  try {
+    await purgePerson(id);
+  } catch (error) {
+    return failureFrom(error);
+  }
+
   revalidatePath(PEOPLE_KINDS[type].path);
   return { ok: true };
 }

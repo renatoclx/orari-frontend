@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
+  Ban,
   EllipsisVertical,
   Eye,
   Pencil,
@@ -13,6 +14,7 @@ import {
 import { toast } from "sonner";
 import {
   deletePersonAction,
+  purgePersonAction,
   reactivatePersonAction,
 } from "@/app/(admin)/people-actions";
 import {
@@ -73,6 +75,12 @@ export function PersonList({
   const [deleting, setDeleting] = useState<PersonListItem | null>(null);
   const [pending, startTransition] = useTransition();
   const [reactivating, startReactivate] = useTransition();
+  // Exclusão definitiva (só cliente inativo sem vínculos).
+  const [purging, setPurging] = useState<PersonListItem | null>(null);
+  const [purgePending, startPurge] = useTransition();
+  // No cliente, o "Excluir" do ativo é a inativação e se chama assim; o
+  // Excluir fica para a exclusão definitiva do inativo.
+  const isClient = kind.type === "CLIENT";
 
   function confirmDelete() {
     if (!deleting) return;
@@ -87,6 +95,25 @@ export function PersonList({
         setDeleting(null);
       } else {
         toast.error(`Não foi possível inativar o ${kind.singular}.`, {
+          description: result.message,
+        });
+      }
+    });
+  }
+
+  function confirmPurge() {
+    if (!purging) return;
+    const target = purging;
+
+    startPurge(async () => {
+      const result = await purgePersonAction(target.id, kind.type);
+      if (result.ok) {
+        toast.success(`${kind.singularTitle} excluído.`, {
+          description: target.name,
+        });
+        setPurging(null);
+      } else {
+        toast.error(`Não foi possível excluir o ${kind.singular}.`, {
           description: result.message,
         });
       }
@@ -160,10 +187,11 @@ export function PersonList({
                         person={person}
                         onView={setViewing}
                         onDelete={setDeleting}
+                        onPurge={setPurging}
                         onReactivate={reactivate}
                         busy={reactivating}
                         basePath={kind.path}
-                        withHistory={kind.type === "CLIENT"}
+                        withHistory={isClient}
                         portal={portal}
                       />
                     </div>
@@ -177,10 +205,11 @@ export function PersonList({
               supplier={kind.type === "SUPPLIER"}
               onView={setViewing}
               onDelete={setDeleting}
+              onPurge={setPurging}
               onReactivate={reactivate}
               busy={reactivating}
               basePath={kind.path}
-              withHistory={kind.type === "CLIENT"}
+              withHistory={isClient}
               portal={portal}
             />
           </>
@@ -207,14 +236,27 @@ export function PersonList({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Excluir ${kind.singular}?`}
+        title={`${isClient ? "Inativar" : "Excluir"} ${kind.singular}?`}
         description={`O ${kind.singular} ${deleting?.name ?? ""} será inativado e continuará na lista com o status Inativo.`}
-        confirmLabel="Excluir"
-        icon={Trash2}
-        pendingLabel="Excluindo…"
+        confirmLabel={isClient ? "Inativar" : "Excluir"}
+        icon={isClient ? Ban : Trash2}
+        pendingLabel={isClient ? "Inativando…" : "Excluindo…"}
         pending={pending}
         destructive
         onConfirm={confirmDelete}
+      />
+
+      <ConfirmDialog
+        open={purging !== null}
+        onOpenChange={(open) => !open && setPurging(null)}
+        title={`Excluir ${kind.singular}?`}
+        description={`O ${kind.singular} ${purging?.name ?? ""} será excluído de vez, com os contatos e endereços. Essa ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        icon={Trash2}
+        pendingLabel="Excluindo…"
+        pending={purgePending}
+        destructive
+        onConfirm={confirmPurge}
       />
     </div>
   );
@@ -223,6 +265,8 @@ export function PersonList({
 type RowHandlers = {
   onView: (person: PersonListItem) => void;
   onDelete: (person: PersonListItem) => void;
+  /** Exclusão definitiva (cliente inativo sem vínculos). */
+  onPurge: (person: PersonListItem) => void;
   onReactivate: (person: PersonListItem) => void;
   /** Caminho da listagem (base do link de alteração). */
   basePath: string;
@@ -348,6 +392,7 @@ function PersonActions({
   person,
   onView,
   onDelete,
+  onPurge,
   onReactivate,
   busy,
   basePath,
@@ -449,7 +494,31 @@ function PersonActions({
                 Reativar
               </DropdownMenuItem>
             )}
-            {canRemove && (
+            {/* Cliente: Inativar (ativo) e, depois, Excluir de vez, só sem
+                vínculos; com histórico, o item mostra o motivo (como na turma). */}
+            {canRemove && withHistory && !removed && (
+              <DropdownMenuItem onSelect={() => onDelete(person)}>
+                <Ban aria-hidden="true" />
+                Inativar
+              </DropdownMenuItem>
+            )}
+            {canRemove && withHistory && removed && (
+              <DropdownMenuItem
+                disabled={!person.deletable}
+                onSelect={() => onPurge(person)}
+              >
+                <Trash2 aria-hidden="true" />
+                {person.deletable ? (
+                  "Excluir"
+                ) : (
+                  <span className="flex flex-col">
+                    Excluir
+                    <span className="text-xs">Tem histórico</span>
+                  </span>
+                )}
+              </DropdownMenuItem>
+            )}
+            {canRemove && !withHistory && (
               <DropdownMenuItem
                 disabled={removed}
                 onSelect={() => onDelete(person)}

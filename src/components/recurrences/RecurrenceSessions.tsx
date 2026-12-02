@@ -12,13 +12,14 @@ import {
   CANCEL_REASON_LABEL,
 } from "@/components/agenda/appointment-status";
 import { useServiceClassGroups } from "@/components/class-groups/useServiceClassGroups";
+import { ChangeClassButton } from "@/components/recurrences/ChangeClassButton";
 import { LeaveClassButton } from "@/components/recurrences/LeaveClassButton";
 import { ReplaceInClassDialog } from "@/components/recurrences/ReplaceInClassDialog";
 import { RescheduleSessionDialog } from "@/components/recurrences/RescheduleSessionDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Hint } from "@/components/shared/Hint";
 import { Button } from "@/components/ui/button";
-import type { RecurrenceSession } from "@/types/recurrence";
+import type { RecurrenceDay, RecurrenceSession } from "@/types/recurrence";
 import { formatDateOnly } from "@/utils/format";
 import { toDateString, toTimeString } from "@/utils/time";
 
@@ -42,6 +43,8 @@ type RecurrenceSessionsProps = {
   serviceId: string;
   /** Turma da recorrência (nula fora de turma), a saída dela e o motivo. */
   classGroupId: string | null;
+  /** Dias da recorrência: a troca de turma mantém a quantidade. */
+  days: RecurrenceDay[];
   classLeftAt: string | null;
   classLeaveNote: string | null;
   /** Chamado depois de cancelar ou remanejar (ex.: buscar as sessões de novo). */
@@ -66,6 +69,7 @@ export function RecurrenceSessions({
   period,
   serviceId,
   classGroupId,
+  days,
   classLeftAt,
   classLeaveNote,
   onChanged,
@@ -230,12 +234,27 @@ export function RecurrenceSessions({
               : "Em turma"}
           </p>
           {canManage && active && !classLeftAt && (
-            <LeaveClassButton
-              recurrenceId={recurrenceId}
-              clientName={clientName}
-              isPackage={isPackage}
-              onLeft={onChanged}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Troca de turma ou de dias (outra turma ou a mesma). */}
+              {classGroups.length > 0 && (
+                <ChangeClassButton
+                  recurrenceId={recurrenceId}
+                  clientName={clientName}
+                  isPackage={isPackage}
+                  currentDays={days}
+                  currentClassGroupId={classGroupId}
+                  classGroups={classGroups}
+                  endDate={period.end}
+                  onChanged={onChanged}
+                />
+              )}
+              <LeaveClassButton
+                recurrenceId={recurrenceId}
+                clientName={clientName}
+                isPackage={isPackage}
+                onLeft={onChanged}
+              />
+            </div>
           )}
         </div>
       )}

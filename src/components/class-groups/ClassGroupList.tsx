@@ -227,7 +227,10 @@ function ClassGroupDetails({ classGroup }: { classGroup: ClassGroupItem }) {
       {/* min-w-0: no grid do diálogo, o nome longo (truncate) não alarga a coluna. */}
       <section className="min-w-0 space-y-2 border-t border-border pt-4">
         <h3 className="text-sm font-medium">Alunos fixos</h3>
-        <ClassGroupMembersList classGroupId={classGroup.id} />
+        <ClassGroupMembersList
+          classGroupId={classGroup.id}
+          serviceId={classGroup.serviceId}
+        />
       </section>
 
       <section className="min-w-0 space-y-2 border-t border-border pt-4">

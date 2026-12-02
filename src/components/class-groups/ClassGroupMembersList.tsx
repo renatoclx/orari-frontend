@@ -1,5 +1,8 @@
 "use client";
 
+import { ChangeClassButton } from "@/components/recurrences/ChangeClassButton";
+import { useServiceClassGroups } from "@/components/class-groups/useServiceClassGroups";
+
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listClassGroupMembersAction } from "@/app/(admin)/class-group-actions";
@@ -14,10 +17,17 @@ import type { ClassGroupMember } from "@/types/class-group";
  */
 export function ClassGroupMembersList({
   classGroupId,
+  serviceId,
 }: {
   classGroupId: string;
+  /** Serviço da turma: as outras turmas dele recebem a troca. */
+  serviceId: string;
 }) {
   const [members, setMembers] = useState<ClassGroupMember[] | null>(null);
+  // Sobe depois de uma troca de turma, para buscar a lista de novo.
+  const [version, setVersion] = useState(0);
+  // Outras turmas do serviço e se quem está logado pode trocar (ADMIN).
+  const { canManage, classGroups } = useServiceClassGroups(serviceId);
 
   useEffect(() => {
     let current = true;
@@ -34,7 +44,7 @@ export function ClassGroupMembersList({
     return () => {
       current = false;
     };
-  }, [classGroupId]);
+  }, [classGroupId, version]);
 
   if (members === null) {
     return <Skeleton className="h-12 w-full" />;
@@ -67,6 +77,19 @@ export function ClassGroupMembersList({
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {describeClassDays(member.days)}
           </span>
+          {/* Troca de turma ou de dias (business-rules/turmas.md): só o ADMIN. */}
+          {canManage && classGroups.length > 0 && (
+            <ChangeClassButton
+              compact
+              recurrenceId={member.recurringAppointmentId}
+              clientName={member.client.name}
+              isPackage={member.origin === "PLAN"}
+              currentDays={member.days}
+              currentClassGroupId={classGroupId}
+              classGroups={classGroups}
+              onChanged={() => setVersion((current) => current + 1)}
+            />
+          )}
         </li>
       ))}
     </ul>

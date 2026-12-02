@@ -9,6 +9,7 @@ import {
 } from "@/components/class-groups/class-group-rules";
 import { WEEK_DAYS } from "@/components/recurrences/recurrence-schedule";
 import { failureFrom, type ActionFailure } from "@/lib/action-result";
+import type { WeekDay } from "@/types/business-hour";
 import { isUuid } from "@/lib/uuid";
 import { getCurrentUser } from "@/services/auth.service";
 import {
@@ -72,16 +73,32 @@ export async function createClassGroupAction(
 /** Alteração: só nome e vagas. Nome vazio vai como `null`, que o remove. */
 export async function updateClassGroupAction(
   id: string,
-  input: { name: string; capacity: string },
+  input: {
+    name: string;
+    capacity: string;
+    professionalId: string;
+    days: { weekDay: WeekDay; startTime: string }[];
+  },
 ): Promise<ClassGroupActionResult> {
-  if (!isUuid(id)) return { ok: false, message: "Turma não encontrada." };
-  const message = nameError(input.name) ?? capacityError(input.capacity);
+  if (!isUuid(id) || !isUuid(input.professionalId)) {
+    return { ok: false, message: "Turma não encontrada." };
+  }
+  const message =
+    nameError(input.name) ??
+    capacityError(input.capacity) ??
+    (input.days.length === 0
+      ? "A turma precisa de ao menos um horário."
+      : undefined);
   if (message) return { ok: false, message };
 
   try {
+    // A API confere os horários e o profissional (vínculos, funcionamento e
+    // outras turmas do profissional).
     await updateClassGroup(id, {
       name: input.name.trim() || null,
       capacity: Number(input.capacity),
+      professionalId: input.professionalId,
+      days: input.days,
     });
   } catch (error) {
     // Ex.: vagas abaixo dos alunos de uma sessão futura (409).

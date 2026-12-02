@@ -23,6 +23,11 @@ type ClassGroupDaysFieldProps = {
   duration: number;
   /** Gera a chave de um horário novo. */
   newKey: () => string;
+  /**
+   * Alteração da turma: horário com alunos fixos fica travado (não sai nem
+   * muda de início) e mostra o aviso devolvido aqui.
+   */
+  lockedNote?: (slot: ClassSlotDraft) => string | undefined;
 };
 
 /**
@@ -37,6 +42,7 @@ export function ClassGroupDaysField({
   errors,
   duration,
   newKey,
+  lockedNote,
 }: ClassGroupDaysFieldProps) {
   // Novo horário: começa quando o último do dia termina (ou às 08:00).
   function add(weekDay: WeekDay) {
@@ -70,52 +76,60 @@ export function ClassGroupDaysField({
                   Sem turma
                 </p>
               )}
-              {daySlots.map((slot) => (
-                <div key={slot.key} className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="time"
-                      step={900}
-                      aria-label={`Início em ${day.long}`}
-                      aria-invalid={Boolean(errors[slot.key]) || undefined}
-                      className="w-32"
-                      value={slot.startTime}
-                      onChange={(event) =>
-                        onChange(
-                          slots.map((item) =>
-                            item.key === slot.key
-                              ? { ...item, startTime: event.target.value }
-                              : item,
-                          ),
-                        )
-                      }
-                    />
-                    {duration > 0 && slot.startTime && (
-                      <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-                        até {endTimeOf(slot.startTime, duration)}
-                      </span>
-                    )}
-                    <Hint label="Remover este horário">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Remover o horário de ${day.long}`}
-                        onClick={() =>
-                          onChange(slots.filter((s) => s.key !== slot.key))
+              {daySlots.map((slot) => {
+                const locked = lockedNote?.(slot);
+                return (
+                  <div key={slot.key} className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="time"
+                        step={900}
+                        aria-label={`Início em ${day.long}`}
+                        aria-invalid={Boolean(errors[slot.key]) || undefined}
+                        className="w-32"
+                        disabled={Boolean(locked)}
+                        value={slot.startTime}
+                        onChange={(event) =>
+                          onChange(
+                            slots.map((item) =>
+                              item.key === slot.key
+                                ? { ...item, startTime: event.target.value }
+                                : item,
+                            ),
+                          )
                         }
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </Hint>
+                      />
+                      {duration > 0 && slot.startTime && (
+                        <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+                          até {endTimeOf(slot.startTime, duration)}
+                        </span>
+                      )}
+                      <Hint label="Remover este horário">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remover o horário de ${day.long}`}
+                          disabled={Boolean(locked)}
+                          onClick={() =>
+                            onChange(slots.filter((s) => s.key !== slot.key))
+                          }
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </Button>
+                      </Hint>
+                    </div>
+                    {locked && (
+                      <p className="text-sm text-muted-foreground">{locked}</p>
+                    )}
+                    {errors[slot.key] && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {errors[slot.key]}
+                      </p>
+                    )}
                   </div>
-                  {errors[slot.key] && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {errors[slot.key]}
-                    </p>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
             <Button
               type="button"

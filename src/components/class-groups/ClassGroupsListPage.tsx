@@ -44,7 +44,7 @@ export async function ClassGroupsListPage({
   // Ordem pelo cabeçalho da coluna; padrão: nome A→Z.
   const sort = readSort(searchParams, CLASS_GROUP_SORT_KEYS, "name");
 
-  const [result, clients] = await Promise.all([
+  const [result, clients, professionals] = await Promise.all([
     listClassGroups({
       name: search || undefined,
       isActive: status && status === "active",
@@ -54,6 +54,8 @@ export async function ClassGroupsListPage({
     }),
     // RASCUNHO: primeiros 100 clientes; o "Adicionar alunos" busca o restante pelo nome.
     listPeople({ type: "CLIENT", page: 1, limit: 100 }),
+    // Para trocar o profissional na alteração da turma.
+    listPeople({ type: "PROFESSIONAL", page: 1, limit: 100 }),
   ]);
 
   return (
@@ -66,6 +68,10 @@ export async function ClassGroupsListPage({
         clients={clients.items
           .filter((item) => item.deletedAt === null)
           .map((item) => ({ id: item.id, name: item.name }))}
+        professionals={professionals.items
+          .filter((item) => item.deletedAt === null)
+          .map((item) => ({ id: item.id, name: item.name }))
+          .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))}
         footer={
           <TablePagination
             page={page}

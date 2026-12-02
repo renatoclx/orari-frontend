@@ -89,6 +89,10 @@ export type ClassGroupUpdate = {
   name?: string | null;
   capacity?: number;
   isActive?: boolean;
+  /** Todos os horários (substituem os de hoje); só saem os sem vínculo. */
+  days?: { weekDay: WeekDay; startTime: string }[];
+  /** Outro profissional: só com a turma sem alunos. */
+  professionalId?: string;
 };
 
 /**

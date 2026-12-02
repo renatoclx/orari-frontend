@@ -171,6 +171,7 @@ export function ClientPlanDetails({
           endDate={item.endDate}
           classGroups={scheduleChange.classGroups}
           professionals={scheduleChange.professionals}
+          schedules={item.schedules}
         />
       )}
 

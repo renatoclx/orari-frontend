@@ -32,7 +32,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import type { ClassGroupItem } from "@/types/class-group";
 import type { ClientPlanSchedule } from "@/types/client-plan";
 import type { RecurrenceDay } from "@/types/recurrence";
@@ -48,19 +47,23 @@ type PlanScheduleDialogProps = {
   /** Turmas ativas (o diálogo filtra as do serviço). */
   classGroups: ClassGroupItem[];
   professionals: { id: string; name: string }[];
+  /** Todas as agendas da contratação: a mudança vale para o serviço inteiro. */
+  schedules: ClientPlanSchedule[];
 };
 
 const dayKey = (day: { weekDay: string; startTime: string }) =>
   `${day.weekDay}-${day.startTime}`;
 
 /**
- * "Alterar agenda" de uma contratação vigente, sem mexer em valores: os dias
- * fixos passam a ser a combinar, ou parte da agenda a combinar vira dias fixos.
- * Para trocar a turma ou os dias fixos entre si, há "Trocar turma ou dias".
+ * "Alterar agenda" de uma contratação vigente, sem mexer em valores, sempre o
+ * serviço inteiro: todos os dias fixos passam a ser a combinar, ou a agenda a
+ * combinar vira dias fixos (todas as aulas da semana). Não há meio-termo. Para
+ * trocar a turma ou os dias fixos entre si, há "Trocar turma ou dias".
  */
 export function PlanScheduleDialog({
   schedule,
   onOpenChange,
+  schedules,
   ...rest
 }: PlanScheduleDialogProps) {
   // Guarda a última agenda: o título não muda durante a animação de fechar.
@@ -75,8 +78,8 @@ export function PlanScheduleDialog({
             <DialogTitle>Alterar agenda · {shown.service.name}</DialogTitle>
             <DialogDescription>
               {shown.weeklyQuota
-                ? "Escolha os dias que passam a ser fixos, a partir de hoje. A agenda a combinar fica com o que sobrar da semana."
-                : "Escolha os dias fixos que passam a ser a combinar. As aulas futuras desses dias são canceladas (o horário e a vaga ficam livres) e, a cada semana, a clínica encaixa o aluno numa sessão de turma."}
+                ? "Escolha os dias fixos, a partir de hoje: todas as aulas da semana passam a ter dia e horário."
+                : "Todos os dias fixos passam a ser a combinar, a partir de agora. As aulas futuras deles são canceladas (o horário e a vaga ficam livres)."}
             </DialogDescription>
           </DialogHeader>
         )}
@@ -92,7 +95,14 @@ export function PlanScheduleDialog({
           ) : (
             <ReleaseForm
               key={schedule.id}
-              schedule={schedule}
+              // As agendas fixas ativas do mesmo serviço (podem ser turmas
+              // diferentes): todas passam a ser a combinar.
+              fixed={schedules.filter(
+                (item) =>
+                  item.isActive &&
+                  !item.weeklyQuota &&
+                  item.service.id === schedule.service.id,
+              )}
               onDone={() => onOpenChange(false)}
             />
           ))}
@@ -101,72 +111,57 @@ export function PlanScheduleDialog({
   );
 }
 
-// Dias fixos → a combinar: marca quais dias deixam de ser fixos.
+// Dias fixos → a combinar: todos os dias fixos do serviço, de uma vez.
 function ReleaseForm({
-  schedule,
+  fixed,
   onDone,
 }: {
-  schedule: ClientPlanSchedule;
+  fixed: ClientPlanSchedule[];
   onDone: () => void;
 }) {
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const days = fixed.flatMap((item) => item.days);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const days = schedule.days.filter((day) => chosen.includes(dayKey(day)));
-    if (days.length === 0) {
-      setError("Marque ao menos um dia.");
-      return;
-    }
     startTransition(async () => {
-      const result = await releaseToFlexibleAction(schedule.id, days);
-      if (result.ok) {
-        toast.success("Agenda alterada.", {
-          description: `${days.length === 1 ? "1 dia passou" : `${days.length} dias passaram`} a ser a combinar.`,
-        });
-        onDone();
-      } else {
-        toast.error("Não foi possível alterar a agenda.", {
-          description: result.message,
-        });
+      // Uma agenda por vez (cada turma é uma agenda); a cota a combinar soma.
+      for (const item of fixed) {
+        const result = await releaseToFlexibleAction(item.id, item.days);
+        if (!result.ok) {
+          toast.error("Não foi possível alterar a agenda.", {
+            description: result.message,
+          });
+          return;
+        }
       }
+      toast.success("Agenda alterada.", {
+        description: `${days.length}× por semana a combinar.`,
+      });
+      onDone();
     });
   }
 
   return (
     <form noValidate onSubmit={submit} className="space-y-4">
-      <FormField id="release-days" label="Dias fixos de hoje" error={error}>
-        <ul
-          id="release-days"
-          className="divide-y divide-border rounded-control border border-border"
-        >
-          {schedule.days.map((day) => {
-            const key = dayKey(day);
-            return (
-              <li key={key} className="px-3 py-2">
-                <label className="flex min-h-10 items-center gap-3">
-                  <Switch
-                    checked={chosen.includes(key)}
-                    onCheckedChange={(on) => {
-                      setError(undefined);
-                      setChosen((current) =>
-                        on
-                          ? [...current, key]
-                          : current.filter((item) => item !== key),
-                      );
-                    }}
-                  />
-                  <span className="text-sm tabular-nums">
-                    {weekDayLong(day.weekDay)}, {day.startTime}–{day.endTime}
-                  </span>
-                </label>
-              </li>
-            );
-          })}
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Dias fixos de hoje</p>
+        <ul className="divide-y divide-border rounded-control border border-border">
+          {days.map((day) => (
+            <li
+              key={dayKey(day)}
+              className="flex min-h-10 items-center px-3 py-2 text-sm tabular-nums"
+            >
+              {weekDayLong(day.weekDay)}, {day.startTime}–{day.endTime}
+            </li>
+          ))}
         </ul>
-      </FormField>
+        <p className="text-sm text-muted-foreground">
+          Sem dias fixos: até {days.length}{" "}
+          {days.length === 1 ? "aula" : "aulas"} por semana. As aulas a mais
+          serão recusadas.
+        </p>
+      </div>
       <DialogFooter>
         <Button
           type="button"
@@ -198,7 +193,7 @@ function FixDaysForm({
 }: {
   schedule: ClientPlanSchedule;
   onDone: () => void;
-} & Omit<PlanScheduleDialogProps, "schedule" | "onOpenChange">) {
+} & Omit<PlanScheduleDialogProps, "schedule" | "onOpenChange" | "schedules">) {
   const quota = schedule.weeklyQuota ?? 0;
   const groups = classGroups.filter(
     (group) => group.service.id === schedule.service.id,
@@ -224,9 +219,10 @@ function FixDaysForm({
     event.preventDefault();
     const found = {
       professional: professionalId ? undefined : "Selecione o profissional.",
+      // Tudo ou nada: todas as aulas da semana ficam fixas.
       days:
-        marked === 0
-          ? "Escolha ao menos um dia."
+        marked !== quota
+          ? `Escolha ${quota === 1 ? "1 dia" : `${quota} dias`} (as ${quota} aulas da semana).`
           : days.length < marked
             ? "Escolha o horário de cada dia."
             : undefined,
@@ -307,7 +303,7 @@ function FixDaysForm({
 
       <FormField
         id="fix-days"
-        label={`Dias fixos (até ${quota})`}
+        label={`Dias fixos (escolha ${quota})`}
         required
         error={errors.days}
       >
@@ -341,14 +337,6 @@ function FixDaysForm({
           />
         )}
       </FormField>
-
-      {marked > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {marked < quota
-            ? `Fica a combinar: ${quota - marked}× por semana.`
-            : "A agenda a combinar deixa de existir: todas as aulas ficam fixas."}
-        </p>
-      )}
 
       <DialogFooter>
         <Button

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CashFlowPage } from "@/components/cash-flow/CashFlowPage";
 import { requireFeature } from "@/lib/require-feature";
 
 export const metadata: Metadata = {
@@ -7,8 +8,10 @@ export const metadata: Metadata = {
 };
 
 // Financeiro → Fluxo de caixa: só o ADMIN, com a funcionalidade no plano.
-export default async function CashFlowRoute() {
+export default async function CashFlowRoute({
+  searchParams,
+}: PageProps<"/financeiro/fluxo-de-caixa">) {
   const user = await requireFeature("cash-flow");
   if (user.type !== "ADMIN") notFound();
-  return <h1 className="text-2xl font-semibold">Fluxo de caixa</h1>;
+  return <CashFlowPage searchParams={await searchParams} />;
 }

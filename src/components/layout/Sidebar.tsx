@@ -271,6 +271,12 @@ const payablesItem = {
   label: "Contas a pagar",
   feature: "payables",
 };
+// Fluxo de caixa (screens/fluxo-de-caixa.md): logo depois de Contas a pagar.
+const cashFlowItem = {
+  href: "/financeiro/fluxo-de-caixa",
+  label: "Fluxo de caixa",
+  feature: "cash-flow",
+};
 const adminFinanceItems = [
   { href: "/financeiro/comissoes", label: "Comissões", feature: "commissions" },
   {
@@ -474,12 +480,13 @@ function SidebarNav({
     if (!isAdmin || !("children" in entry) || entry.label !== "Financeiro") {
       return entry;
     }
-    // Contas a pagar logo abaixo de Contas a receber; o resto no fim.
+    // Contas a pagar e Fluxo de caixa logo abaixo de Contas a receber; o resto
+    // no fim.
     const receivables = entry.children.findIndex(
       (child) => child.href === "/financeiro",
     );
     const children = [...entry.children];
-    children.splice(receivables + 1, 0, payablesItem);
+    children.splice(receivables + 1, 0, payablesItem, cashFlowItem);
     return { ...entry, children: [...children, ...adminFinanceItems] };
   });
   const items = filterMenuByAccess(

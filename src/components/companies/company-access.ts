@@ -63,6 +63,13 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
       },
       // Só o ADMIN. Pagar = Edita; cancelar e excluir = Exclui.
       { key: "payables", label: "Contas a pagar", actions: ALL_ACTIONS },
+      // Só o ADMIN; Edita = informar o saldo inicial. A API exige ver Contas a
+      // receber e Contas a pagar.
+      {
+        key: "cash-flow",
+        label: "Fluxo de caixa",
+        actions: ["view", "edit"],
+      },
       // Só o ADMIN usa (contas a pagar).
       {
         key: "expense-categories",

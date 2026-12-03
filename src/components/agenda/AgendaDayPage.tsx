@@ -9,6 +9,7 @@ import {
 } from "@/components/agenda/agenda-data";
 import { splitClassSessions } from "@/components/agenda/class-session-blocks";
 import { computeGridRange, gridAreas } from "@/components/agenda/agenda-range";
+import { isUuid } from "@/lib/uuid";
 import { listAgendaBlocks } from "@/services/agenda-block.service";
 import { listAppointments } from "@/services/appointment.service";
 import { getCurrentUser } from "@/services/auth.service";
@@ -157,6 +158,12 @@ export async function AgendaDayPage({ searchParams }: AgendaDayPageProps) {
               duration: service.duration,
               allowsClasses: service.allowsClasses,
             }))}
+          openAppointmentId={
+            typeof searchParams.agendamento === "string" &&
+            isUuid(searchParams.agendamento)
+              ? searchParams.agendamento
+              : null
+          }
           clients={clients.items
             .filter((client) => client.deletedAt === null)
             .map((client) => ({ id: client.id, name: client.name }))}

@@ -38,11 +38,14 @@ type CreatingState = OnDay<{
  * Estado dos diálogos da agenda (só estado de tela). A visão (dia ou semana)
  * abre por aqui; o <AgendaDialogs> desenha.
  */
-export function useAgendaDialogs() {
+export function useAgendaDialogs(
+  /** Detalhes já abertos ao montar (ex.: vindo da busca por cliente). */
+  initialViewing: OnDay<{ appointment: AgendaAppointment }> | null = null,
+) {
   const [creating, setCreating] = useState<CreatingState | null>(null);
   const [viewing, setViewing] = useState<OnDay<{
     appointment: AgendaAppointment;
-  }> | null>(null);
+  }> | null>(initialViewing);
   // Agendamento em alteração (o dialog de novo agendamento em modo de edição).
   const [editing, setEditing] = useState<OnDay<{
     appointment: AgendaAppointment;

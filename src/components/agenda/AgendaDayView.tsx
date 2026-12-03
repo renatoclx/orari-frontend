@@ -53,6 +53,8 @@ type AgendaDayViewProps = {
   serverNow: number;
   services: AgendaServiceOption[];
   clients: AgendaClientOption[];
+  /** Agendamento a abrir em detalhes ao chegar (?agendamento=, da busca por cliente). */
+  openAppointmentId?: string | null;
 };
 
 // Forma de ver o dia no celular; no computador é sempre a grade.
@@ -98,6 +100,7 @@ export function AgendaDayView({
   initialFilterId,
   timeZone,
   serverNow,
+  openAppointmentId = null,
   ...grid
 }: AgendaDayViewProps) {
   // Relógio vivo: o que depende de "agora" acompanha o tempo sem recarregar.
@@ -107,7 +110,21 @@ export function AgendaDayView({
   const [selectedId, setSelectedId] = useState<string>();
   const [filterId, setFilterId] = useState<string | null>(initialFilterId);
   // Diálogos da agenda (os mesmos da semana), sempre com o dia exibido.
-  const dialogs = useAgendaDialogs();
+  // Vindo da busca por cliente: os detalhes do agendamento já abrem com o dia.
+  const openAppointment = openAppointmentId
+    ? grid.appointments.find((item) => item.id === openAppointmentId)
+    : undefined;
+  const dialogs = useAgendaDialogs(
+    openAppointment ? { date, appointment: openAppointment } : null,
+  );
+  // Tira o ?agendamento= da URL: recarregar a página não reabre os detalhes.
+  useEffect(() => {
+    if (!openAppointmentId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("agendamento");
+    window.history.replaceState(null, "", url);
+    if (!openAppointment) toast.info("Agendamento não encontrado neste dia.");
+  }, [openAppointmentId, openAppointment]);
   // Celular: "Lista do dia" por padrão; a grade a um toque. A escolha guardada
   // no aparelho é lida como "loja externa": no servidor vale a lista, e o
   // navegador troca para a guardada sem divergir do HTML do servidor.

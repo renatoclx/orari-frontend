@@ -15,6 +15,7 @@ import {
   createAppointment,
   getAppointment,
   listAppointments,
+  listClientAppointments,
   updateAppointment,
 } from "@/services/appointment.service";
 import { getCurrentUser } from "@/services/auth.service";
@@ -430,6 +431,74 @@ export async function getAppointmentDetailsAction(
         company.timezone,
         dayBounds(date, company.timezone).to,
       ),
+    };
+  } catch (error) {
+    return failureFrom(error);
+  }
+}
+
+/** Agendamento de um cliente na busca da agenda: o formato da agenda e o dia. */
+export type ClientAgendaItem = AgendaAppointment & { date: string };
+export type ClientAgendaResult =
+  | {
+      ok: true;
+      upcoming: ClientAgendaItem[];
+      /** Quantos próximos existem (a lista traz só os primeiros). */
+      upcomingTotal: number;
+      recent: ClientAgendaItem[];
+    }
+  | ActionFailure;
+
+// Quantos próximos a busca mostra, e quantos dias para trás.
+const UPCOMING_LIMIT = 20;
+const RECENT_DAYS = 30;
+
+/**
+ * Agendamentos de um cliente para a busca da agenda: os próximos (do mais
+ * perto ao mais longe) e os dos últimos 30 dias (do mais recente ao mais
+ * antigo). O histórico completo fica na tela do cliente.
+ */
+export async function listClientAgendaAction(
+  clientId: string,
+): Promise<ClientAgendaResult> {
+  if (!isUuid(clientId)) return { ok: false, message: "Cliente inválido." };
+  try {
+    const { company } = await getCurrentUser();
+    const timeZone = company.timezone;
+    const now = new Date();
+    const since = new Date(now.getTime() - RECENT_DAYS * 24 * 60 * 60 * 1000);
+    const [upcoming, recent] = await Promise.all([
+      listClientAppointments({
+        clientId,
+        from: now,
+        order: "asc",
+        page: 1,
+        limit: UPCOMING_LIMIT,
+      }),
+      listClientAppointments({
+        clientId,
+        from: since,
+        to: now,
+        order: "desc",
+        page: 1,
+        limit: 100,
+      }),
+    ]);
+    // O dia vem do fuso da empresa, como na agenda.
+    const toItem = (
+      item: Parameters<typeof toAgendaAppointment>[0],
+    ): ClientAgendaItem => {
+      const date = toDateString(new Date(item.startAt), timeZone);
+      return {
+        ...toAgendaAppointment(item, timeZone, dayBounds(date, timeZone).to),
+        date,
+      };
+    };
+    return {
+      ok: true,
+      upcoming: upcoming.items.map(toItem),
+      upcomingTotal: upcoming.total,
+      recent: recent.items.map(toItem),
     };
   } catch (error) {
     return failureFrom(error);

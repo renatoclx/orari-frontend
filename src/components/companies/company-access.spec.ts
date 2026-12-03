@@ -150,6 +150,7 @@ describe("modelos de plano", () => {
     expect(matrix.payments).toEqual({ ...NONE, view: true });
     for (const key of [
       "payables",
+      "cash-flow",
       "commissions",
       "receivables",
       "rankings",
@@ -176,6 +177,8 @@ describe("modelos de plano", () => {
       expect(matrix[key].view).toBe(true);
     }
     expect(matrix.payments).toEqual(ALL);
+    // Fluxo de caixa: Visualiza e Edita (saldo inicial).
+    expect(matrix["cash-flow"]).toEqual({ ...NONE, view: true, edit: true });
     for (const key of [
       "anamnesis",
       "anamnesis-templates",
@@ -192,6 +195,7 @@ describe("modelos de plano", () => {
     expect(matrix.anamnesis).toEqual(ALL);
     expect(matrix["anamnesis-audit"]).toEqual({ ...NONE, view: true });
     expect(matrix.settings).toEqual({ ...NONE, view: true, edit: true });
+    expect(matrix["cash-flow"]).toEqual({ ...NONE, view: true, edit: true });
   });
 
   it("aplicar o modelo define os limites: 2, 5 e 7 profissionais; 1, 2 e 3 administradores", () => {

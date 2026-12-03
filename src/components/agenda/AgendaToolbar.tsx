@@ -19,6 +19,7 @@ import {
 import type { AgendaProfessional } from "@/types/agenda";
 import { formatLongDate, shiftDateString } from "@/utils/time";
 import { Can } from "@/components/layout/Access";
+import { ClientAppointmentsSearch } from "@/components/agenda/ClientAppointmentsSearch";
 import {
   agendaHref,
   type AgendaViewMode,
@@ -174,6 +175,8 @@ export function AgendaToolbar({
             )}
           </div>
         )}
+
+        <ClientAppointmentsSearch />
 
         <Can feature="appointments" action="create">
           <Hint label="Agendar fora do horário de funcionamento (encaixe)">

@@ -20,11 +20,14 @@ export function agendaHref(
   date: string | null,
   professionalId: string | null,
   view: AgendaViewMode | null = null,
+  /** Agendamento a abrir em detalhes ao chegar (?agendamento=; só no dia). */
+  appointmentId: string | null = null,
 ) {
   const params = new URLSearchParams();
   if (date) params.set("date", date);
   if (professionalId) params.set("professional", professionalId);
   if (view) params.set("visao", view);
+  if (appointmentId) params.set("agendamento", appointmentId);
   const query = params.toString();
   return query ? `/?${query}` : "/";
 }

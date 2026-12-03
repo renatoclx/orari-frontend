@@ -26,7 +26,8 @@ export async function CashFlowPage({
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Fluxo de caixa</h1>
         <p className="text-sm text-muted-foreground">
-          Entradas, saídas e saldo da clínica, dia a dia ou mês a mês.
+          Saiba quanto sobrou no fim de cada dia e se o dinheiro vai dar
+          para pagar as contas que estão chegando.
         </p>
       </div>
       <CashFlowToolbar

@@ -107,10 +107,9 @@ export function CashFlowSheet({ data }: { data: CashFlowResponse }) {
                           "text-destructive dark:text-red-400",
                       )}
                     >
+                      {/* O vazio já vem da montagem (buildSheet). */}
                       <EmptyValue>
-                        {value !== null && Number(value) !== 0
-                          ? sheetMoney(value)
-                          : null}
+                        {value === null ? null : sheetMoney(value)}
                       </EmptyValue>
                     </td>
                   ))}

@@ -22,6 +22,9 @@ const ORIGINS: { key: InflowOrigin; label: string }[] = [
 
 // Pago + previsto, em centavos para não acumular erro de ponto flutuante.
 const cents = (value: string) => Math.round(Number(value) * 100);
+// Total e resultado zerados ficam vazios ("--"), como as linhas; o saldo não:
+// R$ 0,00 de saldo é informação, diferente de "sem saldo".
+const nonZero = (value: string) => (cents(value) === 0 ? null : value);
 const cellOf = (split: CashFlowSplit | undefined): string | null => {
   if (!split) return null;
   const total = cents(split.realized) + cents(split.forecast);
@@ -59,7 +62,7 @@ export function buildSheet(data: CashFlowResponse): SheetRow[] {
       key: "inflow-total",
       label: "Total de entradas",
       kind: "total",
-      values: column((i) => periods[i].inflow),
+      values: column((i) => nonZero(periods[i].inflow)),
     },
     { key: "outflows", label: "Saídas", kind: "section", values: [] },
     ...outflowLines,
@@ -67,13 +70,13 @@ export function buildSheet(data: CashFlowResponse): SheetRow[] {
       key: "outflow-total",
       label: "Total de saídas",
       kind: "total",
-      values: column((i) => periods[i].outflow),
+      values: column((i) => nonZero(periods[i].outflow)),
     },
     {
       key: "net",
       label: "Resultado",
       kind: "result",
-      values: column((i) => periods[i].net),
+      values: column((i) => nonZero(periods[i].net)),
     },
     {
       key: "opening",

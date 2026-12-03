@@ -130,4 +130,19 @@ describe("buildSheet", () => {
       null,
     ]);
   });
+
+  it("saldo zero aparece como valor; total zero fica vazio", () => {
+    const rows = buildSheet(
+      response([period({ openingBalance: "0.00", closingBalance: "0.00" })]),
+    );
+    expect(rows.find((row) => row.label === "Saldo inicial")!.values).toEqual([
+      "0.00",
+    ]);
+    expect(rows.find((row) => row.label === "Total de entradas")!.values).toEqual(
+      [null],
+    );
+    expect(rows.find((row) => row.label === "Resultado")!.values).toEqual([
+      null,
+    ]);
+  });
 });

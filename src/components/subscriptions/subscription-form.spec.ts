@@ -22,7 +22,7 @@ const valid: SubscriptionFormValues = {
 };
 
 describe("initialSubscriptionValues", () => {
-  it("sem assinatura: Essencial mensal, valor sugerido e 7 dias de teste contando hoje", () => {
+  it("sem assinatura: Essencial mensal, valor sugerido e 20 dias de teste contando hoje", () => {
     const values = initialSubscriptionValues(
       null,
       () => 4490,
@@ -32,7 +32,7 @@ describe("initialSubscriptionValues", () => {
       plan: "ESSENTIAL",
       cycle: "MONTHLY",
       priceCents: "4490",
-      trialEndsAt: "2026-12-06",
+      trialEndsAt: "2026-12-19",
       paidUntil: "",
     });
   });

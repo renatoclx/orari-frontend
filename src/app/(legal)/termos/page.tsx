@@ -29,7 +29,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Teste grátis",
     body: [
-      "Toda conta nova tem 7 dias de teste grátis, sem cartão, com as funções do plano escolhido.",
+      "Toda conta nova tem 20 dias de teste grátis, sem cartão, com as funções do plano escolhido.",
       "Ao fim do teste, sem contratação, a conta fica somente para consulta: os dados continuam disponíveis para leitura, mas não é possível cadastrar ou alterar nada, e o agendamento pelo app do cliente fica indisponível.",
     ],
   },

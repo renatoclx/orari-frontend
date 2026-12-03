@@ -1,12 +1,12 @@
 # Cadastro sozinho
 
-A empresa cria a própria conta pela landing e começa um **teste grátis de 7 dias**, sem cartão. As regras estão no backend (`docs/business-rules/empresa-e-acesso.md`, "Cadastro sozinho").
+A empresa cria a própria conta pela landing e começa um **teste grátis de 20 dias**, sem cartão. As regras estão no backend (`docs/business-rules/empresa-e-acesso.md`, "Cadastro sozinho").
 
 ## Acesso
 
 - Rota pública `/cadastro` (mesmo layout do login: formulário à esquerda, painel da marca à direita). Com sessão, vai para o sistema, como o login.
 - O plano chega da landing: `/cadastro?plano=essencial`, `?plano=plus` ou `?plano=clinical` (sem ele, o Plus).
-- No login, abaixo do botão: "Ainda não usa o Orari? **Teste grátis por 7 dias**".
+- No login, abaixo do botão: "Ainda não usa o Orari? **Teste grátis por 20 dias**".
 
 ## Formulário
 
@@ -15,12 +15,12 @@ A empresa cria a própria conta pela landing e começa um **teste grátis de 7 d
 - A página tem a altura da tela e não rola: só a área do formulário rola (num monitor 1440×900 ele cabe inteiro).
 - Botão **Começar o teste grátis** (`Rocket`, "Criando sua conta…" enquanto envia) e "Já tem conta? Entrar".
 - Erros: cada campo com a sua mensagem; e-mail ou documento já usados aparecem no próprio campo (409 da API); muitos cadastros da mesma conexão (429) aparecem num aviso geral.
-- Com sucesso, a Server Action grava a sessão e abre o **Dashboard** com as boas-vindas "Sua conta está pronta: o teste grátis de 7 dias começou." e os **primeiros passos** abertos.
+- Com sucesso, a Server Action grava a sessão e abre o **Dashboard** com as boas-vindas "Sua conta está pronta: o teste grátis de 20 dias começou." e os **primeiros passos** abertos.
 
 ## O que nasce
 
 - A empresa (o nome vira a razão social e o subdomínio), com os **acessos e limites do plano**, o celular e o e-mail como contato principal, e o usuário **ADMIN**.
-- A **assinatura em teste**: o plano escolhido, mensal, no valor da tabela, com o fim do teste em hoje + 6 (7 dias contando hoje). A faixa do teste aparece no topo (`layout.md`, "Aviso da assinatura"), e a empresa aparece no Painel e em Assinaturas do SUPER_ADMIN.
+- A **assinatura em teste**: o plano escolhido, mensal, no valor da tabela, com o fim do teste em hoje + 19 (20 dias contando hoje). A faixa do teste aparece no topo (`layout.md`, "Aviso da assinatura"), e a empresa aparece no Painel e em Assinaturas do SUPER_ADMIN.
 
 ## Termos e privacidade
 

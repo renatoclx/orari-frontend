@@ -182,7 +182,7 @@ describe("availableOverbookingStarts", () => {
     });
 
     // Antes da abertura: precisa terminar às 08:00.
-    expect(times(starts)).toContain("00:00");
+    expect(times(starts)).toContain("06:00");
     expect(times(starts)).toContain("07:30");
     expect(times(starts)).not.toContain("07:45");
     // Depois do fechamento.
@@ -191,7 +191,7 @@ describe("availableOverbookingStarts", () => {
     expect(times(starts)).not.toContain("12:00");
   });
 
-  it("termina até a meia-noite", () => {
+  it("fica até 2 horas antes da abertura e depois do fechamento", () => {
     const starts = availableOverbookingStarts({
       windows: workday,
       busy: [],
@@ -199,8 +199,21 @@ describe("availableOverbookingStarts", () => {
       notBefore: 0,
     });
 
-    expect(times(starts)).toContain("23:30");
-    expect(times(starts)).not.toContain("23:45");
+    expect(times(starts)[0]).toBe("06:00");
+    expect(times(starts).at(-1)).toBe("19:30");
+    expect(times(starts)).not.toContain("05:45");
+    expect(times(starts)).not.toContain("19:45");
+  });
+
+  it("o fim do intervalo vai no máximo até a meia-noite", () => {
+    const starts = availableOverbookingStarts({
+      windows: [{ start: "08:00", end: "23:00" }],
+      busy: [],
+      duration: 30,
+      notBefore: 0,
+    });
+
+    expect(times(starts).at(-1)).toBe("23:30");
   });
 
   it("o intervalo entre janelas (almoço) aceita encaixe se couber inteiro", () => {
@@ -219,7 +232,7 @@ describe("availableOverbookingStarts", () => {
     expect(times(starts)).not.toContain("13:15");
   });
 
-  it("sem janela, o dia todo é encaixe", () => {
+  it("sem janela, o encaixe vai das 07:00 às 20:00", () => {
     const starts = availableOverbookingStarts({
       windows: [],
       busy: [],
@@ -227,23 +240,23 @@ describe("availableOverbookingStarts", () => {
       notBefore: 0,
     });
 
-    expect(times(starts)[0]).toBe("00:00");
-    expect(times(starts)).toContain("23:00");
+    expect(times(starts)[0]).toBe("07:00");
+    expect(times(starts).at(-1)).toBe("19:00");
   });
 
   it("respeita os agendamentos do profissional e o passado", () => {
     const starts = availableOverbookingStarts({
       windows: workday,
-      busy: [{ start: "19:00", end: "20:00" }],
-      duration: 60,
-      notBefore: 18 * 60 + 30,
+      busy: [{ start: "18:30", end: "19:00" }],
+      duration: 30,
+      notBefore: 18 * 60 + 15,
     });
 
-    // 18:00 é passado. 18:30 a 19:45 sobrepõem o agendamento das 19:00.
+    // 18:00 é passado. 18:15 e 18:30 sobrepõem o agendamento das 18:30.
     expect(times(starts)).not.toContain("18:00");
+    expect(times(starts)).not.toContain("18:15");
     expect(times(starts)).not.toContain("18:30");
-    expect(times(starts)).not.toContain("19:30");
     // O primeiro horário livre é o fim do agendamento.
-    expect(times(starts)[0]).toBe("20:00");
+    expect(times(starts)[0]).toBe("19:00");
   });
 });

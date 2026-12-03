@@ -201,8 +201,9 @@ Segue a mesma estrutura de um novo agendamento.
     a regra de não agendar com data e horários no passado.
   - Um agendamento encaixado não pode ser oriundo de uma recorrência, apenas agendamentos pontuais.
   - A cor padrão de um agendamento encaixado deve ser cinza.
-- O dialog exibe um aviso fixo de que o agendamento é fora do horário de funcionamento.
+- O dialog exibe um aviso fixo de que o agendamento é fora do horário de funcionamento. Com turmas no plano (Clinical), o aviso diz quando o horário escolhido é o de uma turma ("no horário da turma X, junto com os alunos dela") e, antes da escolha, avisa que o encaixe pode ser fora do expediente ou numa turma.
 - Os horários oferecidos invertem a regra do novo agendamento: aparecem apenas horários em que o atendimento fica inteiro fora de qualquer janela de atendimento (inclusive o intervalo entre janelas), que ainda não passaram e que não sobrepõem outro agendamento do profissional. Horários dentro do expediente não aparecem.
+- Os horários oferecidos ficam no intervalo exibido na grade: de 2 horas antes da abertura até 2 horas depois do fechamento (sem expediente no dia, das 07:00 às 20:00), incluindo o intervalo entre janelas. Os horários de turma são oferecidos sempre.
 - Os horários de início seguem a mesma grade do novo agendamento (de 15 em 15 minutos, mais o horário logo após o fim de cada janela e de cada agendamento do profissional), agrupados em períodos na mesma caixa de seleção.
 - O atendimento não pode atravessar a meia-noite: precisa terminar até as 24:00 do mesmo dia.
 - A duração do serviço escolhido é considerada para o horário final ("Término previsto").

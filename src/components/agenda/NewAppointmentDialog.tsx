@@ -18,6 +18,7 @@ import {
   availableOverbookingStarts,
   availableStarts,
 } from "@/components/agenda/agenda-availability";
+import { useCan } from "@/components/layout/Access";
 import { FormField } from "@/components/shared/FormField";
 import { Combobox } from "@/components/shared/Combobox";
 import { DatePicker } from "@/components/shared/DatePicker";
@@ -104,6 +105,8 @@ function NewAppointmentForm({
   const overbooking = editing ? editing.overbooking : initial.overbooking;
   // Horário "desejado": o do agendamento (alteração) ou o clicado na agenda.
   const desiredTime = editing ? editing.start : initial.time;
+  // Turmas só existem no plano Clinical: só nele o aviso do encaixe fala delas.
+  const withClasses = useCan("class-groups");
 
   const [clientId, setClientId] = useState(editing?.clientId ?? "");
   const [serviceId, setServiceId] = useState(editing?.serviceId ?? "");
@@ -266,6 +269,17 @@ function NewAppointmentForm({
       ? wanted
       : "";
 
+  // Encaixe no horário de uma turma (o aviso cita a turma em vez do expediente).
+  const chosenClass =
+    withClasses && currentTime
+      ? classSessions.find(
+          (session) =>
+            timeToMinutes(session.time) === timeToMinutes(currentTime),
+        )
+      : undefined;
+  // Sem horário escolhido ainda: o encaixe pode ser fora do expediente ou na turma.
+  const mayBeClass = withClasses && !currentTime && classSessions.length > 0;
+
   // Término previsto: o início mais a duração do serviço.
   const endsAt =
     service && currentTime
@@ -424,10 +438,30 @@ function NewAppointmentForm({
           />
           <p>
             {editing ? "Este agendamento é um encaixe" : "Você está agendando"}{" "}
-            <strong className="text-blue-500">
-              fora do horário de funcionamento
-            </strong>
-            .
+            {chosenClass ? (
+              <>
+                <strong className="text-blue-500">
+                  no horário da turma {chosenClass.label}
+                </strong>
+                , junto com os alunos dela.
+              </>
+            ) : (
+              <>
+                <strong className="text-blue-500">
+                  fora do horário de funcionamento
+                </strong>
+                {mayBeClass && (
+                  <>
+                    {" "}
+                    ou{" "}
+                    <strong className="text-blue-500">
+                      no horário de uma turma
+                    </strong>
+                  </>
+                )}
+                .
+              </>
+            )}
           </p>
         </div>
       )}

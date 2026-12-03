@@ -47,7 +47,7 @@ export function loginProfessional(
 
 /**
  * Cadastro sozinho pela landing (screens/cadastro.md): cria a empresa em teste
- * de 7 dias e devolve os tokens, como o login. Limite por IP na API.
+ * de 20 dias e devolve os tokens, como o login. Limite por IP na API.
  */
 export function signup(
   input: ReturnType<typeof toSignupInput>,

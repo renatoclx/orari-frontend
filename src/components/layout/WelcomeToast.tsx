@@ -27,7 +27,7 @@ export function WelcomeToast({ userName }: WelcomeToastProps) {
       id: "welcome",
       description:
         welcome === "novo"
-          ? "Sua conta está pronta: o teste grátis de 7 dias começou."
+          ? "Sua conta está pronta: o teste grátis de 20 dias começou."
           : "Que bom ter você de volta.",
     });
     // Tira só o loggedIn (o toast não volta ao recarregar); os demais

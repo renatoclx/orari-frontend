@@ -17,7 +17,7 @@ export default async function SignupPage({
   return (
     <div className="w-full max-w-md">
       <div className="mb-6 space-y-2">
-        <h1 className="text-2xl font-semibold">Teste o Orari por 7 dias</h1>
+        <h1 className="text-2xl font-semibold">Teste o Orari por 20 dias</h1>
         <p className="text-sm text-muted-foreground">
           Crie a conta do seu negócio e comece a agendar agora mesmo.
         </p>

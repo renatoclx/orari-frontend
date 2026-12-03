@@ -24,7 +24,7 @@ export type SubscriptionFormErrors = Partial<
 >;
 
 /** Dias do teste grátis da empresa nova (docs/decisions.md). */
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 20;
 
 // Data local "aaaa-mm-dd" daqui a N dias.
 function isoInDays(days: number, from = new Date()): string {
@@ -40,7 +40,7 @@ function isoInDays(days: number, from = new Date()): string {
 
 /**
  * Valores iniciais: os da assinatura ou, sem ela, o Essencial mensal em teste
- * de 7 dias contando hoje (o último dia é hoje + 6).
+ * de 20 dias contando hoje (o último dia é hoje + 19).
  */
 export function initialSubscriptionValues(
   subscription: Subscription | null,

@@ -134,7 +134,7 @@ export function LoginForm() {
           href="/cadastro"
           className="font-medium text-primary hover:underline"
         >
-          Teste grátis por 7 dias
+          Teste grátis por 20 dias
         </Link>
       </p>
     </form>

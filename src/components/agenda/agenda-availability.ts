@@ -1,4 +1,5 @@
 import type { TimeRange } from "@/types/agenda";
+import { computeGridRange } from "@/components/agenda/agenda-range";
 import { timeToMinutes } from "@/utils/time";
 
 // Passo da grade de horários de início (a imagem de referência usa 15 min).
@@ -71,14 +72,13 @@ export function availableStarts({
     .sort((a, b) => a - b);
 }
 
-const DAY_MINUTES = 24 * 60;
-
 /**
  * Horários de início possíveis para um ENCAIXE de `duration` minutos: o
  * atendimento inteiro fica fora de qualquer janela de atendimento (inclusive o
- * intervalo entre janelas), termina até a meia-noite, não sobrepõe agendamento
- * do profissional e não é anterior a `notBefore`. Candidatos: a grade de 15
- * minutos, o fim de cada janela e o fim de cada agendamento.
+ * intervalo entre janelas), dentro do intervalo exibido na grade (2 horas antes
+ * da abertura e depois do fechamento; sem janela, 07:00 às 20:00), não sobrepõe
+ * agendamento do profissional e não é anterior a `notBefore`. Candidatos: a
+ * grade de 15 minutos, o fim de cada janela e o fim de cada agendamento.
  */
 export function availableOverbookingStarts({
   windows,
@@ -94,8 +94,11 @@ export function availableOverbookingStarts({
   const open = windows.map(toInterval);
   const taken = busy.map(toInterval);
 
+  // Mesmo limite da grade: o dia inteiro deixava a lista longa demais.
+  const range = computeGridRange(windows, []);
+
   const candidates = new Set<number>();
-  for (let t = 0; t < DAY_MINUTES; t += STEP_MINUTES) candidates.add(t);
+  for (let t = range.start; t < range.end; t += STEP_MINUTES) candidates.add(t);
   for (const window of open) candidates.add(window.end);
   for (const appointment of taken) candidates.add(appointment.end);
 
@@ -104,7 +107,8 @@ export function availableOverbookingStarts({
       const end = start + duration;
       return (
         start >= notBefore &&
-        end <= DAY_MINUTES &&
+        start >= range.start &&
+        end <= range.end &&
         !open.some((window) => start < window.end && end > window.start) &&
         !taken.some((other) => start < other.end && end > other.start)
       );

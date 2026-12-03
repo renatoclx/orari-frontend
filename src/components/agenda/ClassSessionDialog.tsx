@@ -221,7 +221,7 @@ function SessionDetails({
       if (result.refusals) setStudents(withRefusals(students, result.refusals));
       toast.error("Nenhum aluno foi adicionado.", {
         description: result.refusals
-          ? "Tire ou troque quem foi recusado e tente de novo."
+          ? "Remova as inconsistências e tente novamente."
           : result.message,
       });
     });

@@ -25,7 +25,6 @@ export type CreateUserInput = {
   name: string;
   email: string;
   password: string;
-  passwordConfirmation: string;
   type: UserType;
   /** Obrigatório para o SUPER_ADMIN (a empresa do novo usuário); o ADMIN usa a própria. */
   companyId?: string;
@@ -46,8 +45,8 @@ export type UpdateUserInput = Partial<{
   phone: string;
 }>;
 
-// Corpo de PATCH /users/:id/password para troca de Senha
+// Corpo de PATCH /users/:id/password: o ADMIN define a senha de outro usuário
+// (a confirmação é opcional na API e a tela não a pede).
 export type UpdatePasswordInput = {
   newPassword: string;
-  newPasswordConfirmation: string;
 };

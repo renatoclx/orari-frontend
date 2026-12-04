@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { KeyRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { resetUserPasswordAction } from "@/app/(admin)/user-actions";
-import { validatePassword } from "@/components/users/user-validation";
+import { validateNewPassword } from "@/components/users/user-validation";
 import { FormField } from "@/components/shared/FormField";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import type { UserListItem } from "@/types/user";
 
 type PasswordDialogProps = {
@@ -24,7 +24,10 @@ type PasswordDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-/** Alteração de senha em dialog: nova senha e confirmação, ambas obrigatórias. */
+/**
+ * O ADMIN define a nova senha de outro usuário: um campo só, com o olho para
+ * conferir o que digitou (sem repetir a senha).
+ */
 export function PasswordDialog({ user, onOpenChange }: PasswordDialogProps) {
   return (
     <Dialog open={user !== null} onOpenChange={onOpenChange}>
@@ -45,32 +48,20 @@ function PasswordForm({
   onClose: () => void;
 }) {
   const [password, setPassword] = useState("");
-  const [confirmation, setConfirmation] = useState("");
-  const [errors, setErrors] = useState<{
-    password?: string;
-    passwordConfirmation?: string;
-  }>({});
+  const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = validatePassword(password, confirmation);
-    setErrors(found);
-    if (found.password || found.passwordConfirmation) {
-      document
-        .getElementById(
-          found.password ? "new-password" : "new-password-confirmation",
-        )
-        ?.focus();
+    const found = validateNewPassword(password).password;
+    setError(found);
+    if (found) {
+      document.getElementById("new-password")?.focus();
       return;
     }
 
     startTransition(async () => {
-      const result = await resetUserPasswordAction(
-        user.id,
-        password,
-        confirmation,
-      );
+      const result = await resetUserPasswordAction(user.id, password);
       if (result.ok) {
         toast.success("Senha alterada.", { description: user.name });
         onClose();
@@ -95,40 +86,18 @@ function PasswordForm({
         id="new-password"
         label="Nova senha"
         required
-        error={errors.password}
+        error={error}
       >
-        <Input
+        <PasswordInput
           id="new-password"
-          type="password"
           value={password}
           onChange={(event) => {
             setPassword(event.target.value);
-            setErrors((current) => ({ ...current, password: undefined }));
+            setError(undefined);
           }}
           autoComplete="new-password"
-          aria-invalid={errors.password ? true : undefined}
+          aria-invalid={error ? true : undefined}
           autoFocus
-        />
-      </FormField>
-      <FormField
-        id="new-password-confirmation"
-        label="Confirme a nova senha"
-        required
-        error={errors.passwordConfirmation}
-      >
-        <Input
-          id="new-password-confirmation"
-          type="password"
-          value={confirmation}
-          onChange={(event) => {
-            setConfirmation(event.target.value);
-            setErrors((current) => ({
-              ...current,
-              passwordConfirmation: undefined,
-            }));
-          }}
-          autoComplete="new-password"
-          aria-invalid={errors.passwordConfirmation ? true : undefined}
         />
       </FormField>
       <p className="text-xs text-muted-foreground">

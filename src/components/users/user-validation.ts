@@ -6,7 +6,6 @@ export type UserFormValues = {
   name: string;
   email: string;
   password: string;
-  passwordConfirmation: string;
   type: string;
   /** Função do usuário: com quem ele se vincula ("" = sem vínculo). */
   linkType: LinkedPersonType | "";
@@ -33,11 +32,10 @@ export const userFieldOrder: (keyof UserFormValues)[] = [
   "email",
   "phone",
   "password",
-  "passwordConfirmation",
 ];
 
 // Tipos que existem no backend (enum UserType).
-const USER_TYPES: UserType[] = ["SUPER_ADMIN", "ADMIN", "USER", "PROFESSIONAL"];
+const USER_TYPES: UserType[] = ["SUPER_ADMIN", "ADMIN", "PROFESSIONAL"];
 
 // Regras de senha do backend (is-user-password.decorator.ts): de 8 a 72. O
 // limite de 72 é em bytes, porque o bcrypt só considera os primeiros 72 bytes;
@@ -119,22 +117,37 @@ function validatePhone(
 }
 
 /**
- * Senha e confirmação: cadastro e troca de senha. A senha não passa por `trim`:
- * espaços fazem parte dela.
+ * Só a senha (sem confirmação): o ADMIN define a senha de outra pessoa e a vê
+ * ao digitar (botão de mostrar), então não há repetição. A senha não passa por
+ * `trim`: espaços fazem parte dela.
+ */
+export function validateNewPassword(password: string): {
+  password?: string;
+} {
+  if (!password) return { password: "Informe a senha." };
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      password: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+    };
+  }
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
+    return {
+      password: "A senha é longa demais (até 72 caracteres sem acento).",
+    };
+  }
+  return {};
+}
+
+/**
+ * Senha e confirmação: quem troca a própria senha (menu do usuário e "Esqueci
+ * a senha") digita escondido, e a repetição evita ficar trancado por um erro.
  */
 export function validatePassword(
   password: string,
   confirmation: string,
-): Pick<UserFormErrors, "password" | "passwordConfirmation"> {
-  const errors: Pick<UserFormErrors, "password" | "passwordConfirmation"> = {};
-
-  if (!password) {
-    errors.password = "Informe a senha.";
-  } else if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
-  } else if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
-    errors.password = "A senha é longa demais (até 72 caracteres sem acento).";
-  }
+): { password?: string; passwordConfirmation?: string } {
+  const errors: { password?: string; passwordConfirmation?: string } =
+    validateNewPassword(password);
 
   // Um erro por vez: primeiro a falta, depois a diferença.
   if (!confirmation) {
@@ -152,7 +165,7 @@ export function validateUserForm(values: UserFormValues): UserFormErrors {
     ...validateIdentity(values),
     ...validateLink(values),
     ...validatePhone(values),
-    ...validatePassword(values.password, values.passwordConfirmation),
+    ...validateNewPassword(values.password),
   };
 }
 

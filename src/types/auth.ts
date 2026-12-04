@@ -10,7 +10,7 @@ import type { FeatureAccessEntry } from "@/types/company-access";
 import type { SubscriptionStatus } from "@/types/subscription";
 
 /** Espelha o enum UserType do backend. */
-export type UserType = "SUPER_ADMIN" | "ADMIN" | "USER" | "PROFESSIONAL";
+export type UserType = "SUPER_ADMIN" | "ADMIN" | "PROFESSIONAL";
 
 /** Resposta de GET /auth/me: quem está logado e em qual empresa. */
 export type CurrentUser = {

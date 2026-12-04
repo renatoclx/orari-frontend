@@ -6,7 +6,6 @@ import { formatUserType } from "@/utils/format";
 const VARIANT = {
   SUPER_ADMIN: "default",
   ADMIN: "secondary",
-  USER: "outline",
   PROFESSIONAL: "outline",
 } as const;
 

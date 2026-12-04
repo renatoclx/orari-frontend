@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   linkApplies,
   userFieldOrder,
+  validateNewPassword,
   validatePassword,
   validateUpdateUserForm,
   validateUserForm,
@@ -11,13 +12,22 @@ import {
 const valid = (overrides: Partial<UserFormValues> = {}): UserFormValues => ({
   name: "Ana Lima",
   email: "ana@empresa.com",
-  type: "USER",
+  type: "ADMIN",
   password: "senha1234",
-  passwordConfirmation: "senha1234",
   linkType: "",
   peopleId: "",
   phone: "",
   ...overrides,
+});
+
+describe("validateNewPassword (o ADMIN define a senha de outra pessoa)", () => {
+  it("confere só a senha, sem confirmação", () => {
+    expect(validateNewPassword("senha1234")).toEqual({});
+    expect(validateNewPassword("").password).toBe("Informe a senha.");
+    expect(validateNewPassword("1234567").password).toBe(
+      "A senha deve ter pelo menos 8 caracteres.",
+    );
+  });
 });
 
 describe("validatePassword", () => {
@@ -92,16 +102,20 @@ describe("validateUserForm (cadastro)", () => {
     expect(validateUserForm(valid({ type: "ROOT" })).type).toBe(
       "Tipo de usuário inválido.",
     );
-    for (const type of ["SUPER_ADMIN", "ADMIN", "USER"]) {
+    for (const type of ["SUPER_ADMIN", "ADMIN"]) {
       expect(validateUserForm(valid({ type })).type).toBeUndefined();
     }
+    // O tipo USER saiu do backend (2026-11-12).
+    expect(validateUserForm(valid({ type: "USER" })).type).toBe(
+      "Tipo de usuário inválido.",
+    );
   });
 
-  it("inclui os erros da senha", () => {
+  it("inclui o erro da senha, sem pedir confirmação", () => {
     const errors = validateUserForm(valid({ password: "123" }));
 
     expect(errors.password).toBeDefined();
-    expect(errors.passwordConfirmation).toBe("As senhas não conferem.");
+    expect(Object.keys(errors)).toEqual(["password"]);
   });
 
   it("a ordem dos campos é a da tela", () => {
@@ -112,7 +126,6 @@ describe("validateUserForm (cadastro)", () => {
       "email",
       "phone",
       "password",
-      "passwordConfirmation",
     ]);
   });
 });
@@ -166,7 +179,7 @@ describe("vínculo com profissional ou funcionário", () => {
     const errors = validateUpdateUserForm({
       name: "Ana",
       email: "ana@empresa.com",
-      type: "USER",
+      type: "ADMIN",
       linkType: "EMPLOYEE",
       peopleId: "",
       phone: "",
@@ -182,7 +195,7 @@ describe("vínculo com profissional ou funcionário", () => {
     expect(validateUserForm(values)).toEqual({});
   });
 
-  it("ADMIN e USER podem se vincular", () => {
+  it("o ADMIN pode se vincular", () => {
     expect(linkApplies(valid({ linkType: "EMPLOYEE" }))).toBe(true);
     expect(
       linkApplies(valid({ type: "ADMIN", linkType: "PROFESSIONAL" })),
@@ -196,14 +209,13 @@ describe("usuário só de app (PROFESSIONAL)", () => {
     name: "Rafael",
     email: "rafael@clinica.com",
     password: "Senha@Forte1",
-    passwordConfirmation: "Senha@Forte1",
     type: "PROFESSIONAL",
     phone: "(11) 98888-0001",
   } as const;
 
   it("o vínculo sempre vale, mesmo sem função escolhida", () => {
     expect(linkApplies({ type: "PROFESSIONAL", linkType: "" })).toBe(true);
-    expect(linkApplies({ type: "USER", linkType: "" })).toBe(false);
+    expect(linkApplies({ type: "ADMIN", linkType: "" })).toBe(false);
   });
 
   it("exige um profissional: sem pessoa ou com funcionário é recusado", () => {

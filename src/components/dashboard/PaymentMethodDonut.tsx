@@ -30,7 +30,7 @@ function TooltipBody({
     <div className="grid min-w-40 gap-1 rounded-overlay border border-border bg-popover px-3 py-2 text-xs shadow-lg">
       <p className="flex items-center gap-1.5 font-medium">
         <span
-          className="size-2.5 rounded-[2px]"
+          className="size-2.5 rounded-xs"
           style={{ background: slice.color }}
           aria-hidden="true"
         />
@@ -71,10 +71,10 @@ export function PaymentMethodDonut({
     >
       <div>
         <h2 id="payment-method-donut-title" className="font-semibold">
-          Por método de pagamento
+          Métodos de pagamento
         </h2>
         <p className="text-sm text-muted-foreground">
-          Parte do recebido no período.
+          Recebidos no período vigente.
         </p>
       </div>
 
@@ -129,7 +129,7 @@ export function PaymentMethodDonut({
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
-                    className="size-2.5 shrink-0 rounded-[2px]"
+                    className="size-2.5 shrink-0 rounded-xs"
                     style={{ background: slice.color }}
                     aria-hidden="true"
                   />

@@ -105,8 +105,7 @@ export async function DashboardPage({
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          Os principais números da empresa no período, comparados com o{" "}
-          {previous.label}.
+          Informações gerais da empresa, comparados com o {previous.label}.
         </p>
       </div>
       <DashboardToolbar filters={filters} month={month} />
@@ -186,8 +185,8 @@ export async function DashboardPage({
               href="/relatorios/perfil-do-cliente"
             >
               <ShareList
-                title="Tipo de atendimento"
-                description="Dos clientes atendidos no período."
+                title="Tipos de atendimento"
+                description="Clientes atendidos no período, por modalidade."
                 emptyMessage="Nenhum atendimento concluído no período."
                 rows={(
                   Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[]
@@ -197,8 +196,8 @@ export async function DashboardPage({
                 }))}
               />
               <ShareList
-                title="Por onde agendam"
-                description="Dos atendimentos concluídos no período."
+                title="Plataformas de agendamento"
+                description="Atendimentos concluídos no período, por plataforma."
                 emptyMessage="Nenhum atendimento concluído no período."
                 rows={[
                   { label: "Pela clínica", ...clients.sources.clinic },

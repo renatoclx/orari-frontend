@@ -67,7 +67,7 @@ function TooltipBody({
         <p key={key} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <span
-              className="size-2.5 rounded-[2px]"
+              className="size-2.5 rounded-xs"
               style={{ background: `var(--color-${key})` }}
               aria-hidden="true"
             />
@@ -119,14 +119,14 @@ export function FinancialPeriodChart({
     >
       <div>
         <h2 id="financial-period-title" className="font-semibold">
-          Recebido no período
+          Recebidos no período
         </h2>
         <p className="text-sm text-muted-foreground">
           Por {series.unit === "week" ? "semana" : "dia"}, pela data do
           pagamento.
           <span className="print:hidden">
             {" "}
-            Toque ou passe o mouse nas barras para ver os valores.
+            Passe o mouse nas barras para mais informações.
           </span>
         </p>
       </div>
@@ -188,7 +188,7 @@ export function FinancialPeriodChart({
               className="flex items-center gap-1.5 whitespace-nowrap"
             >
               <span
-                className="size-2.5 rounded-[2px]"
+                className="size-2.5 rounded-xs"
                 style={{ background: config[key].color }}
                 aria-hidden="true"
               />

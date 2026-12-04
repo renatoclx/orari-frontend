@@ -43,7 +43,8 @@ export function AppointmentPeakChart({
           Horários de pico
         </h2>
         <p className="text-sm text-muted-foreground">
-          Agendamentos por dia da semana e hora de início, sem os cancelados.
+          Agendamentos por dia e horário de início{" "}
+          {"(não contam agendamentos cancelados)"}.
         </p>
       </div>
 
@@ -93,7 +94,7 @@ export function AppointmentPeakChart({
                       <td
                         key={hour}
                         className={cn(
-                          "h-7 rounded-[4px] text-center font-medium text-foreground",
+                          "h-7 rounded-lg text-center font-medium text-foreground",
                           count === 0 && "bg-muted/60",
                         )}
                         style={

@@ -57,7 +57,7 @@ function TooltipBody({
         <p key={key} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <span
-              className="size-2.5 rounded-[2px]"
+              className="size-2.5 rounded-xs"
               style={{ background: `var(--color-${key})` }}
               aria-hidden="true"
             />
@@ -169,7 +169,7 @@ export function ReceivablesMonthsChart({
               className="flex items-center gap-1.5 whitespace-nowrap"
             >
               <span
-                className="size-2.5 rounded-[2px]"
+                className="size-2.5 rounded-xs"
                 style={{ background: config[key].color }}
                 aria-hidden="true"
               />

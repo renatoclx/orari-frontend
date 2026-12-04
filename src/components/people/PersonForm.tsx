@@ -238,7 +238,7 @@ export function PersonForm({
                   name="name"
                   defaultValue={editing?.person.name}
                   autoComplete="name"
-                  placeholder="Nome completo"
+                  placeholder="Insira o nome..."
                 />
               </FormField>
 
@@ -254,7 +254,7 @@ export function PersonForm({
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
-                    placeholder="(11) 91234-5678"
+                    placeholder="Ex: (11) 91234-5678"
                   />
                 </FormField>
 
@@ -343,10 +343,9 @@ export function PersonForm({
                   title="Mais informações"
                   description={
                     isSupplier
-                      ? "CPF/CNPJ, categoria principal, data e profissão"
-                      : "CPF, data de nascimento e profissão"
+                      ? "Documento, Categorias, Data de nascimento e Profissão"
+                      : "Documento, Data de nascimento e Profissão"
                   }
-                  defaultOpen
                 >
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
@@ -445,7 +444,7 @@ export function PersonForm({
 
                 <FormSection
                   title="Endereços"
-                  description={`Onde o ${kind.singular} pode ser encontrado`}
+                  description={`Cadastre endereços do ${kind.singular}`}
                 >
                   <AddressesField
                     states={states}

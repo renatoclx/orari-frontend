@@ -30,10 +30,10 @@ export function ReceivablesAgingChart({
     >
       <div>
         <h2 id="receivables-aging-title" className="font-semibold">
-          Atrasados por tempo de atraso
+          Valores a receber
         </h2>
         <p className="text-sm text-muted-foreground">
-          Quanto mais antigo, mais difícil de receber.
+          Baseados pelo tempo de atraso.
         </p>
       </div>
 
@@ -56,10 +56,10 @@ export function ReceivablesAgingChart({
                   </span>
                 </span>
               </span>
-              <span className="h-3 rounded-[4px] bg-muted" aria-hidden="true">
+              <span className="h-3 rounded-lg bg-muted" aria-hidden="true">
                 <span
                   className={cn(
-                    "block h-full rounded-[4px]",
+                    "block h-full rounded-lg",
                     AGING_COLORS[bucket.key],
                   )}
                   style={{ width: `${(Number(bucket.total) / max) * 100}%` }}

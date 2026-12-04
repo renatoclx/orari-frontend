@@ -413,7 +413,6 @@ export function RecurrenceForm({
             </FormField>
           </div>
         </div>
-
         <FormField
           id="recurrence-days"
           label="Dias da semana"

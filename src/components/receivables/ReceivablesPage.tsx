@@ -70,7 +70,7 @@ export async function ReceivablesPage({ searchParams }: ReceivablesPageProps) {
       </div>
       {/* Com os gráficos, a página rola como um painel; a lista mantém uma
           altura mínima e rola por dentro. */}
-      <div className="flex min-h-[28rem] flex-1 flex-col">
+      <div className="flex min-h-112 flex-1 flex-col">
         <ReceivablesDebtorList
           debtors={result.items}
           filtered={filters.search !== ""}

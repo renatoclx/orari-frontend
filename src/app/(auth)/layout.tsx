@@ -1,6 +1,7 @@
 import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
 import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { APP_VERSION } from "@/lib/app-version";
 
 // Telas públicas (login e cadastro): sem sidebar e sem header. Formulário à
 // esquerda e, em telas largas, o painel da marca à direita. A página tem a
@@ -24,6 +25,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="shrink-0 px-6 py-4 text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Orari
+          {APP_VERSION && ` · v${APP_VERSION}`}
         </footer>
       </div>
 

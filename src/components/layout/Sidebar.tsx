@@ -29,6 +29,7 @@ import {
 import { Logo } from "@/components/layout/Logo";
 import { filterMenuByAccess } from "@/components/layout/menu-access";
 import { Hint } from "@/components/shared/Hint";
+import { APP_VERSION } from "@/lib/app-version";
 import type { CurrentUser } from "@/types/auth";
 import {
   Collapsible,
@@ -394,6 +395,7 @@ export function Sidebar({
           canAccessAnamnesis={canAccessAnamnesis}
           access={access}
         />
+        {!collapsed && <SidebarVersion />}
       </aside>
 
       {/* Gaveta do celular: o Sheet cuida do fundo escuro, do Esc e do foco. */}
@@ -423,9 +425,21 @@ export function Sidebar({
             access={access}
             onNavigate={onCloseMobile}
           />
+          <SidebarVersion />
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+// Versão no pé do menu, discreta: serve ao suporte ("qual versão aparece aí?").
+// Na sidebar recolhida não aparece, para não apertar o ícone.
+function SidebarVersion() {
+  if (!APP_VERSION) return null;
+  return (
+    <p className="shrink-0 px-4 py-3 text-center text-xs text-sidebar-muted/60">
+      Orari v{APP_VERSION}
+    </p>
   );
 }
 

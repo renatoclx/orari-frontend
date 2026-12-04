@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import packageJson from "./package.json";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -64,6 +65,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Não anuncia "X-Powered-By: Next.js" (informação a menos para quem procura versões).
   poweredByHeader: false,
+  // Versão do Orari mostrada no login e na sidebar. Vem do package.json (um só
+  // lugar para mudar) e é gravada na construção; só o número vai ao navegador,
+  // não o package.json inteiro.
+  env: {
+    NEXT_PUBLIC_APP_VERSION: packageJson.version,
+  },
   // Só em desenvolvimento: abrir pelo IP da rede local (o celular testando o
   // app do cliente). Sem isso, o Next bloqueia os scripts de desenvolvimento e
   // a página não responde. As faixas são as de rede local (Wi-Fi, roteador do

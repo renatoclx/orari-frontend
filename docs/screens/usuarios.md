@@ -20,7 +20,7 @@
 
 - O status é controlado pelo deletedAt. A listagem traz ativos e inativos, do mais recente para o mais antigo, com paginação.
 - Busca por nome acima da lista (mesmo componente das outras listagens): o termo vai para a URL (`?q=`), a lista atualiza ao digitar e volta para a primeira página. A busca é parcial e não diferencia maiúsculas, mas **acentos contam** ("joao" não acha "João"). Sem resultado, a lista mostra "Nenhum usuário encontrado para “termo”."; o termo se mantém ao paginar. Não há filtro por status.
-- Tipo de usuário deve ser exibido como Badge (Super administrador, Administrador, Usuário).
+- Tipo de usuário deve ser exibido como Badge (Super administrador, Administrador, Profissional (só app)).
 - "Alterar" em destaque; as demais ações no menu de três pontos.
 - Usuário inativo só tem Visualizar e Reativar (a API não altera usuário inativo).
 - O usuário logado aparece com "(você)", não tem "Inativar" e não pode alterar o próprio tipo.
@@ -37,8 +37,7 @@
 - Nome
 - E-mail
 - Telefone (só no tipo Profissional)
-- Senha
-- Confirme a senha
+- Senha (com o botão de mostrar/esconder)
 
 ### Regras Específicas
 
@@ -48,7 +47,7 @@
 - E-mail obrigatório;
 - Tipo de Usuário obrigatório;
 - Senha Obrigatória, de 8 a 72 caracteres (o limite é em bytes: letras acentuadas contam como 2);
-- A confirmação de senha deve ser igual ao campo de senha;
+- Sem confirmação de senha: o administrador cria a senha de outra pessoa e a confere pelo botão de mostrar (o olho), para passá-la adiante sem erro;
 - E-mail em formato válido e único entre os usuários ativos (o servidor responde no campo se já existir).
 
 ### Vínculo com um profissional ou funcionário
@@ -56,7 +55,7 @@
 - O campo **Função** vincula o usuário ao cadastro de uma pessoa (`peopleId`): **Profissional** ou **Funcionário** (recepção, secretaria), ou **Nenhuma**. Não há flag própria: ter ou não o vínculo é a informação.
 - As pessoas das listas de vínculo só são buscadas se a empresa tem a funcionalidade (Profissionais, Funcionários): sem ela, aquela lista fica vazia e a tela abre normalmente (a API recusa a busca de quem não tem a funcionalidade).
 - Só o vínculo com **profissional** dá acesso às fichas de anamnese. O vínculo com funcionário identifica a função do usuário; o acesso dele será tratado à parte.
-- Só aparece para ADMIN e USER, e não no cadastro do administrador de uma empresa nova. Escolhida a função, mostra a seleção da pessoa (ativas daquele tipo, até 100 de cada, carregadas na própria página), obrigatória. Trocar a função limpa a pessoa escolhida.
+- Só aparece para ADMIN, e não no cadastro do administrador de uma empresa nova. Escolhida a função, mostra a seleção da pessoa (ativas daquele tipo, até 100 de cada, carregadas na própria página), obrigatória. Trocar a função limpa a pessoa escolhida.
 - Uma pessoa liga-se a no máximo um usuário ativo: se já estiver ligada, a API responde 409 e a mensagem vai para o campo da pessoa.
 - No cadastro, escolher a pessoa preenche o Nome e o E-mail e o Telefone do contato principal dela (o que existir; os campos continuam editáveis). Na alteração, a escolha não muda esses campos.
 - Na alteração, escolher "Nenhuma" desfaz o vínculo. Um vínculo com pessoa que ficou inativa aparece como "Cadastro inativo".
@@ -66,14 +65,14 @@
 
 ## Alteração de Usuário
 
-- A alteração deve seguir os mesmos campos de cadastro, exceto senha e confirmação de senha.
+- A alteração deve seguir os mesmos campos de cadastro, exceto a senha.
 
 ---
 
 ## Alteração de senha
 
-- A senha só será alterada mediante a confirmação de senha.
-- Campos obrigatórios.
+- Um campo só (Nova senha), obrigatório, com o botão de mostrar: o administrador confere o que digitou, sem repetir a senha.
+- A troca da **própria** senha (menu do usuário) continua com a confirmação.
 
 ---
 

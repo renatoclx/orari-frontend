@@ -12,14 +12,14 @@ describe("anamnesisAccess", () => {
   });
 
   it("usuário vinculado a profissional acessa as fichas, mas não gerencia", () => {
-    expect(anamnesisAccess({ type: "USER", professional })).toEqual({
+    expect(anamnesisAccess({ type: "PROFESSIONAL", professional })).toEqual({
       canAccess: true,
       isAdmin: false,
     });
   });
 
   it("usuário sem vínculo (ou vinculado a funcionário) não acessa nada", () => {
-    expect(anamnesisAccess({ type: "USER", professional: null })).toEqual({
+    expect(anamnesisAccess({ type: "PROFESSIONAL", professional: null })).toEqual({
       canAccess: false,
       isAdmin: false,
     });

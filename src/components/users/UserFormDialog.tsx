@@ -12,6 +12,7 @@ import {
   type UserFormValues,
 } from "@/components/users/user-validation";
 import { FormField } from "@/components/shared/FormField";
+import { PasswordInput } from "@/components/shared/PasswordInput";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -105,7 +106,6 @@ function UserForm({
     email: user?.email ?? "",
     type: user?.type ?? forCompany?.type ?? "",
     password: "",
-    passwordConfirmation: "",
     linkType: user?.people?.type ?? "",
     peopleId: user?.peopleId ?? "",
     phone: user?.phone ? maskPhone(user.phone) : "",
@@ -140,7 +140,6 @@ function UserForm({
       | "email"
       | "type"
       | "password"
-      | "passwordConfirmation"
       | "peopleId"
       | "phone",
     value: string,
@@ -401,40 +400,22 @@ function UserForm({
       )}
 
       {!editing && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
+        // Um campo só, com o olho para conferir: o ADMIN cria a senha de outra
+        // pessoa e precisa vê-la para passá-la adiante.
+        <FormField
+          id={ids("password")}
+          label="Senha"
+          required
+          error={errors.password}
+        >
+          <PasswordInput
             id={ids("password")}
-            label="Senha"
-            required
-            error={errors.password}
-          >
-            <Input
-              id={ids("password")}
-              type="password"
-              value={values.password}
-              onChange={(event) => set("password", event.target.value)}
-              autoComplete="new-password"
-              aria-invalid={errors.password ? true : undefined}
-            />
-          </FormField>
-          <FormField
-            id={ids("passwordConfirmation")}
-            label="Confirme a senha"
-            required
-            error={errors.passwordConfirmation}
-          >
-            <Input
-              id={ids("passwordConfirmation")}
-              type="password"
-              value={values.passwordConfirmation}
-              onChange={(event) =>
-                set("passwordConfirmation", event.target.value)
-              }
-              autoComplete="new-password"
-              aria-invalid={errors.passwordConfirmation ? true : undefined}
-            />
-          </FormField>
-        </div>
+            value={values.password}
+            onChange={(event) => set("password", event.target.value)}
+            autoComplete="new-password"
+            aria-invalid={errors.password ? true : undefined}
+          />
+        </FormField>
       )}
       {!editing && (
         <p className="text-xs text-muted-foreground">

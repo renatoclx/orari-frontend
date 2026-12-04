@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   linkApplies,
-  validatePassword,
+  validateNewPassword,
   validateUpdateUserForm,
   validateUserForm,
   type UserFormErrors,
@@ -59,7 +59,6 @@ export async function createUserAction(
       name: values.name.trim(),
       email: values.email.trim(),
       password: values.password,
-      passwordConfirmation: values.passwordConfirmation,
       type: values.type as UserType,
       ...(companyId && { companyId }),
       ...(linkApplies(values) && { peopleId: values.peopleId }),
@@ -105,20 +104,16 @@ export async function updateUserAction(
   return { ok: true };
 }
 
-/** Troca de senha, com confirmação. */
+/** Troca da senha de outro usuário (sem confirmação: o ADMIN vê o que digita). */
 export async function resetUserPasswordAction(
   id: string,
   password: string,
-  confirmation: string,
 ): Promise<UserActionResult> {
-  const invalid = firstError(validatePassword(password, confirmation));
+  const invalid = firstError(validateNewPassword(password));
   if (invalid) return invalid;
 
   try {
-    await resetUserPassword(id, {
-      newPassword: password,
-      newPasswordConfirmation: confirmation,
-    });
+    await resetUserPassword(id, { newPassword: password });
   } catch (error) {
     return failureFrom(error);
   }

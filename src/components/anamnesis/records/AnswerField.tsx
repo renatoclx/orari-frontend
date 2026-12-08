@@ -5,6 +5,7 @@ import {
   type AnswerDraft,
 } from "@/components/anamnesis/records/answer-form";
 import { ApplicationMap } from "@/components/anamnesis/application-map/ApplicationMap";
+import { ImageAnswerField } from "@/components/anamnesis/image-answer/ImageAnswerField";
 import { ToggleButton } from "@/components/anamnesis/records/ToggleButton";
 import { FormField } from "@/components/shared/FormField";
 import { DatePicker } from "@/components/shared/DatePicker";
@@ -20,12 +21,20 @@ type AnswerFieldProps = {
   id: string;
   question: AnamnesisQuestion;
   value: AnswerDraft;
-  onChange: (value: AnswerDraft) => void;
+  /**
+   * O novo rascunho ou uma função sobre o atual (as fotos terminam de enviar
+   * fora de ordem e precisam somar à lista mais recente).
+   */
+  onChange: (
+    value: AnswerDraft | ((previous: AnswerDraft) => AnswerDraft),
+  ) => void;
   error?: string;
   /** Marca com * as perguntas obrigatórias (só na ficha nova: no acompanhamento nenhuma é). */
   showRequired?: boolean;
   /** Data da consulta (AAAA-MM-DD): no mapa, o grupo dos pontos novos. */
   consultationDate?: string;
+  /** Cliente da ficha: as fotos são enviadas em nome dele. */
+  clientId: string;
 };
 
 /**
@@ -41,6 +50,7 @@ export function AnswerField({
   error,
   showRequired = false,
   consultationDate,
+  clientId,
 }: AnswerFieldProps) {
   const required = showRequired && question.isRequired;
   const set = (patch: Partial<AnswerDraft>) => onChange({ ...value, ...patch });
@@ -77,6 +87,43 @@ export function AnswerField({
             idPrefix={id}
             savedPoints={value.savedPoints}
             currentDate={consultationDate}
+          />
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // Fotos: as gravadas para ver e as novas com legenda. id e tabIndex: o foco
+  // vai para cá quando há erro (ex.: foto ainda em envio).
+  if (question.type === "IMAGE") {
+    return (
+      <div className="space-y-2">
+        <p id={`${id}-label`} className="text-sm leading-none font-medium">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-destructive" aria-hidden="true">
+              *
+            </span>
+          )}
+        </p>
+        {help}
+        <div
+          id={id}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby={`${id}-label`}
+          className="outline-none"
+        >
+          <ImageAnswerField
+            value={value}
+            update={onChange}
+            clientId={clientId}
+            idPrefix={id}
           />
         </div>
         {error && (

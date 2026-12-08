@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { formatAnswer } from "@/components/anamnesis/records/answer-format";
+import {
+  accumulates,
+  formatAnswer,
+} from "@/components/anamnesis/records/answer-format";
+
+describe("formatAnswer: pergunta do tipo Imagem", () => {
+  const q = { type: "IMAGE" } as const;
+  const photo = (id: string) => ({ id, date: "2026-10-20" });
+
+  it("resume pela quantidade de fotos", () => {
+    expect(formatAnswer(q, { images: [photo("a")] })).toBe("1 foto");
+    expect(
+      formatAnswer(q, { images: [photo("a"), photo("b"), photo("c")] }),
+    ).toBe("3 fotos");
+    expect(formatAnswer(q, { images: [] })).toBeNull();
+    expect(formatAnswer(q, "x")).toBeNull();
+  });
+});
+
+describe("accumulates", () => {
+  it("mapa e fotos acumulam (ficam fora da linha do tempo); os demais, não", () => {
+    expect(accumulates("APPLICATION_MAP")).toBe(true);
+    expect(accumulates("IMAGE")).toBe(true);
+    expect(accumulates("SHORT_TEXT")).toBe(false);
+  });
+});
 
 describe("formatAnswer", () => {
   it("formata sim ou não, com e sem detalhe", () => {

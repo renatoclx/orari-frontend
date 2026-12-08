@@ -2,7 +2,9 @@
 
 import { Camera, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { fitInside } from "@/components/client-app/resize-photo";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -15,12 +17,20 @@ import {
 type CameraCaptureDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Recebe a foto tirada, em JPEG e já recortada em quadrado. */
+  /** Recebe a foto tirada, em JPEG (recortada em quadrado, salvo `crop="none"`). */
   onCapture: (file: File) => void;
+  /**
+   * square (padrão): recorte quadrado central, para a foto da pessoa (círculo).
+   * none: o quadro inteiro, para fotos da anamnese (a miniatura é feita depois).
+   */
+  crop?: "square" | "none";
+  description?: string;
 };
 
 // Lado máximo da foto gerada: mantém o arquivo bem abaixo do limite de 2 MB.
 const MAX_SIDE = 960;
+// Quadro inteiro: o mesmo lado maior da foto da anamnese.
+const FULL_MAX_SIDE = 1600;
 
 // Traduz o erro do navegador para uma orientação ao usuário.
 function cameraErrorMessage(error: unknown): string {
@@ -39,6 +49,8 @@ export function CameraCaptureDialog({
   open,
   onOpenChange,
   onCapture,
+  crop = "square",
+  description = "Posicione-se no quadro e clique em Capturar.",
 }: CameraCaptureDialogProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [stream, setStream] = useState<MediaStream>();
@@ -85,23 +97,34 @@ export function CameraCaptureDialog({
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
 
-    // Recorte quadrado central: a foto é exibida num círculo.
-    const side = Math.min(video.videoWidth, video.videoHeight);
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = Math.min(side, MAX_SIDE);
-    canvas
-      .getContext("2d")
-      ?.drawImage(
-        video,
-        (video.videoWidth - side) / 2,
-        (video.videoHeight - side) / 2,
-        side,
-        side,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
+    if (crop === "none") {
+      const size = fitInside(
+        video.videoWidth,
+        video.videoHeight,
+        FULL_MAX_SIDE,
       );
+      canvas.width = size.width;
+      canvas.height = size.height;
+      canvas.getContext("2d")?.drawImage(video, 0, 0, size.width, size.height);
+    } else {
+      // Recorte quadrado central: a foto é exibida num círculo.
+      const side = Math.min(video.videoWidth, video.videoHeight);
+      canvas.width = canvas.height = Math.min(side, MAX_SIDE);
+      canvas
+        .getContext("2d")
+        ?.drawImage(
+          video,
+          (video.videoWidth - side) / 2,
+          (video.videoHeight - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
+    }
 
     canvas.toBlob(
       (blob) => {
@@ -122,12 +145,15 @@ export function CameraCaptureDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Tirar foto</DialogTitle>
-          <DialogDescription>
-            Posicione-se no quadro e clique em Capturar.
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="relative mx-auto aspect-square w-full max-w-xs overflow-hidden rounded-card bg-muted">
+        <div
+          className={cn(
+            "relative mx-auto w-full overflow-hidden rounded-card bg-muted",
+            crop === "none" ? "aspect-4/3" : "aspect-square max-w-xs",
+          )}
+        >
           {message ? (
             <p
               role="alert"
@@ -147,8 +173,12 @@ export function CameraCaptureDialog({
               playsInline
               muted
               onLoadedData={() => setReady(true)}
-              // Sem espelhar: o que aparece aqui é exatamente a foto salva.
-              className="size-full object-cover"
+              // Sem espelhar: o que aparece aqui é exatamente a foto salva
+              // (no quadro inteiro, sem cortar nada).
+              className={cn(
+                "size-full",
+                crop === "none" ? "object-contain" : "object-cover",
+              )}
             />
           )}
         </div>

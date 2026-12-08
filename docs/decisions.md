@@ -89,6 +89,7 @@ regras de cada tela, em `docs/screens/`.
 ## Menu e próximos módulos
 
 - **2026-10-17 — Financeiro vira dropdown** com Pagamentos e Métodos de pagamento (métodos de pagamento: implementação do responsável pelo projeto). **2026-10-22:** passou a ter também Comandas, na frente de Pagamentos.
+- **2026-12-08 — Menu lateral ordenado por uso:** dia a dia (Agendamentos, Recorrências, Turmas, Anamnese), cadastros (Pessoas, Serviços, Pacotes, Produtos), Financeiro, acompanhamento (Dashboard, Relatórios) e comunicação (Mensagens, Portal do cliente, Ajuda). O Dashboard sai do topo e vai para junto dos Relatórios. _Por quê:_ a ordem tinha crescido conforme os módulos entravam e separava itens que andam juntos. (Substitui a posição do Dashboard decidida em 2026-11-10.)
 
 ## Usuários
 
@@ -142,7 +143,7 @@ regras de cada tela, em `docs/screens/`.
 - **2026-11-09 — Toda impressão é uma rota própria `(print)/.../imprimir`,** em aba nova e tema claro, com a lista inteira. _Por quê:_ o `window.print` da tela pegaria o tema escuro, a sidebar e só a página atual da lista.
 - **2026-11-10 — Menu Relatórios em um nível só;** ordem feita: Agendamentos, Rankings, Financeiro, Pacotes, Perfil do cliente e Dashboard.
 - **2026-11-10 — Financeiro pela data do pagamento** (o que entrou no caixa); Rankings pelo atendimento concluído (o faturado); Análise de recebíveis pelo vencimento (o que falta). _Por quê:_ três perguntas diferentes sobre dinheiro, sem um relatório repetir o outro.
-- **2026-11-10 — Dashboard é item próprio no topo da sidebar** (a agenda continua sendo a página inicial), só visual, e **sem API própria:** cada bloco usa a rota do relatório e segue a funcionalidade dele; as métricas comparam com o período anterior. _Por quê:_ o número do Dashboard é sempre o do relatório.
+- **2026-11-10 — Dashboard é item próprio no topo da sidebar** (posição revista em 2026-12-08: fica junto dos Relatórios; a agenda continua sendo a página inicial), só visual, e **sem API própria:** cada bloco usa a rota do relatório e segue a funcionalidade dele; as métricas comparam com o período anterior. _Por quê:_ o número do Dashboard é sempre o do relatório.
 - **2026-11-10 — Cores categóricas `chart-cat-1..5`** para categorias sem ordem (métodos de pagamento), com a cor presa à entidade (ordem do cadastro), não à posição. _Por quê:_ verde e vermelho já dizem bom e ruim; e a cor não pode mudar quando o ranking muda.
 - **2026-11-10 — Modelo de plano "Agenda"** (só agendamento, com o app do cliente) e relatórios por modelo; empresa nova continua com todos. Empresas de teste em produção são ajustadas à mão (sem migração). Distribuição a revisar.
 

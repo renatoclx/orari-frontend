@@ -102,7 +102,9 @@ describe("formatUserType", () => {
   it("traduz os tipos de usuário", () => {
     expect(formatUserType("SUPER_ADMIN")).toBe("Super administrador");
     expect(formatUserType("ADMIN")).toBe("Administrador");
-    expect(formatUserType("PROFESSIONAL")).toBe("Profissional (só app)");
+    expect(formatUserType("PROFESSIONAL")).toBe(
+      "Profissional (apenas aplicativo)",
+    );
   });
 });
 

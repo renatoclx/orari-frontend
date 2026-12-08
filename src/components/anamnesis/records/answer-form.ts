@@ -1,4 +1,12 @@
-import type { AnamnesisQuestion, AnswerValue } from "@/types/anamnesis";
+import {
+  MAX_APPLICATION_POINTS,
+  readApplicationMap,
+} from "@/components/anamnesis/application-map/application-map";
+import type {
+  AnamnesisQuestion,
+  AnswerValue,
+  ApplicationPoint,
+} from "@/types/anamnesis";
 import { isDateString } from "@/utils/time";
 
 /** Limite de texto de uma resposta (a API recusa mais que isso). */
@@ -6,14 +14,21 @@ export const ANSWER_TEXT_MAX = 5000;
 
 /**
  * Resposta como a tela guarda enquanto o profissional digita. Um só formato
- * serve aos 8 tipos: o texto vale para texto curto/longo, escolha única, número,
- * data e escala; os demais campos são do sim ou não e da escolha múltipla.
+ * serve a todos os tipos: o texto vale para texto curto/longo, escolha única,
+ * número, data e escala; os demais campos são do sim ou não, da escolha
+ * múltipla e do mapa de aplicação (`points`).
  */
 export type AnswerDraft = {
   text: string;
   yesNo: "" | "yes" | "no";
   detail: string;
   choices: string[];
+  points: ApplicationPoint[];
+  /**
+   * Pontos do mapa já gravados (os primeiros da lista): não saem do mapa, e
+   * alterar um deles registra uma nova aplicação no mesmo lugar.
+   */
+  savedPoints: ApplicationPoint[];
 };
 
 export const emptyDraft = (): AnswerDraft => ({
@@ -21,6 +36,8 @@ export const emptyDraft = (): AnswerDraft => ({
   yesNo: "",
   detail: "",
   choices: [],
+  points: [],
+  savedPoints: [],
 });
 
 /** Valor guardado na API → campo da tela (para mostrar a resposta atual). */
@@ -46,6 +63,11 @@ export function draftFromValue(
           (item): item is string => typeof item === "string",
         );
       }
+      break;
+    case "APPLICATION_MAP":
+      // Resposta fora do formato abre o mapa vazio, sem quebrar a tela.
+      draft.points = readApplicationMap(value) ?? [];
+      draft.savedPoints = draft.points;
       break;
     default:
       if (typeof value === "string" || typeof value === "number") {
@@ -125,6 +147,12 @@ export function parseAnswer(
         ? value(scale)
         : error("Escolha um valor de 0 a 10.");
     }
+    case "APPLICATION_MAP":
+      // O mapa vai inteiro: mudar um ponto troca a resposta toda.
+      if (draft.points.length === 0) return empty;
+      return draft.points.length > MAX_APPLICATION_POINTS
+        ? error(`Use no máximo ${MAX_APPLICATION_POINTS} pontos.`)
+        : value({ points: draft.points });
   }
 }
 

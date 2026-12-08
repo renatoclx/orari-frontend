@@ -9,7 +9,43 @@ export type QuestionType =
   | "MULTIPLE_CHOICE"
   | "NUMBER"
   | "DATE"
-  | "SCALE";
+  | "SCALE"
+  | "APPLICATION_MAP";
+
+/** Unidade da dose de um ponto do mapa de aplicação (unidades ou mililitros). */
+export type DoseUnit = "U" | "ml";
+
+/** Via de aplicação: intradérmica, subcutânea ou intramuscular. */
+export type ApplicationVia = "ID" | "SC" | "IM";
+
+/**
+ * Ponto do mapa de aplicação. `x` e `y` são % da imagem (0 a 100), para o
+ * ponto cair no mesmo lugar em qualquer tamanho de tela e no PDF.
+ */
+export type ApplicationPoint = {
+  x: number;
+  y: number;
+  region: string;
+  dose: number;
+  unit: DoseUnit;
+  via: ApplicationVia;
+  color: string;
+  /** Dia da aplicação atual do ponto (AAAA-MM-DD), informado pelo profissional. */
+  date: string;
+  /**
+   * Aplicações anteriores no mesmo lugar, da mais antiga para a mais recente.
+   * Só existe quando o ponto recebeu uma nova aplicação em outra consulta.
+   */
+  history?: PointApplication[];
+};
+
+/** Uma aplicação já feita num ponto do mapa: o que fica no histórico dele. */
+export type PointApplication = {
+  date: string;
+  dose: number;
+  unit: DoseUnit;
+  via: ApplicationVia;
+};
 
 /** Pergunta de uma versão do modelo. A ordem é `position` (a partir de 1). */
 export type TemplateQuestion = {

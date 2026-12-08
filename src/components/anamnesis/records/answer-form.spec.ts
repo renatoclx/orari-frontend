@@ -20,6 +20,7 @@ describe("parseAnswer", () => {
       "NUMBER",
       "DATE",
       "SCALE",
+      "APPLICATION_MAP",
     ] as const) {
       expect(parseAnswer({ ...base, type }, emptyDraft())).toEqual({
         kind: "empty",
@@ -212,5 +213,69 @@ describe("buildNewAnswers", () => {
       c: { ...emptyDraft(), text: "abc" },
     };
     expect(buildNewAnswers(questions, drafts).errors.c).toBeTruthy();
+  });
+});
+
+describe("mapa de aplicação", () => {
+  const map = { ...base, type: "APPLICATION_MAP" as const };
+  const p = {
+    x: 50,
+    y: 25,
+    region: "Corrugador E",
+    dose: 6,
+    unit: "U" as const,
+    via: "IM" as const,
+    color: "#EF4444",
+    date: "2026-12-01",
+  };
+
+  it("lê os pontos guardados; valor malformado vira mapa vazio", () => {
+    expect(draftFromValue(map, { points: [p] }).points).toEqual([p]);
+    // Os pontos gravados ficam guardados: alterar um deles é nova aplicação.
+    expect(draftFromValue(map, { points: [p] }).savedPoints).toEqual([p]);
+    expect(draftFromValue(map, "abc").points).toEqual([]);
+    expect(emptyDraft().points).toEqual([]);
+  });
+
+  it("sem pontos é vazio; com pontos envia { points }; mais de 100 é erro", () => {
+    expect(parseAnswer(map, emptyDraft())).toEqual({ kind: "empty" });
+    expect(parseAnswer(map, { ...emptyDraft(), points: [p] })).toEqual({
+      kind: "value",
+      value: { points: [p] },
+    });
+    expect(
+      parseAnswer(map, { ...emptyDraft(), points: Array(101).fill(p) }),
+    ).toEqual({ kind: "error", message: "Use no máximo 100 pontos." });
+  });
+
+  it("no acompanhamento, só envia o mapa se ganhou pontos (e inteiro)", () => {
+    const questions = [{ id: "m", ...map }];
+    const current = { m: { points: [p] } };
+    // Como o formulário abre: os pontos gravados vêm travados.
+    const same = { m: draftFromValue(map, current.m) };
+    expect(changedAnswers(questions, same, current).answers).toEqual([]);
+
+    const retouch = { ...p, region: "Retoque", date: "2026-12-15" };
+    const changed = { m: { ...same.m, points: [p, retouch] } };
+    expect(changedAnswers(questions, changed, current).answers).toEqual([
+      {
+        questionId: "m",
+        value: { points: [p, retouch] },
+      },
+    ]);
+  });
+
+  it("envia os pontos como estão, cada um com a data informada", () => {
+    const retouch = { ...p, region: "Retoque", date: "2026-12-10" };
+    const draft = { ...emptyDraft(), points: [p, retouch], savedPoints: [p] };
+    expect(parseAnswer(map, draft)).toEqual({
+      kind: "value",
+      value: { points: [p, retouch] },
+    });
+  });
+
+  it("obrigatória sem pontos é erro da pergunta", () => {
+    const result = buildNewAnswers([{ id: "m", isRequired: true, ...map }], {});
+    expect(result.errors.m).toMatch(/obrigatória/);
   });
 });

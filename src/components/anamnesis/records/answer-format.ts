@@ -1,5 +1,9 @@
 import type { AnamnesisQuestion, AnswerValue } from "@/types/anamnesis";
 import { formatDateOnly } from "@/utils/format";
+import {
+  doseTotals,
+  readApplicationMap,
+} from "@/components/anamnesis/application-map/application-map";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -44,5 +48,12 @@ export function formatAnswer(
       return typeof value === "number" && Number.isInteger(value)
         ? `${value} de 10`
         : null;
+    case "APPLICATION_MAP": {
+      // Resumo em texto (listas e linha do tempo): "2 pontos · 10 U".
+      const points = readApplicationMap(value);
+      if (!points?.length) return null;
+      const count = points.length === 1 ? "1 ponto" : `${points.length} pontos`;
+      return `${count} · ${doseTotals(points)}`;
+    }
   }
 }

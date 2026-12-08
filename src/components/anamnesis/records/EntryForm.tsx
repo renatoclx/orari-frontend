@@ -223,6 +223,7 @@ export function EntryForm({
                   id={`entry-a-${question.id}`}
                   question={question}
                   value={drafts[question.id] ?? emptyDraft()}
+                  consultationDate={values.consultationDate}
                   onChange={(next) => {
                     setDrafts((previous) => ({
                       ...previous,

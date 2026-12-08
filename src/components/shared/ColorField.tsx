@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Trash2 } from "lucide-react";
 import { Hint } from "@/components/shared/Hint";
 import { Button } from "@/components/ui/button";
+import { COLOR_PALETTE } from "@/utils/color-palette";
 
 type ColorFieldProps = {
   id: string;
@@ -13,20 +14,8 @@ type ColorFieldProps = {
   initialValue?: string | null;
 };
 
-// Paleta fixa: a cor do serviço é dado do cliente (vai no agendamento), não
-// token da interface, por isso os hexadecimais ficam aqui e não no globals.css.
-const PALETTE = [
-  { value: "#EF4444", label: "Vermelho" },
-  { value: "#F97316", label: "Laranja" },
-  { value: "#F59E0B", label: "Âmbar" },
-  { value: "#22C55E", label: "Verde" },
-  { value: "#14B8A6", label: "Turquesa" },
-  { value: "#22D3EE", label: "Ciano" },
-  { value: "#2563EB", label: "Azul" },
-  { value: "#8B5CF6", label: "Violeta" },
-  { value: "#EC4899", label: "Rosa" },
-  { value: "#71717A", label: "Cinza" },
-];
+// Paleta fixa, compartilhada com o mapa de aplicação.
+const PALETTE = COLOR_PALETTE;
 
 // Cor opcional, escolhida em círculos pré-definidos (sem bordas; a escolhida
 // leva um ✓). O valor vai no formulário como hexadecimal, ou vazio quando não

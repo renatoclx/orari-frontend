@@ -44,3 +44,27 @@ describe("formatAnswer", () => {
     expect(formatAnswer({ type: "SHORT_TEXT" }, null)).toBeNull();
   });
 });
+
+describe("formatAnswer: mapa de aplicação", () => {
+  const q = { type: "APPLICATION_MAP" } as const;
+  const p = (dose: number) => ({
+    x: 1,
+    y: 1,
+    region: "r",
+    dose,
+    unit: "U",
+    via: "IM",
+    color: "#2563EB",
+    date: "2026-12-08",
+  });
+
+  it("resume a quantidade de pontos e o total", () => {
+    expect(formatAnswer(q, { points: [p(4), p(6)] })).toBe("2 pontos · 10 U");
+    expect(formatAnswer(q, { points: [p(6)] })).toBe("1 ponto · 6 U");
+  });
+
+  it("valor malformado ou sem pontos é null", () => {
+    expect(formatAnswer(q, [p(6)])).toBeNull();
+    expect(formatAnswer(q, { points: [] })).toBeNull();
+  });
+});

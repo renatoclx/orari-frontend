@@ -1,6 +1,5 @@
 import { CalendarClock } from "lucide-react";
-import { formatAnswer } from "@/components/anamnesis/records/answer-format";
-import { EmptyValue } from "@/components/shared/EmptyValue";
+import { AnswerDisplay } from "@/components/anamnesis/records/AnswerDisplay";
 import { Badge } from "@/components/ui/badge";
 import type { AnamnesisDetail } from "@/types/anamnesis";
 import { formatDateOnly } from "@/utils/format";
@@ -19,64 +18,79 @@ export function AnamnesisTimeline({
   const questions = new Map(
     detail.version.questions.map((question) => [question.id, question]),
   );
+  // O mapa de aplicação fica fora da linha do tempo: as aplicações estão no
+  // mapa da Situação atual, com a data de cada uma; o registro traz a evolução.
+  const mapIds = new Set(
+    detail.version.questions
+      .filter((question) => question.type === "APPLICATION_MAP")
+      .map((question) => question.id),
+  );
   const entries = [...detail.entries].reverse();
 
   return (
     <ol className="space-y-4">
-      {entries.map((entry) => (
-        <li
-          key={entry.id}
-          className="rounded-control border border-border p-3 md:p-4"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={entry.kind === "INITIAL" ? "secondary" : "default"}>
-              {entry.kind === "INITIAL" ? "Inicial" : "Acompanhamento"}
-            </Badge>
-            <span className="font-medium tabular-nums">
-              {formatDateOnly(entry.consultationDate)}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              por {entry.authorProfessional?.name ?? entry.authorUser.name}
-            </span>
-          </div>
+      {entries.map((entry) => {
+        const answers = entry.answers.filter(
+          (answer) => !mapIds.has(answer.questionId),
+        );
+        return (
+          <li
+            key={entry.id}
+            className="rounded-control border border-border p-3 md:p-4"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={entry.kind === "INITIAL" ? "secondary" : "default"}
+              >
+                {entry.kind === "INITIAL" ? "Inicial" : "Acompanhamento"}
+              </Badge>
+              <span className="font-medium tabular-nums">
+                {formatDateOnly(entry.consultationDate)}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                por {entry.authorProfessional?.name ?? entry.authorUser.name}
+              </span>
+            </div>
 
-          {entry.evolution && (
-            <p className="mt-3 whitespace-pre-wrap">{entry.evolution}</p>
-          )}
-          {entry.appointmentId && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
-              {appointments[entry.appointmentId] ?? "Agendamento indisponível"}
-            </p>
-          )}
+            {entry.evolution && (
+              <p className="mt-3 whitespace-pre-wrap">{entry.evolution}</p>
+            )}
+            {entry.appointmentId && (
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+                {appointments[entry.appointmentId] ??
+                  "Agendamento indisponível"}
+              </p>
+            )}
 
-          {entry.answers.length > 0 && (
-            <dl className="mt-3 space-y-2 border-t border-border pt-3">
-              {entry.answers
-                .flatMap((answer) => {
-                  const question = questions.get(answer.questionId);
-                  return question ? [{ answer, question }] : [];
-                })
-                // A API não garante a ordem das respostas: segue a das perguntas.
-                .sort((a, b) => a.question.position - b.question.position)
-                .map(({ answer, question }) => {
-                  return (
+            {answers.length > 0 && (
+              <dl className="mt-3 space-y-2 border-t border-border pt-3">
+                {answers
+                  .flatMap((answer) => {
+                    const question = questions.get(answer.questionId);
+                    return question ? [{ answer, question }] : [];
+                  })
+                  // A API não garante a ordem das respostas: segue a das perguntas.
+                  .sort((a, b) => a.question.position - b.question.position)
+                  .map(({ answer, question }) => (
                     <div key={answer.questionId}>
                       <dt className="text-sm text-muted-foreground">
                         {question.position}. {question.label}
                       </dt>
                       <dd className="whitespace-pre-wrap">
-                        <EmptyValue>
-                          {formatAnswer(question, answer.value)}
-                        </EmptyValue>
+                        <AnswerDisplay
+                          question={question}
+                          value={answer.value}
+                          idPrefix={`entry-${entry.id}-${question.id}`}
+                        />
                       </dd>
                     </div>
-                  );
-                })}
-            </dl>
-          )}
-        </li>
-      ))}
+                  ))}
+              </dl>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

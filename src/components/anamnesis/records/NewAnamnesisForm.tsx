@@ -176,6 +176,7 @@ export function NewAnamnesisForm({
                   id={`new-a-${question.id}`}
                   question={question}
                   value={drafts[question.id] ?? emptyDraft()}
+                  consultationDate={consultationDate}
                   showRequired
                   onChange={(next) => {
                     setDrafts((previous) => ({

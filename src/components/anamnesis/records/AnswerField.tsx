@@ -1,10 +1,11 @@
 "use client";
 
-import { cn } from "cn";
 import {
   ANSWER_TEXT_MAX,
   type AnswerDraft,
 } from "@/components/anamnesis/records/answer-form";
+import { ApplicationMap } from "@/components/anamnesis/application-map/ApplicationMap";
+import { ToggleButton } from "@/components/anamnesis/records/ToggleButton";
 import { FormField } from "@/components/shared/FormField";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,37 +24,9 @@ type AnswerFieldProps = {
   error?: string;
   /** Marca com * as perguntas obrigatórias (só na ficha nova: no acompanhamento nenhuma é). */
   showRequired?: boolean;
+  /** Data da consulta (AAAA-MM-DD): no mapa, o grupo dos pontos novos. */
+  consultationDate?: string;
 };
-
-// Botão de alternância (sim ou não e escala): pressionado = escolhido.
-function ToggleButton({
-  pressed,
-  onClick,
-  children,
-  className,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        "h-9 min-w-9 rounded-control border px-3 text-sm tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        pressed
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-input hover:bg-muted",
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 /**
  * Campo de resposta de uma pergunta da ficha, conforme o tipo (os 8 tipos do
@@ -67,6 +40,7 @@ export function AnswerField({
   onChange,
   error,
   showRequired = false,
+  consultationDate,
 }: AnswerFieldProps) {
   const required = showRequired && question.isRequired;
   const set = (patch: Partial<AnswerDraft>) => onChange({ ...value, ...patch });
@@ -75,6 +49,44 @@ export function AnswerField({
   const help = question.helpText && (
     <p className="text-xs text-muted-foreground">{question.helpText}</p>
   );
+
+  // Mapa de aplicação: marca os pontos no rosto (o diálogo de cada ponto tem
+  // os próprios campos). id e tabIndex: o foco vai para cá quando há erro.
+  if (question.type === "APPLICATION_MAP") {
+    return (
+      <div className="space-y-2">
+        <p id={`${id}-label`} className="text-sm leading-none font-medium">
+          {label}
+          {required && (
+            <span className="ml-0.5 text-destructive" aria-hidden="true">
+              *
+            </span>
+          )}
+        </p>
+        {help}
+        <div
+          id={id}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby={`${id}-label`}
+          className="outline-none"
+        >
+          <ApplicationMap
+            points={value.points}
+            onChange={(points) => set({ points })}
+            idPrefix={id}
+            savedPoints={value.savedPoints}
+            currentDate={consultationDate}
+          />
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   // Tipos com um único controle: o rótulo aponta para ele.
   if (

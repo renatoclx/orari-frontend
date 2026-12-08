@@ -1,5 +1,4 @@
-import { formatAnswer } from "@/components/anamnesis/records/answer-format";
-import { EmptyValue } from "@/components/shared/EmptyValue";
+import { AnswerDisplay } from "@/components/anamnesis/records/AnswerDisplay";
 import type { AnamnesisDetail } from "@/types/anamnesis";
 import { formatDateOnly } from "@/utils/format";
 
@@ -30,9 +29,11 @@ export function CurrentAnswers({ detail }: CurrentAnswersProps) {
               {question.position}. {question.label}
             </dt>
             <dd className="mt-0.5 whitespace-pre-wrap">
-              <EmptyValue>
-                {current && formatAnswer(question, current.value)}
-              </EmptyValue>
+              <AnswerDisplay
+                question={question}
+                value={current?.value}
+                idPrefix={`current-${question.id}`}
+              />
               {/* Respondida de novo num acompanhamento: mostra quando. */}
               {current && current.entryId !== initialEntryId && (
                 <span className="ml-2 text-xs text-muted-foreground">

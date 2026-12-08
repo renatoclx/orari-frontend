@@ -10,7 +10,7 @@ export const questionTypeLabels: Record<QuestionType, string> = {
   NUMBER: "Número",
   DATE: "Data",
   SCALE: "Escala de 0 a 10",
-  APPLICATION_MAP: "Mapa de aplicação",
+  APPLICATION_MAP: "Mapa de aplicação (exclusivo para esteticistas)",
 };
 
 export const questionTypes = Object.keys(questionTypeLabels) as QuestionType[];

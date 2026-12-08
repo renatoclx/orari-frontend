@@ -32,7 +32,7 @@ export async function PlanFormPage({ id }: PlanFormPageProps) {
         <p className="text-sm text-muted-foreground">
           {plan
             ? `Atualize os dados de ${plan.name}. Contratações já feitas não mudam.`
-            : "Monte o pacote de serviços, o valor mensal e os períodos de contratação."}
+            : "Monte o pacote de serviços, com os valores mensais e os períodos de contratação."}
         </p>
       </div>
 

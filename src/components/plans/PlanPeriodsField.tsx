@@ -98,11 +98,10 @@ export function PlanPeriodsField({
                       onlyDigits(event.target.value).slice(0, 3),
                     )
                   }
-                  placeholder="Ex.: 3"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={ids.discount}>Integral (%)</Label>
+                <Label htmlFor={ids.discount}>Desconto integral (%)</Label>
                 <Input
                   id={ids.discount}
                   inputMode="decimal"
@@ -115,7 +114,7 @@ export function PlanPeriodsField({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor={ids.monthly}>Mensal (%)</Label>
+                <Label htmlFor={ids.monthly}>Desconto mensal (%)</Label>
                 <Input
                   id={ids.monthly}
                   inputMode="decimal"

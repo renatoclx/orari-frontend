@@ -193,11 +193,11 @@ function PayableForm({
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       <DialogHeader>
         <DialogTitle>
-          {editing ? "Alterar conta a pagar" : "Nova conta a pagar"}
+          {editing ? "Alterar conta a pagar" : "Lançar conta a pagar"}
         </DialogTitle>
         <DialogDescription>
           {editing
-            ? "As alterações valem só para esta conta."
+            ? "Alterações válidas somente para esta conta."
             : "Lance a despesa; repetida ou parcelada, gera uma conta por mês."}
         </DialogDescription>
       </DialogHeader>

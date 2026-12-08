@@ -135,13 +135,7 @@ function UserForm({
       : personOptions;
 
   function set(
-    field:
-      | "name"
-      | "email"
-      | "type"
-      | "password"
-      | "peopleId"
-      | "phone",
+    field: "name" | "email" | "type" | "password" | "peopleId" | "phone",
     value: string,
   ) {
     setValues((current) => ({
@@ -378,7 +372,7 @@ function UserForm({
       {onlyApp && (
         <FormField
           id={ids("phone")}
-          label="Telefone de acesso ao app"
+          label="Telefone de acesso ao aplicativo"
           required
           error={errors.phone}
         >

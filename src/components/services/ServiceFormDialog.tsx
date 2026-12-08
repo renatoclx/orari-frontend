@@ -183,7 +183,7 @@ function ServiceForm({
           name="name"
           defaultValue={service?.name}
           autoComplete="off"
-          placeholder="Ex.: Corte de cabelo"
+          placeholder="Informe o nome do serviço..."
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? `${FIELD_IDS.name}-error` : undefined}
           autoFocus
@@ -196,7 +196,7 @@ function ServiceForm({
           name="description"
           defaultValue={service?.description ?? ""}
           rows={3}
-          placeholder="O que está incluído no serviço"
+          placeholder="Informe a descrição..."
         />
       </FormField>
 
@@ -213,7 +213,6 @@ function ServiceForm({
             mask={maskMinutes}
             initialValue={service ? String(service.duration) : ""}
             inputMode="numeric"
-            placeholder="60"
             aria-invalid={errors.duration ? true : undefined}
             aria-describedby={
               errors.duration ? `${FIELD_IDS.duration}-error` : undefined
@@ -236,14 +235,15 @@ function ServiceForm({
           />
         </FormField>
       </div>
-
-      <FormField id="service-color" label="Cor">
-        <ColorField
-          id="service-color"
-          name="color"
-          initialValue={service?.color}
-        />
-      </FormField>
+      <div className="flex flex-row justify-center">
+        <FormField id="service-color" label="Cor">
+          <ColorField
+            id="service-color"
+            name="color"
+            initialValue={service?.color}
+          />
+        </FormField>
+      </div>
 
       {/* Liga o serviço ao cadastro de turmas (vários clientes no mesmo
           horário). Só com Turmas liberadas; o campo de controle diz à action

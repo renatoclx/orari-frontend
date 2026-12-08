@@ -117,7 +117,7 @@ function SettleForm({
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       <DialogHeader>
         <DialogTitle>
-          {batch ? "Dar baixa em lote" : "Dar baixa no pagamento"}
+          {batch ? "Baixa em lote" : "Baixa no pagamento"}
         </DialogTitle>
         <DialogDescription>{payments[0].client.name}</DialogDescription>
       </DialogHeader>

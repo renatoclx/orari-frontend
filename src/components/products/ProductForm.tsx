@@ -179,7 +179,7 @@ export function ProductForm({
                 value={values.name}
                 onChange={(event) => set("name", event.target.value)}
                 autoComplete="off"
-                placeholder="Ex.: Óleo de massagem"
+                placeholder="Informe o nome do produto..."
                 aria-invalid={invalid("name")}
               />
             </FormField>
@@ -216,7 +216,7 @@ export function ProductForm({
                     href="/produtos/categorias"
                     className="font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    Cadastre uma em Categorias
+                    Cadastre uma categoria.
                   </Link>
                   .
                 </p>
@@ -230,7 +230,7 @@ export function ProductForm({
                   value={values.sku}
                   onChange={(event) => set("sku", event.target.value)}
                   autoComplete="off"
-                  placeholder="Código interno"
+                  placeholder="Insira o código..."
                   aria-invalid={invalid("sku")}
                 />
               </FormField>
@@ -309,7 +309,7 @@ export function ProductForm({
               <h2 id="product-prices" className="font-semibold">
                 Preços
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <FormField
                   id={fieldId("salePrice")}
                   label="Preço de venda"
@@ -363,14 +363,14 @@ export function ProductForm({
                 role="status"
                 className="rounded-control bg-muted px-3 py-2 text-sm"
               >
-                Margem de lucro:{" "}
+                Margem de lucro sobre o preço de venda:{" "}
                 <strong className="tabular-nums">
                   {margin === null ? "--" : <MarginValue margin={margin} />}
                 </strong>
                 <span className="block text-xs text-muted-foreground">
                   {margin !== null && margin < 0
                     ? "O preço de custo está acima do preço de venda."
-                    : "Sobre o preço de venda; o promocional não muda a margem."}
+                    : "Preço promocional não muda margem de lucro."}
                 </span>
               </p>
             </section>
@@ -421,7 +421,7 @@ export function ProductForm({
               >
                 {editing
                   ? "O estoque atual muda pelo Movimentar estoque, na lista de produtos."
-                  : "O estoque atual é o saldo inicial: depois, ele muda pelo Movimentar estoque."}
+                  : "O estoque atual é o saldo inicial, ele muda ao movimentar o estoque."}
               </p>
             </section>
           </div>

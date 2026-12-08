@@ -166,7 +166,7 @@ export function PlanForm({ services, plan }: PlanFormProps) {
                 value={values.name}
                 onChange={(event) => set("name", event.target.value)}
                 autoComplete="off"
-                placeholder="Ex.: Pilates + Quiropraxia"
+                placeholder="Informe o nome do plano..."
                 aria-invalid={errors.name ? true : undefined}
               />
             </FormField>
@@ -189,7 +189,7 @@ export function PlanForm({ services, plan }: PlanFormProps) {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-muted px-3 py-2 text-sm">
                 <p className="tabular-nums">
                   Valor sugerido:{" "}
-                  <strong>{formatPrice(suggestedCents / 100)}</strong> por mês
+                  <strong>{formatPrice(suggestedCents / 100)}</strong> mensais
                   <span className="block text-xs text-muted-foreground">
                     Preço avulso × atendimentos por semana × {WEEKS_PER_MONTH}{" "}
                     semanas
@@ -256,9 +256,6 @@ export function PlanForm({ services, plan }: PlanFormProps) {
           <section className="space-y-4">
             <div>
               <h2 className="font-semibold">Períodos de contratação</h2>
-              <p className="text-sm text-muted-foreground">
-                Para cada período, o desconto no pagamento integral e no mensal.
-              </p>
             </div>
             <PlanPeriodsField
               value={values.periods}

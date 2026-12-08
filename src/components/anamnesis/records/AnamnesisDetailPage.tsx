@@ -12,6 +12,7 @@ import { getAnamnesis, listAnamneses } from "@/services/anamnesis.service";
 import { getTemplate } from "@/services/anamnesis-template.service";
 import { getAppointment } from "@/services/appointment.service";
 import { getPerson } from "@/services/people.service";
+import { anamnesisAccess } from "@/utils/anamnesis-access";
 import { formatDateOnly } from "@/utils/format";
 import { toDateString, toTimeString } from "@/utils/time";
 
@@ -216,7 +217,10 @@ export async function AnamnesisDetailPage({
           <h2 id="current-title" className="mb-4 font-semibold">
             Situação atual
           </h2>
-          <CurrentAnswers detail={detail} />
+          <CurrentAnswers
+            detail={detail}
+            canRemoveImages={anamnesisAccess(user).isAdmin}
+          />
         </section>
         <section aria-labelledby="history-title" className={sectionClass}>
           <h2 id="history-title" className="mb-4 font-semibold">

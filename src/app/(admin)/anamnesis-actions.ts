@@ -8,6 +8,8 @@ import {
   createAnamnesis,
   createEntry,
   listAnamneses,
+  removeAnamnesisImage,
+  uploadAnamnesisImage,
 } from "@/services/anamnesis.service";
 import { getCurrentUser } from "@/services/auth.service";
 import type {
@@ -116,4 +118,84 @@ export async function listClientAnamnesesAction(
   } catch (error) {
     return failureFrom(error);
   }
+}
+
+export type ImageUploadResult = { ok: true; id: string } | ActionFailure;
+
+/**
+ * Envia uma foto (campos clientId, image e thumb) enquanto o formulário da
+ * ficha está aberto. A API confere o formato e o tamanho pelo conteúdo.
+ */
+export async function uploadAnamnesisImageAction(
+  data: FormData,
+): Promise<ImageUploadResult> {
+  const user = await getCurrentUser();
+  if (!anamnesisAccess(user).canAccess) {
+    return {
+      ok: false,
+      message: "Você não tem acesso às fichas de anamnese.",
+    };
+  }
+
+  const clientId = data.get("clientId");
+  const image = data.get("image");
+  const thumb = data.get("thumb");
+  if (
+    typeof clientId !== "string" ||
+    !isUuid(clientId) ||
+    !(image instanceof Blob) ||
+    !(thumb instanceof Blob)
+  ) {
+    return INVALID_REQUEST;
+  }
+
+  try {
+    const { id } = await uploadAnamnesisImage(clientId, image, thumb);
+    return { ok: true, id };
+  } catch (error) {
+    return failureFrom(error);
+  }
+}
+
+// Mesmo limite do backend (RemoveAnamnesisImageDto).
+const REMOVE_REASON_MAX = 500;
+
+export type ImageRemoveResult = { ok: true } | ActionFailure<"reason">;
+
+/**
+ * Remove uma foto gravada (só o ADMIN), com o motivo que fica na auditoria.
+ * O arquivo é apagado na API; a ficha é revalidada para a foto sumir.
+ */
+export async function removeAnamnesisImageAction(
+  clientId: string,
+  anamnesisId: string,
+  imageId: string,
+  reason: string,
+): Promise<ImageRemoveResult> {
+  const user = await getCurrentUser();
+  if (!anamnesisAccess(user).isAdmin) {
+    return {
+      ok: false,
+      message: "Apenas administradores removem fotos da ficha.",
+    };
+  }
+  if (!isUuid(clientId) || !isUuid(anamnesisId) || !isUuid(imageId)) {
+    return INVALID_REQUEST;
+  }
+  const trimmed = reason.trim();
+  if (!trimmed || trimmed.length > REMOVE_REASON_MAX) {
+    return {
+      ok: false,
+      field: "reason",
+      message: "Informe o motivo, com até 500 caracteres.",
+    };
+  }
+
+  try {
+    await removeAnamnesisImage(imageId, trimmed);
+  } catch (error) {
+    return failureFrom(error);
+  }
+  revalidatePath(`/clientes/${clientId}/anamnese/${anamnesisId}`);
+  return { ok: true };
 }

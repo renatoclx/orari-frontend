@@ -33,6 +33,8 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
   - Escolha única e múltipla: 2 a 50 opções, sem repetir (ignora acento e maiúsculas), até 100 caracteres cada.
   - Sim ou não: texto de detalhe opcional (ex.: "Qual?"), que vale só quando a resposta é "sim".
   - Texto curto, texto longo, número, data e escala de 0 a 10: sem campo extra.
+  - **Mapa de aplicação (exclusivo para esteticistas)** e **Imagem**: sem campo extra (ver "Mapa de aplicação" e "Fotos" abaixo).
+- **Montagem:** cada informação é uma pergunta. Ex. para estética: mapa de aplicação ("Pontos de aplicação"), imagem ("Fotos antes e depois") e texto longo ("Observações sobre o resultado").
 - De 1 a 100 perguntas. Trocar o tipo descarta o que o novo tipo não aceita.
 - A ordem da lista é a ordem da ficha; a numeração é automática. O corpo enviado **não leva `id` nem `position`** (a API recusa campos desconhecidos).
 - A validação da tela espelha a da API (`template-validation.ts`, com testes); as mensagens da API continuam aparecendo.
@@ -72,7 +74,8 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 
 - Abre pelo nome do modelo na lista. Duas colunas em tela larga (**Situação atual** à esquerda, **Evolução** à direita), empilhadas no celular.
 - **Destaque técnico:** a ficha é desenhada com `version.questions` (a versão em que ela **nasceu**), nunca com a versão atual do modelo. É por isso que renomear ou reordenar perguntas do modelo não mexe nas fichas já preenchidas.
-- **Situação atual:** a resposta mais recente de cada pergunta (`current`); sem resposta aparece "--". Respondida de novo num acompanhamento, mostra "atualizada em dd/mm/aaaa".
+- **Situação atual:** a resposta mais recente de cada pergunta (`current`); sem resposta aparece "--". Respondida de novo num acompanhamento, mostra "atualizada em dd/mm/aaaa". O mapa de aplicação aparece como mapa e as fotos como galeria (ver abaixo).
+- **Evolução:** o mapa e as fotos não aparecem nos registros (estão na Situação atual, com a data de cada item; `accumulates`).
 - **Evolução:** do registro mais recente para o mais antigo, com selo Inicial/Acompanhamento, data, autor (`authorProfessional` ou, se não houver, `authorUser`), texto da evolução e as respostas daquele registro (no acompanhamento, só as alteradas). O agendamento vinculado aparece só como "Vinculado a um agendamento".
 - **Formato das respostas** (`answer-format.ts`, com testes): sim/não ("Sim: detalhe"), escolhas separadas por vírgula, data dd/mm/aaaa, escala "7 de 10", número pt-BR. Valor fora do formato esperado vira "--", sem exibir o valor cru.
 - **404** quando a ficha não existe, é de outro cliente que o da URL ou o usuário não tem acesso (`requireAnamnesisAccess`).
@@ -81,13 +84,26 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 - **Atualizar ficha:** quando o modelo tem versão mais nova que a da ficha (modelo ativo, cliente ativo e sem ficha dessa versão), um aviso abaixo do cabeçalho diz "Há uma versão mais nova deste modelo (versão N)" e traz o botão **Atualizar ficha** (`RefreshCw`). Ele abre a Nova ficha com o cliente, o modelo e as respostas preenchidos (`?de={fichaId}`); a ficha antiga fica guardada, com o histórico.
 - **Ficha substituída** (atualizada para uma versão nova): aviso "Esta ficha foi atualizada para a versão N e fica só para consulta…" com **Abrir ficha atual** (`ArrowRight`); somem Novo acompanhamento e Atualizar ficha, e a página de acompanhamento dela é 404. A ficha atual mostra "Versão anterior: versão N" abaixo do título, com link. As listas do cliente (aba Anamnese e dialog) mostram só as fichas atuais: o corte vem da API (`replacedBy` e `previous` na ficha).
 
+### Mapa de aplicação
+
+- Imagem do rosto (`public/anamnesis/mapa-rosto.jpg`); clicar marca um ponto e abre o dialog com Região, Dose, Unidade (U ou ml), Via (ID, SC, IM), Cor e Data da aplicação. Ao lado, a lista agrupada por data (ordem cronológica), sem subtotal por dia, e a **Dose total** por unidade.
+- No acompanhamento, os pontos anteriores ficam no mapa e não saem. Um ponto anterior recebe **"Nova aplicação neste ponto"**: o dialog mostra "Já realizado neste ponto", os valores antigos vão para o histórico e a lista mostra "Antes: …"; **"Desfazer aplicação"** volta ao ponto gravado.
+
+### Fotos (pergunta do tipo Imagem)
+
+- **No formulário** (nova ficha e acompanhamento, `ImageAnswerField`): as fotos já gravadas aparecem em miniatura (96 px), com legenda e data, só para ver. As novas entram por **Tirar foto** (`Camera`, câmera com o quadro inteiro) ou **Escolher foto** (`ImagePlus`, JPEG ou PNG, várias de uma vez); cada uma mostra "Enviando…", erro com **Tentar de novo** (`RotateCcw`), campo **Legenda** (até 200) e **Remover** (`Trash2`, só tira do rascunho). Contagem "N de 20 fotos"; os botões somem no limite.
+- **Destaque técnico:** a foto é reduzida no navegador (`prepare-image.ts`: até 1.600 px e miniatura quadrada de 480 px, recorte central) e enviada na hora pela Server Action `uploadAnamnesisImageAction`. Enquanto houver foto em envio ou com erro, a ficha não é registrada ("Aguarde o envio das fotos." / "Envie de novo ou remova a foto com erro."). Os envios terminam fora de ordem, por isso o campo atualiza o rascunho com uma função sobre o valor atual. Só as fotos novas mudam a resposta (`changedAnswers` ignora a data).
+- **Na ficha** (`ImageGallery`): grupos por data, do mais antigo para o mais recente (antes e depois), miniaturas quadradas de 160 px (144 px no celular) com a legenda embaixo; clicar abre o dialog com a foto inteira, a legenda e a data. O **ADMIN** vê **Remover foto**, que pede o **Motivo** (obrigatório, até 500, `RemoveImageDialog`) e mostra "Foto removida.".
+- **Leitura das fotos:** a tag `<img>` não envia o token, então o Route Handler `anamnese/imagens/[imageId]/route.ts` lê a sessão e repassa os bytes (`?variant=thumb|full`), com `Cache-Control: private, max-age=300`.
+- **Atualizar ficha** não leva as fotos (ficam na ficha antiga).
+
 ### Novo acompanhamento (`/clientes/[id]/anamnese/[fichaId]/acompanhamento`)
 
 - Botão **"Novo acompanhamento"** na ficha completa; **some com o cliente inativo** (a API recusaria com 409) e a página responde 404 nesse caso.
 - **Evolução do atendimento:** campo de texto grande, obrigatório, com contador (até 10.000 caracteres). É a anotação textual do profissional; fica no histórico da ficha.
 - **Data da consulta** (padrão: hoje no fuso da empresa; não pode ser futura nem anterior ao registro inicial) e **Agendamento** opcional (todos os agendamentos do cliente, do mais recente ao mais antigo).
 - **Atualizar respostas da ficha** (seção recolhida, opcional): cada pergunta vem preenchida com a resposta atual. **Destaque técnico:** só as respostas que **mudaram** vão no envio (`changedAnswers`); campo vazio nunca vai como `null` e uma resposta já dada **não pode ser apagada**, só atualizada.
-- **Um campo por tipo** (`AnswerField`, reaproveitado na nova ficha): texto curto e longo, sim/não (botões, com campo de detalhe quando a pergunta pede), escolha única (rádio), múltipla (caixas), número (aceita vírgula), data e escala 0–10 (botões).
+- **Um campo por tipo** (`AnswerField`, reaproveitado na nova ficha): texto curto e longo, sim/não (botões, com campo de detalhe quando a pergunta pede), escolha única (rádio), múltipla (caixas), número (aceita vírgula), data, escala 0–10 (botões), mapa de aplicação e fotos.
 - A conversão tela → API e a validação ficam em funções puras testadas (`answer-form.ts`, `entry-validation.ts`), fora dos componentes.
 - Server Action `createEntryAction`: confere o acesso e o texto da evolução, mostra o erro da API como veio e atualiza a ficha (`revalidatePath`). O rascunho fica só em memória.
 
@@ -103,9 +119,9 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 - **Cliente:** seletor com busca no servidor (`useClientSearch`, os mesmos clientes ativos do agendamento). Escolher leva à mesma página com o cliente na URL; `?clienteId=` inválido é 404 e cliente inativo mostra o aviso.
 - **Modelo:** só os modelos **ativos** cuja **versão atual** o cliente ainda não tem (uma ficha por cliente e por versão do modelo). Com um só, já vem escolhido. Sem nenhum disponível, a tela explica o motivo: **o cliente já tem ficha da versão atual de todos os modelos ativos** (com o caminho para abrir a ficha e usar Novo acompanhamento e o botão "Ver fichas do cliente") ou **não há modelo ativo** na empresa (o ADMIN ganha o link para os Modelos). **Trocar o modelo descarta as respostas digitadas**, porque as perguntas mudam.
 - **Data da consulta:** hoje no fuso da empresa; pode ser passada, nunca futura (`validateConsultationDate`, compartilhada com o acompanhamento).
-- **Perguntas:** as da versão vigente do modelo, com o mesmo `AnswerField` do acompanhamento (os 8 tipos), agora com `*` nas obrigatórias. **Destaque técnico:** `buildNewAnswers` envia as respondidas, **omite a opcional vazia** (nunca `null`) e acusa a obrigatória vazia no campo; o foco vai ao primeiro erro.
+- **Perguntas:** as da versão vigente do modelo, com o mesmo `AnswerField` do acompanhamento (os 10 tipos), agora com `*` nas obrigatórias. **Destaque técnico:** `buildNewAnswers` envia as respondidas, **omite a opcional vazia** (nunca `null`) e acusa a obrigatória vazia no campo; o foco vai ao primeiro erro.
 - **Termo de responsabilidade:** quando a versão tem termo, ele aparece só para leitura no fim do formulário, para o profissional ler com o cliente antes de imprimir.
-- **Vindo de "Atualizar ficha"** (`?de=`): o modelo vem escolhido e as respostas preenchidas. **Destaque técnico:** `carryOverAnswers` (`carry-over.ts`, com testes) leva a resposta mais recente de cada pergunta da ficha antiga para a pergunta da versão nova com o mesmo texto (sem acento nem maiúscula) e o mesmo tipo, porque cada versão tem ids próprios; nas escolhas, descarta as opções que deixaram de existir; pergunta nova fica em branco. Ficha antiga inválida ou de outro cliente: o formulário abre vazio.
+- **Vindo de "Atualizar ficha"** (`?de=`): o modelo vem escolhido e as respostas preenchidas. **Destaque técnico:** `carryOverAnswers` (`carry-over.ts`, com testes) leva a resposta mais recente de cada pergunta da ficha antiga para a pergunta da versão nova com o mesmo texto (sem acento nem maiúscula) e o mesmo tipo, porque cada versão tem ids próprios; nas escolhas, descarta as opções que deixaram de existir; as fotos não são levadas; pergunta nova fica em branco. Ficha antiga inválida ou de outro cliente: o formulário abre vazio.
 - Ao criar, abre a ficha completa. Erros da API (409, 400) aparecem como vieram; o rascunho fica só em memória.
 
 ### Impressão (PDF)
@@ -123,7 +139,7 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 
 - Tela **somente leitura** com os registros de auditoria da empresa, do mais recente para o mais antigo: **Data e hora** (no fuso da empresa), **Usuário**, **Ação** (em português), **Cliente**, **Alvo** (o usuário alterado, nas ações sobre usuário) e **IP**. Os demais perfis veem 404 (`requireAnamnesisAdmin`); a API também recusa (403). Não há editar nem excluir, e a própria consulta não é auditada.
 - **Filtros** (cliente com busca, usuário, ação, data inicial e final), guardados na URL (`?cliente=`, `?usuario=`, `?acao=`, `?de=`, `?ate=`, `?page=`, só ids, ação e datas). Valor inválido na URL é ignorado (`parseAuditFilters`). O período vai à API como o **dia inteiro no fuso da empresa** (do início do dia inicial ao último instante do dia final), porque ela lê data e hora completas e inclui as duas pontas.
-- **Rótulos:** ficha visualizada, fichas consultadas (lista de um cliente ou a tela Fichas preenchidas), ficha ou acompanhamento registrado, PDF da ficha gerado, modelo de ficha criado ou alterado, vínculo de usuário alterado, tipo de usuário alterado e usuário reativado (`auditActionLabels`). Nas ações sobre usuário, quem fez e não está na lista da empresa é o **administrador da plataforma** (o ADMIN não enxerga o SUPER_ADMIN); o alvo vem de `entityId`.
+- **Rótulos:** ficha visualizada, fichas consultadas (lista de um cliente ou a tela Fichas preenchidas), ficha ou acompanhamento registrado, PDF da ficha gerado, foto removida da ficha, modelo de ficha criado ou alterado, vínculo de usuário alterado, tipo de usuário alterado e usuário reativado (`auditActionLabels`). Nas ações sobre usuário, quem fez e não está na lista da empresa é o **administrador da plataforma** (o ADMIN não enxerga o SUPER_ADMIN); o alvo vem de `entityId`.
 - **Destaque técnico:** a API devolve só ids. Os nomes de usuário vêm de **uma** chamada à lista de usuários (até 100, inativos incluídos) e os de cliente de **uma busca por cliente distinto da página** (no máximo 10, sem repetir; ler uma pessoa não gera auditoria). Sem nome, a tela mostra "Usuário desconhecido" ou "Cliente desconhecido". Se pesar, o backend pode passar a devolver os nomes.
 - O IP chega no formato IPv6 mapeado (`::ffff:10.0.0.1`) e é mostrado como IPv4.
 

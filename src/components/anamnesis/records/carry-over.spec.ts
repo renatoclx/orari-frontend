@@ -42,6 +42,32 @@ const from = {
 } as unknown as Pick<AnamnesisDetail, "version" | "current">;
 
 describe("carryOverAnswers", () => {
+  it("não leva as fotos: elas ficam na ficha antiga (o servidor recusaria reusá-las)", () => {
+    const withPhotos = {
+      version: {
+        ...from.version,
+        questions: [q("oi", "Fotos", "IMAGE")],
+      },
+      current: [
+        {
+          questionId: "oi",
+          value: {
+            images: [
+              {
+                id: "3f2b8c1e-1d2a-4b5c-9e8f-0a1b2c3d4e5f",
+                date: "2026-10-20",
+              },
+            ],
+          },
+        },
+      ],
+    } as unknown as Pick<AnamnesisDetail, "version" | "current">;
+
+    expect(carryOverAnswers(withPhotos, [q("ni", "Fotos", "IMAGE")])).toEqual(
+      {},
+    );
+  });
+
   it("leva a resposta mais recente para a mesma pergunta da versão nova, pelo texto e tipo", () => {
     const drafts = carryOverAnswers(from, [
       q("n1", "tem ALERGIA?", "YES_NO"),

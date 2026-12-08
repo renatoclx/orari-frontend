@@ -21,6 +21,7 @@ describe("parseAnswer", () => {
       "DATE",
       "SCALE",
       "APPLICATION_MAP",
+      "IMAGE",
     ] as const) {
       expect(parseAnswer({ ...base, type }, emptyDraft())).toEqual({
         kind: "empty",
@@ -277,5 +278,101 @@ describe("mapa de aplicação", () => {
   it("obrigatória sem pontos é erro da pergunta", () => {
     const result = buildNewAnswers([{ id: "m", isRequired: true, ...map }], {});
     expect(result.errors.m).toMatch(/obrigatória/);
+  });
+});
+
+describe("pergunta do tipo Imagem", () => {
+  const image = { ...base, type: "IMAGE" as const };
+  const ID = "3f2b8c1e-1d2a-4b5c-9e8f-0a1b2c3d4e5f";
+  const stored = {
+    images: [{ id: ID, caption: "Frente", date: "2026-10-20" }],
+  };
+
+  it("draftFromValue preenche as fotos e conta as já gravadas", () => {
+    const draft = draftFromValue(image, stored);
+    expect(draft.images).toEqual([
+      { id: ID, caption: "Frente", date: "2026-10-20" },
+    ]);
+    expect(draft.savedImages).toBe(1);
+  });
+
+  it("envia id e legenda; legenda só de espaços vai sem caption", () => {
+    const draft = {
+      ...emptyDraft(),
+      images: [
+        { id: "a", caption: " Perfil " },
+        { id: "b", caption: "   " },
+      ],
+    };
+    expect(parseAnswer(image, draft)).toEqual({
+      kind: "value",
+      value: { images: [{ id: "a", caption: "Perfil" }, { id: "b" }] },
+    });
+  });
+
+  it("mais de 20 fotos é erro", () => {
+    const draft = {
+      ...emptyDraft(),
+      images: Array.from({ length: 21 }, (_, i) => ({
+        id: String(i),
+        caption: "",
+      })),
+    };
+    expect(parseAnswer(image, draft)).toEqual({
+      kind: "error",
+      message: "Anexe até 20 fotos.",
+    });
+  });
+
+  it("legenda acima de 200 caracteres é erro", () => {
+    const draft = {
+      ...emptyDraft(),
+      images: [{ id: "a", caption: "x".repeat(201) }],
+    };
+    expect(parseAnswer(image, draft)).toEqual({
+      kind: "error",
+      message: "A legenda aceita até 200 caracteres.",
+    });
+  });
+
+  it("foto ainda em envio impede registrar", () => {
+    const draft = {
+      ...emptyDraft(),
+      images: [{ id: "a", caption: "" }],
+      uploads: [{ key: "1", status: "sending" as const, preview: "blob:x" }],
+    };
+    expect(parseAnswer(image, draft)).toEqual({
+      kind: "error",
+      message: "Aguarde o envio das fotos.",
+    });
+  });
+
+  it("foto com erro de envio impede registrar, mesmo sem outras fotos", () => {
+    const draft = {
+      ...emptyDraft(),
+      uploads: [{ key: "1", status: "failed" as const, preview: "blob:x" }],
+    };
+    expect(parseAnswer(image, draft)).toEqual({
+      kind: "error",
+      message: "Envie de novo ou remova a foto com erro.",
+    });
+  });
+
+  it("acompanhamento sem foto nova não reenvia a resposta", () => {
+    const q = { ...image, id: "qi" };
+    const drafts = { qi: draftFromValue(image, stored) };
+    expect(changedAnswers([q], drafts, { qi: stored }).answers).toEqual([]);
+  });
+
+  it("acompanhamento com foto nova envia as anteriores e a nova", () => {
+    const q = { ...image, id: "qi" };
+    const draft = draftFromValue(image, stored);
+    draft.images = [...draft.images, { id: "novo", caption: "" }];
+    expect(changedAnswers([q], { qi: draft }, { qi: stored }).answers).toEqual([
+      {
+        questionId: "qi",
+        value: { images: [{ id: ID, caption: "Frente" }, { id: "novo" }] },
+      },
+    ]);
   });
 });

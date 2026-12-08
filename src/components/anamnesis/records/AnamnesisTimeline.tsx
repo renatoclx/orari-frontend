@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { AnswerDisplay } from "@/components/anamnesis/records/AnswerDisplay";
+import { accumulates } from "@/components/anamnesis/records/answer-format";
 import { Badge } from "@/components/ui/badge";
 import type { AnamnesisDetail } from "@/types/anamnesis";
 import { formatDateOnly } from "@/utils/format";
@@ -18,11 +19,11 @@ export function AnamnesisTimeline({
   const questions = new Map(
     detail.version.questions.map((question) => [question.id, question]),
   );
-  // O mapa de aplicação fica fora da linha do tempo: as aplicações estão no
-  // mapa da Situação atual, com a data de cada uma; o registro traz a evolução.
+  // O mapa de aplicação e as fotos ficam fora da linha do tempo: estão na
+  // Situação atual, com a data de cada item; o registro traz a evolução.
   const mapIds = new Set(
     detail.version.questions
-      .filter((question) => question.type === "APPLICATION_MAP")
+      .filter((question) => accumulates(question.type))
       .map((question) => question.id),
   );
   const entries = [...detail.entries].reverse();

@@ -4,6 +4,8 @@ import { formatDateOnly } from "@/utils/format";
 
 type CurrentAnswersProps = {
   detail: AnamnesisDetail;
+  /** Só o ADMIN remove fotos da ficha. */
+  canRemoveImages: boolean;
 };
 
 /**
@@ -11,7 +13,10 @@ type CurrentAnswersProps = {
  * da ficha. As perguntas são as da versão em que ela nasceu, não as do modelo
  * de hoje.
  */
-export function CurrentAnswers({ detail }: CurrentAnswersProps) {
+export function CurrentAnswers({
+  detail,
+  canRemoveImages,
+}: CurrentAnswersProps) {
   const initialEntryId = detail.entries[0]?.id;
   const questions = [...detail.version.questions].sort(
     (a, b) => a.position - b.position,
@@ -33,6 +38,11 @@ export function CurrentAnswers({ detail }: CurrentAnswersProps) {
                 question={question}
                 value={current?.value}
                 idPrefix={`current-${question.id}`}
+                gallery={{
+                  clientId: detail.client.id,
+                  anamnesisId: detail.id,
+                  canRemove: canRemoveImages,
+                }}
               />
               {/* Respondida de novo num acompanhamento: mostra quando. */}
               {current && current.entryId !== initialEntryId && (

@@ -2,6 +2,11 @@ import {
   MAX_APPLICATION_POINTS,
   readApplicationMap,
 } from "@/components/anamnesis/application-map/application-map";
+import {
+  MAX_ANSWER_IMAGES,
+  MAX_IMAGE_CAPTION,
+  readImageAnswer,
+} from "@/components/anamnesis/image-answer/image-answer";
 import type {
   AnamnesisQuestion,
   AnswerValue,
@@ -18,6 +23,23 @@ export const ANSWER_TEXT_MAX = 5000;
  * número, data e escala; os demais campos são do sim ou não, da escolha
  * múltipla e do mapa de aplicação (`points`).
  */
+/**
+ * Foto no formulário. Sem `date` é nova (enviada agora); com `date`, já está
+ * gravada na ficha e não pode ser alterada nem retirada.
+ */
+export type DraftImage = { id: string; caption: string; date?: string };
+
+/**
+ * Foto escolhida que ainda não chegou à API (enviando ou com erro). Só existe
+ * na tela; `preview` é o endereço local da miniatura (blob:).
+ */
+export type ImageUpload = {
+  key: string;
+  status: "sending" | "failed";
+  preview: string;
+  message?: string;
+};
+
 export type AnswerDraft = {
   text: string;
   yesNo: "" | "yes" | "no";
@@ -29,6 +51,12 @@ export type AnswerDraft = {
    * alterar um deles registra uma nova aplicação no mesmo lugar.
    */
   savedPoints: ApplicationPoint[];
+  /** Fotos da pergunta do tipo Imagem: as gravadas primeiro, depois as novas. */
+  images: DraftImage[];
+  /** Quantas das primeiras fotos já estão gravadas. */
+  savedImages: number;
+  /** Fotos em envio ou com erro: enquanto houver, a ficha não é registrada. */
+  uploads: ImageUpload[];
 };
 
 export const emptyDraft = (): AnswerDraft => ({
@@ -38,6 +66,9 @@ export const emptyDraft = (): AnswerDraft => ({
   choices: [],
   points: [],
   savedPoints: [],
+  images: [],
+  savedImages: 0,
+  uploads: [],
 });
 
 /** Valor guardado na API → campo da tela (para mostrar a resposta atual). */
@@ -68,6 +99,14 @@ export function draftFromValue(
       // Resposta fora do formato abre o mapa vazio, sem quebrar a tela.
       draft.points = readApplicationMap(value) ?? [];
       draft.savedPoints = draft.points;
+      break;
+    case "IMAGE":
+      draft.images = (readImageAnswer(value) ?? []).map((image) => ({
+        id: image.id,
+        caption: image.caption ?? "",
+        date: image.date,
+      }));
+      draft.savedImages = draft.images.length;
       break;
     default:
       if (typeof value === "string" || typeof value === "number") {
@@ -153,7 +192,43 @@ export function parseAnswer(
       return draft.points.length > MAX_APPLICATION_POINTS
         ? error(`Use no máximo ${MAX_APPLICATION_POINTS} pontos.`)
         : value({ points: draft.points });
+    case "IMAGE": {
+      if (draft.uploads.some((upload) => upload.status === "sending")) {
+        return error("Aguarde o envio das fotos.");
+      }
+      if (draft.uploads.length > 0) {
+        return error("Envie de novo ou remova a foto com erro.");
+      }
+      // Vai a lista inteira (as gravadas e as novas); a data é do servidor.
+      if (draft.images.length === 0) return empty;
+      if (draft.images.length > MAX_ANSWER_IMAGES) {
+        return error(`Anexe até ${MAX_ANSWER_IMAGES} fotos.`);
+      }
+      const images = draft.images.map(({ id, caption }) => {
+        const trimmed = caption.trim();
+        return trimmed ? { id, caption: trimmed } : { id };
+      });
+      return images.some(
+        (image) => (image.caption?.length ?? 0) > MAX_IMAGE_CAPTION,
+      )
+        ? error(`A legenda aceita até ${MAX_IMAGE_CAPTION} caracteres.`)
+        : value({ images });
+    }
   }
+}
+
+// Valor guardado no formato do envio, para comparar: a foto gravada traz a
+// data (definida pelo servidor), que o formulário não envia.
+function comparable(type: AnamnesisQuestion["type"], stored: unknown) {
+  if (type !== "IMAGE") return stored;
+  const images = readImageAnswer(stored);
+  return images
+    ? {
+        images: images.map(({ id, caption }) =>
+          caption ? { id, caption } : { id },
+        ),
+      }
+    : stored;
 }
 
 // Igualdade de valores guardados (texto, número, lista ou objeto simples).
@@ -208,7 +283,7 @@ export function changedAnswers(
       result.errors[question.id] = parsed.message;
     } else if (
       parsed.kind === "value" &&
-      !sameValue(parsed.value, current[question.id])
+      !sameValue(parsed.value, comparable(question.type, current[question.id]))
     ) {
       result.answers.push({ questionId: question.id, value: parsed.value });
     }

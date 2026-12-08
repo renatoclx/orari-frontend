@@ -100,3 +100,42 @@ export function getAnamnesisPdf(id: string, includeHistory: boolean) {
   const query = new URLSearchParams({ includeHistory: String(includeHistory) });
   return apiFetchBytes(`/anamnesis/${encodeURIComponent(id)}/pdf?${query}`);
 }
+
+/**
+ * Envia uma foto de resposta do tipo Imagem antes de gravar a ficha: a imagem
+ * reduzida e a miniatura quadrada (preparadas no navegador). A foto só passa a
+ * valer quando o registro que a cita é gravado.
+ */
+export function uploadAnamnesisImage(
+  clientId: string,
+  image: Blob,
+  thumb: Blob,
+): Promise<{ id: string }> {
+  const body = new FormData();
+  body.append("clientId", clientId);
+  // Nomes genéricos: o nome do arquivo do celular não vai adiante.
+  body.append("image", image, "foto.jpg");
+  body.append("thumb", thumb, "miniatura.jpg");
+  return apiFetch<{ id: string }>("/anamnesis/images", {
+    method: "POST",
+    body,
+  });
+}
+
+/** Bytes da foto (inteira ou miniatura), lidos com a sessão. */
+export function getAnamnesisImage(id: string, variant: "full" | "thumb") {
+  return apiFetchBytes(
+    `/anamnesis/images/${encodeURIComponent(id)}?variant=${variant}`,
+  );
+}
+
+/** Remove a foto da ficha (só o ADMIN), com o motivo que vai para a auditoria. */
+export async function removeAnamnesisImage(
+  id: string,
+  reason: string,
+): Promise<void> {
+  await apiFetch(`/anamnesis/images/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    body: JSON.stringify({ reason }),
+  });
+}

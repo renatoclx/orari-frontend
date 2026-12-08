@@ -10,7 +10,14 @@ export type QuestionType =
   | "NUMBER"
   | "DATE"
   | "SCALE"
-  | "APPLICATION_MAP";
+  | "APPLICATION_MAP"
+  | "IMAGE";
+
+/**
+ * Foto de uma resposta do tipo Imagem: o arquivo fica cifrado na API; a
+ * resposta guarda o id, a legenda e a data da consulta em que a foto entrou.
+ */
+export type AnamnesisImageRef = { id: string; caption?: string; date: string };
 
 /** Unidade da dose de um ponto do mapa de aplicação (unidades ou mililitros). */
 export type DoseUnit = "U" | "ml";

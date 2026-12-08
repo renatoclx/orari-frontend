@@ -8,6 +8,7 @@ export const auditActionLabels: Record<AuditAction, string> = {
   ANAMNESIS_LISTED: "Fichas consultadas",
   ANAMNESIS_ENTRY_CREATED: "Ficha ou acompanhamento registrado",
   ANAMNESIS_PDF_GENERATED: "PDF da ficha gerado",
+  ANAMNESIS_IMAGE_REMOVED: "Foto removida da ficha",
   ANAMNESIS_TEMPLATE_CREATED: "Modelo de ficha criado",
   ANAMNESIS_TEMPLATE_UPDATED: "Modelo de ficha alterado",
   USER_LINK_CHANGED: "Vínculo de usuário alterado",

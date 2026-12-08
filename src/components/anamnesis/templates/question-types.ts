@@ -11,6 +11,7 @@ export const questionTypeLabels: Record<QuestionType, string> = {
   DATE: "Data",
   SCALE: "Escala de 0 a 10",
   APPLICATION_MAP: "Mapa de aplicação (exclusivo para esteticistas)",
+  IMAGE: "Imagem",
 };
 
 export const questionTypes = Object.keys(questionTypeLabels) as QuestionType[];

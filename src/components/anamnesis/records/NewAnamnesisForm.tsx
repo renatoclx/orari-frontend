@@ -178,10 +178,14 @@ export function NewAnamnesisForm({
                   value={drafts[question.id] ?? emptyDraft()}
                   consultationDate={consultationDate}
                   showRequired
+                  clientId={client.id}
                   onChange={(next) => {
                     setDrafts((previous) => ({
                       ...previous,
-                      [question.id]: next,
+                      [question.id]:
+                        typeof next === "function"
+                          ? next(previous[question.id] ?? emptyDraft())
+                          : next,
                     }));
                     setErrors((previous) => ({
                       ...previous,

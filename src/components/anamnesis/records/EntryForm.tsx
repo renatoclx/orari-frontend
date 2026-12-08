@@ -224,10 +224,14 @@ export function EntryForm({
                   question={question}
                   value={drafts[question.id] ?? emptyDraft()}
                   consultationDate={values.consultationDate}
+                  clientId={clientId}
                   onChange={(next) => {
                     setDrafts((previous) => ({
                       ...previous,
-                      [question.id]: next,
+                      [question.id]:
+                        typeof next === "function"
+                          ? next(previous[question.id] ?? emptyDraft())
+                          : next,
                     }));
                     setAnswerErrors((previous) => ({
                       ...previous,

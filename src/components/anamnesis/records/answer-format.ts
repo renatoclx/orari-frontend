@@ -4,6 +4,15 @@ import {
   doseTotals,
   readApplicationMap,
 } from "@/components/anamnesis/application-map/application-map";
+import { readImageAnswer } from "@/components/anamnesis/image-answer/image-answer";
+
+/**
+ * Perguntas que acumulam a cada registro (mapa de aplicação e fotos): a
+ * situação atual mostra tudo, com a data de cada item, e a linha do tempo não
+ * as repete.
+ */
+export const accumulates = (type: AnamnesisQuestion["type"]) =>
+  type === "APPLICATION_MAP" || type === "IMAGE";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,6 +63,12 @@ export function formatAnswer(
       if (!points?.length) return null;
       const count = points.length === 1 ? "1 ponto" : `${points.length} pontos`;
       return `${count} · ${doseTotals(points)}`;
+    }
+    case "IMAGE": {
+      // Resumo em texto (listas): "3 fotos".
+      const images = readImageAnswer(value);
+      if (!images?.length) return null;
+      return images.length === 1 ? "1 foto" : `${images.length} fotos`;
     }
   }
 }

@@ -31,6 +31,9 @@ export function carryOverAnswers(
 
   const drafts: Record<string, AnswerDraft> = {};
   for (const question of questions) {
+    // Fotos não passam: pertencem à ficha em que foram anexadas (o servidor
+    // recusa reusá-las) e continuam visíveis na ficha antiga.
+    if (question.type === "IMAGE") continue;
     const key = questionKey(question);
     if (!valueByKey.has(key)) continue;
     const draft = draftFromValue(question, valueByKey.get(key));

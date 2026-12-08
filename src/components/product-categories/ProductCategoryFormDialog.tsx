@@ -104,7 +104,7 @@ function ProductCategoryForm({
             setError(undefined);
           }}
           autoComplete="off"
-          placeholder="Ex.: Cosméticos"
+          placeholder="Inforrme o nome da categoria..."
           aria-invalid={error ? true : undefined}
           autoFocus
         />

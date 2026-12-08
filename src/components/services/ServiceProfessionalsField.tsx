@@ -54,10 +54,11 @@ export function ServiceProfessionalsField({
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Profissionais vinculados</legend>
+      <legend className="text-sm font-medium">
+        Vincular serviço ao profissional
+      </legend>
       <p className="text-sm text-muted-foreground">
-        Profissionais que ficam disponíveis para agendamento através do
-        aplicativo.
+        Disponíveis para agendamento no aplicativo.
       </p>
       {error ? (
         <p role="alert" className="text-sm text-destructive">

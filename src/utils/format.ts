@@ -36,7 +36,7 @@ const userTypeLabels: Record<UserType, string> = {
   SUPER_ADMIN: "Super administrador",
   ADMIN: "Administrador",
   // Entra só pelo app (PWA), nunca pelo sistema web.
-  PROFESSIONAL: "Profissional (só app)",
+  PROFESSIONAL: "Profissional (apenas aplicativo)",
 };
 
 /** "ADMIN" → "Administrador" */

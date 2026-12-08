@@ -69,73 +69,75 @@ type NavGroup = {
   children: { href: string; label: string; feature?: string }[];
 };
 
-// Menu provisório: várias rotas ainda não existem. "Pessoas" agrupa os tipos de
-// pessoa (cada um referencia um PeopleType no backend); "Usuários" é outra
-// entidade (UserType), listada junto por facilidade de acesso.
-const navItems: (NavLink | NavGroup)[] = [
-  {
-    href: "/",
-    label: "Agendamentos",
-    icon: CalendarDays,
-    feature: "appointments",
-  },
-  {
-    href: "/recorrencias",
-    label: "Recorrências",
-    icon: Repeat,
-    feature: "recurrences",
-  },
-  {
-    label: "Pessoas",
-    icon: Users,
-    children: [
-      { href: "/clientes", label: "Clientes", feature: "clients" },
-      { href: "/funcionarios", label: "Funcionários", feature: "employees" },
-      {
-        href: "/profissionais",
-        label: "Profissionais",
-        feature: "professionals",
-      },
-      {
-        href: "/fornecedores",
-        label: "Fornecedores",
-        feature: "suppliers",
-      },
-      { href: "/usuarios", label: "Usuários", feature: "users" },
-    ],
-  },
-  {
-    href: "/servicos",
-    label: "Serviços",
-    icon: ClipboardList,
-    feature: "services",
-  },
-  {
-    label: "Pacotes",
-    icon: Package,
-    children: [
-      { href: "/pacotes/planos", label: "Planos", feature: "plans" },
-      {
-        href: "/pacotes/contratacoes",
-        label: "Contratações",
-        feature: "contracts",
-      },
-    ],
-  },
-  {
-    label: "Financeiro",
-    icon: Wallet,
-    children: [
-      { href: "/financeiro/comandas", label: "Comandas", feature: "tabs" },
-      { href: "/financeiro", label: "Contas a receber", feature: "payments" },
-      {
-        href: "/financeiro/metodos-de-pagamento",
-        label: "Métodos de pagamento",
-        feature: "payment-methods",
-      },
-    ],
-  },
-];
+// Itens do menu, montados por bloco em SidebarNav (dia a dia, cadastros,
+// dinheiro, acompanhamento e comunicação). Os grupos e itens só do ADMIN ficam
+// mais abaixo.
+const appointmentsLink: NavLink = {
+  href: "/",
+  label: "Agendamentos",
+  icon: CalendarDays,
+  feature: "appointments",
+};
+const recurrencesLink: NavLink = {
+  href: "/recorrencias",
+  label: "Recorrências",
+  icon: Repeat,
+  feature: "recurrences",
+};
+
+// "Pessoas" agrupa os tipos de pessoa (cada um referencia um PeopleType no
+// backend); "Usuários" é outra entidade (UserType), listada junto por
+// facilidade de acesso.
+const peopleGroup: NavGroup = {
+  label: "Pessoas",
+  icon: Users,
+  children: [
+    { href: "/clientes", label: "Clientes", feature: "clients" },
+    { href: "/funcionarios", label: "Funcionários", feature: "employees" },
+    {
+      href: "/profissionais",
+      label: "Profissionais",
+      feature: "professionals",
+    },
+    {
+      href: "/fornecedores",
+      label: "Fornecedores",
+      feature: "suppliers",
+    },
+    { href: "/usuarios", label: "Usuários", feature: "users" },
+  ],
+};
+const servicesLink: NavLink = {
+  href: "/servicos",
+  label: "Serviços",
+  icon: ClipboardList,
+  feature: "services",
+};
+const packagesGroup: NavGroup = {
+  label: "Pacotes",
+  icon: Package,
+  children: [
+    { href: "/pacotes/planos", label: "Planos", feature: "plans" },
+    {
+      href: "/pacotes/contratacoes",
+      label: "Contratações",
+      feature: "contracts",
+    },
+  ],
+};
+const financeGroup: NavGroup = {
+  label: "Financeiro",
+  icon: Wallet,
+  children: [
+    { href: "/financeiro/comandas", label: "Comandas", feature: "tabs" },
+    { href: "/financeiro", label: "Contas a receber", feature: "payments" },
+    {
+      href: "/financeiro/metodos-de-pagamento",
+      label: "Métodos de pagamento",
+      feature: "payment-methods",
+    },
+  ],
+};
 
 // Anamnese (screens/anamnese.md): modelos de ficha e auditoria são só do ADMIN.
 // "Fichas preenchidas" é de quem acessa as fichas (ADMIN e profissional
@@ -165,7 +167,8 @@ const anamnesisGroup: NavGroup = {
 };
 const clientRecordsLink: NavLink = { ...clientRecordsChild, icon: FileHeart };
 
-// Turmas (screens/turmas.md): só o ADMIN cadastra; o item entra logo depois de Serviços.
+// Turmas (screens/turmas.md): só o ADMIN cadastra; fica no dia a dia, depois
+// de Recorrências.
 const classGroupsLink: NavLink = {
   href: "/turmas",
   label: "Turmas",
@@ -173,8 +176,8 @@ const classGroupsLink: NavLink = {
   feature: "class-groups",
 };
 
-// Produtos (screens/produtos.md): só o ADMIN; o grupo entra logo depois de
-// Serviços, o outro catálogo do que a clínica vende.
+// Produtos (screens/produtos.md): só o ADMIN; o grupo fecha os cadastros,
+// junto do outro catálogo do que a clínica vende (Serviços e Pacotes).
 const productsGroup: NavGroup = {
   label: "Produtos",
   icon: ShoppingBag,
@@ -189,7 +192,7 @@ const productsGroup: NavGroup = {
 };
 
 // Portal do cliente (screens/portal-do-cliente.md): só o ADMIN; o grupo fica
-// por último, logo antes da Ajuda. "Portal" é a tela das regras do app do cliente;
+// por último, logo antes da Ajuda, depois de Mensagens. "Portal" é a tela das regras do app do cliente;
 // "Avisos no celular" (screens/notificacoes.md) não depende de plano.
 const clientPortalGroup: NavGroup = {
   label: "Portal do cliente",
@@ -200,8 +203,8 @@ const clientPortalGroup: NavGroup = {
   ],
 };
 
-// Mensagens (screens/mensagens.md): só o ADMIN, com Mensagens no plano; logo
-// depois do Portal do cliente, de que elas dependem.
+// Mensagens (screens/mensagens.md): só o ADMIN, com Mensagens no plano; abre
+// o bloco de comunicação.
 const messagesGroup: NavGroup = {
   label: "Mensagens",
   icon: MessageSquareText,
@@ -222,7 +225,7 @@ const messagesGroup: NavGroup = {
 };
 
 // Relatórios (screens/carteira-clientes.md): só o ADMIN; o grupo recebe os
-// próximos relatórios. Fica depois do Financeiro.
+// próximos relatórios. Fica no acompanhamento, logo depois do Dashboard.
 const reportsGroup: NavGroup = {
   label: "Relatórios",
   icon: ChartColumn,
@@ -287,8 +290,8 @@ const adminFinanceItems = [
   },
 ];
 
-// Dashboard (screens/dashboard.md): só o ADMIN, no topo do menu. A página
-// inicial continua sendo a agenda.
+// Dashboard (screens/dashboard.md): só o ADMIN, junto dos Relatórios (usa os
+// mesmos números). A página inicial continua sendo a agenda.
 const dashboardLink: NavLink = {
   href: "/dashboard",
   label: "Dashboard",
@@ -485,37 +488,46 @@ function SidebarNav({
   onNavigate,
 }: SidebarNavProps) {
   const pathname = usePathname();
-  const services = navItems.findIndex(
-    (entry) => "href" in entry && entry.href === "/servicos",
-  );
   // Comissões (remuneração) e o que é das contas a pagar entram no grupo
-  // Financeiro só para o ADMIN.
-  const withCommissions = navItems.map((entry) => {
-    if (!isAdmin || !("children" in entry) || entry.label !== "Financeiro") {
-      return entry;
-    }
-    // Contas a pagar e Fluxo de caixa logo abaixo de Contas a receber; o resto
-    // no fim.
-    const receivables = entry.children.findIndex(
-      (child) => child.href === "/financeiro",
-    );
-    const children = [...entry.children];
-    children.splice(receivables + 1, 0, payablesItem, cashFlowItem);
-    return { ...entry, children: [...children, ...adminFinanceItems] };
-  });
+  // Financeiro só para o ADMIN: Contas a pagar e Fluxo de caixa logo abaixo de
+  // Contas a receber; o resto no fim.
+  const finance: NavGroup = isAdmin
+    ? {
+        ...financeGroup,
+        children: [
+          ...financeGroup.children.flatMap((child) =>
+            child.href === "/financeiro"
+              ? [child, payablesItem, cashFlowItem]
+              : [child],
+          ),
+          ...adminFinanceItems,
+        ],
+      }
+    : financeGroup;
+
+  // Ordem por uso: dia a dia, cadastros, dinheiro, acompanhamento e comunicação.
   const items = filterMenuByAccess(
     [
-      ...(isAdmin ? [dashboardLink] : []),
-      ...withCommissions.slice(0, services + 1),
-      ...(isAdmin ? [productsGroup, classGroupsLink] : []),
-      ...withCommissions.slice(services + 1),
-      ...(isAdmin ? [reportsGroup] : []),
+      // Dia a dia
+      appointmentsLink,
+      recurrencesLink,
+      ...(isAdmin ? [classGroupsLink] : []),
       ...(isAdmin
         ? [anamnesisGroup]
         : canAccessAnamnesis
           ? [clientRecordsLink]
           : []),
-      ...(isAdmin ? [clientPortalGroup, messagesGroup, helpLink] : []),
+      // Cadastros
+      peopleGroup,
+      servicesLink,
+      packagesGroup,
+      ...(isAdmin ? [productsGroup] : []),
+      // Dinheiro
+      finance,
+      // Acompanhamento
+      ...(isAdmin ? [dashboardLink, reportsGroup] : []),
+      // Comunicação
+      ...(isAdmin ? [messagesGroup, clientPortalGroup, helpLink] : []),
       ...(isSuperAdmin ? superAdminItems : []),
     ],
     access,

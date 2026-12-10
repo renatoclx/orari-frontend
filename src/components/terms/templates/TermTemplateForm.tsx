@@ -149,48 +149,48 @@ export function TermTemplateForm({
     >
       {/* relative: os inputs escondidos do Radix (Switch e Select) ficam presos aqui. */}
       <div className="relative min-h-0 flex-1 overflow-auto p-4 md:p-6">
-        {/* O texto precisa de largura: a coluna dele é a maior. */}
-        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="space-y-5">
-            {editing && (
-              <p
-                role="note"
-                className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
-              >
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                Mudar o título, o texto, os campos ou os itens cria a versão{" "}
-                {template.currentVersion.version + 1} do modelo e vale para os
-                próximos envios; os termos já enviados não mudam.
-              </p>
-            )}
-            <div className="grid gap-5 sm:grid-cols-2">
-              <FormField
+        <div className="space-y-6">
+          {editing && (
+            <p
+              role="note"
+              className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
+            >
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              Mudar o título, o texto, os campos ou os itens cria a versão{" "}
+              {template.currentVersion.version + 1} do modelo e vale para os
+              próximos envios; os termos já enviados não mudam.
+            </p>
+          )}
+
+          {/* Dados do modelo e, abaixo, campos e itens em duas colunas; o texto
+              fica por último, na largura toda (usa os campos criados acima). */}
+          <div className="grid gap-x-12 gap-y-5 md:grid-cols-2">
+            <FormField
+              id="term-name"
+              label="Nome do modelo"
+              required
+              error={errors.name}
+            >
+              <Input
                 id="term-name"
-                label="Nome do modelo"
-                required
-                error={errors.name}
-              >
-                <Input
-                  id="term-name"
-                  value={values.name}
-                  maxLength={NAME_MAX}
-                  onChange={(event) => set("name", event.target.value)}
-                  autoComplete="off"
-                  placeholder="Ex.: TCLE Toxina botulínica"
-                  aria-invalid={errors.name ? true : undefined}
-                  autoFocus={!editing}
-                />
-              </FormField>
-              <FormField id="term-description" label="Descrição">
-                <Input
-                  id="term-description"
-                  value={values.description}
-                  maxLength={DESCRIPTION_MAX}
-                  onChange={(event) => set("description", event.target.value)}
-                  placeholder="Para que serve este modelo"
-                />
-              </FormField>
-            </div>
+                value={values.name}
+                maxLength={NAME_MAX}
+                onChange={(event) => set("name", event.target.value)}
+                autoComplete="off"
+                placeholder="Ex.: TCLE Toxina botulínica"
+                aria-invalid={errors.name ? true : undefined}
+                autoFocus={!editing}
+              />
+            </FormField>
+            <FormField id="term-description" label="Descrição">
+              <Input
+                id="term-description"
+                value={values.description}
+                maxLength={DESCRIPTION_MAX}
+                onChange={(event) => set("description", event.target.value)}
+                placeholder="Para que serve este modelo"
+              />
+            </FormField>
             <FormField
               id="term-title"
               label="Título do termo"
@@ -213,40 +213,18 @@ export function TermTemplateForm({
                 maxLength={SUBTITLE_MAX}
                 onChange={(event) => set("subtitle", event.target.value)}
                 placeholder="Ex.: Ficha de anamnese e exame físico: aplicação TBA"
+                aria-describedby="term-subtitle-help"
               />
-              <p className="text-xs text-muted-foreground">
+              <p
+                id="term-subtitle-help"
+                className="text-xs text-muted-foreground"
+              >
                 Aparece no cabeçalho, abaixo do nome da empresa.
               </p>
             </FormField>
-            <div id="term-body" className="space-y-2">
-              <Label id="term-body-label">
-                <span>
-                  Texto do termo
-                  <span className="ml-0.5 text-destructive" aria-hidden="true">
-                    *
-                  </span>
-                </span>
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Use &quot;Inserir campo&quot; para colocar dados do cliente, da
-                empresa ou do atendimento; eles são preenchidos no envio.
-              </p>
-              <TermEditor
-                value={values.body}
-                onChange={(body) => set("body", body)}
-                fields={values.fields}
-                invalid={Boolean(errors.body)}
-                labelledBy="term-body-label"
-              />
-              {errors.body && (
-                <p role="alert" className="text-sm text-destructive">
-                  {errors.body}
-                </p>
-              )}
-            </div>
           </div>
 
-          <div>
+          <div className="grid gap-x-12 md:grid-cols-2">
             <FormSection
               title="Campos do atendimento"
               description="Preenchidos pelo profissional no envio (ex.: produto, lote, data do retorno)"
@@ -263,7 +241,7 @@ export function TermTemplateForm({
             <FormSection
               title="Itens de marcar"
               description="O cliente marca ou não ao assinar, como a autorização de uso de imagem"
-              defaultOpen={values.checkItems.length > 0}
+              defaultOpen
             >
               <TermCheckItemsEditor
                 items={values.checkItems}
@@ -271,6 +249,32 @@ export function TermTemplateForm({
                 error={errors.checkItems}
               />
             </FormSection>
+          </div>
+          <div id="term-body" className="space-y-2">
+            <Label id="term-body-label">
+              <span>
+                Texto do termo
+                <span className="ml-0.5 text-destructive" aria-hidden="true">
+                  *
+                </span>
+              </span>
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Use &quot;Inserir campo&quot; para colocar dados do cliente, da
+              empresa ou do atendimento; eles são preenchidos no envio.
+            </p>
+            <TermEditor
+              value={values.body}
+              onChange={(body) => set("body", body)}
+              fields={values.fields}
+              invalid={Boolean(errors.body)}
+              labelledBy="term-body-label"
+            />
+            {errors.body && (
+              <p role="alert" className="text-sm text-destructive">
+                {errors.body}
+              </p>
+            )}
           </div>
         </div>
       </div>

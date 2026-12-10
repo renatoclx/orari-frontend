@@ -16,6 +16,7 @@ type TermEditorProps = {
   invalid?: boolean;
   /** id do rótulo, para o leitor de tela anunciar o editor. */
   labelledBy?: string;
+  className?: string;
 };
 
 // Só o que a API aceita: o resto do StarterKit fica desligado, e o que vier
@@ -45,6 +46,7 @@ export function TermEditor({
   fields,
   invalid,
   labelledBy,
+  className,
 }: TermEditorProps) {
   const editor = useEditor({
     extensions,
@@ -59,7 +61,10 @@ export function TermEditor({
         role: "textbox",
       },
     },
-    onUpdate: ({ editor: current }) => onChange(current.getJSON() as TermDoc),
+    // O ProseMirror cria os atributos sem protótipo (Object.create(null)); a
+    // Server Action só aceita objetos comuns, então o texto sai como JSON puro.
+    onUpdate: ({ editor: current }) =>
+      onChange(JSON.parse(JSON.stringify(current.getJSON())) as TermDoc),
   });
 
   // Mudança de fora (ex.: excluir um campo tira as etiquetas dele): o editor
@@ -79,14 +84,16 @@ export function TermEditor({
   return (
     <div
       className={cn(
-        "rounded-md border border-input bg-background",
+        "flex flex-col rounded-md border border-input bg-background",
         invalid && "border-destructive",
+        className,
       )}
       aria-invalid={invalid || undefined}
     >
       {editor && <TermEditorToolbar editor={editor} fields={fields} />}
       <PlaceholderLabelsContext.Provider value={fieldLabels}>
-        <EditorContent editor={editor} />
+        {/* Ocupa o resto da caixa: clicar em qualquer ponto dela escreve no texto. */}
+        <EditorContent editor={editor} className="flex-1" />
       </PlaceholderLabelsContext.Provider>
     </div>
   );

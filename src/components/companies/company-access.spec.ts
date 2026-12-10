@@ -198,6 +198,17 @@ describe("modelos de plano", () => {
     expect(matrix["cash-flow"]).toEqual({ ...NONE, view: true, edit: true });
   });
 
+  it("Modelos de termo: só no Clinical, num grupo próprio da matriz", () => {
+    expect(template("clinical").matrix["term-templates"]).toEqual(ALL);
+    expect(template("plus").matrix["term-templates"]).toEqual(NONE);
+    expect(template("essential").matrix["term-templates"]).toEqual(NONE);
+    expect(
+      ACCESS_GROUPS.find((group) => group.label === "Termos")?.features.map(
+        (feature) => feature.key,
+      ),
+    ).toEqual(["term-templates"]);
+  });
+
   it("aplicar o modelo define os limites: 2, 5 e 7 profissionais; 1, 2 e 3 administradores", () => {
     expect(applyTemplate(template("essential")).limits).toEqual({
       professionals: 2,

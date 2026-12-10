@@ -200,6 +200,12 @@ const clientPortalGroup: NavGroup = {
   children: [
     { href: "/portal-do-cliente", label: "Portal", feature: "client-portal" },
     { href: "/avisos-no-celular", label: "Avisos no celular" },
+    // Modelos de termo (screens/termos.md): só no Clinical.
+    {
+      href: "/termos/modelos",
+      label: "Modelos de termo",
+      feature: "term-templates",
+    },
   ],
 };
 

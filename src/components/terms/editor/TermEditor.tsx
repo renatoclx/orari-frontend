@@ -53,7 +53,7 @@ export function TermEditor({
     editorProps: {
       attributes: {
         class:
-          "min-h-64 px-3 py-2 outline-none [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6",
+          "min-h-64 px-3 py-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6",
         ...(labelledBy && { "aria-labelledby": labelledBy }),
         "aria-multiline": "true",
         role: "textbox",

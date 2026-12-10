@@ -11,7 +11,9 @@ export type AuditAction =
   | "ANAMNESIS_LISTED"
   | "ANAMNESIS_ENTRY_CREATED"
   | "ANAMNESIS_PDF_GENERATED"
-  | "ANAMNESIS_IMAGE_REMOVED";
+  | "ANAMNESIS_IMAGE_REMOVED"
+  | "TERM_TEMPLATE_CREATED"
+  | "TERM_TEMPLATE_UPDATED";
 
 /** Registro de auditoria: só ids; os nomes são resolvidos na tela. */
 export type AuditLogItem = {

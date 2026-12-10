@@ -11,6 +11,8 @@ export const auditActionLabels: Record<AuditAction, string> = {
   ANAMNESIS_IMAGE_REMOVED: "Foto removida da ficha",
   ANAMNESIS_TEMPLATE_CREATED: "Modelo de ficha criado",
   ANAMNESIS_TEMPLATE_UPDATED: "Modelo de ficha alterado",
+  TERM_TEMPLATE_CREATED: "Modelo de termo criado",
+  TERM_TEMPLATE_UPDATED: "Modelo de termo alterado",
   USER_LINK_CHANGED: "Vínculo de usuário alterado",
   USER_TYPE_CHANGED: "Tipo de usuário alterado",
   USER_RESTORED: "Usuário reativado",

@@ -100,17 +100,17 @@ const commissionOf = (data: FormData) =>
     ? { receivesCommission: data.get("receivesCommission") === "on" }
     : {};
 
+/** Registro profissional (Coren etc.): só profissional e funcionário, que assinam termos. */
+function hasRegistration(type: PeopleType): boolean {
+  return type === "PROFESSIONAL" || type === "EMPLOYEE";
+}
+
 /**
  * Cadastro completo da pessoa (cliente, funcionário ou profissional). O formulário entra como FormData (os campos,
  * mais as listas de contatos e endereços em JSON e a foto, se houver). Valida
  * de novo no servidor, cria pessoa + contatos + endereços numa chamada e, só
  * depois, envia a foto: a API recebe a foto numa rota própria.
  */
-/** Registro profissional (Coren etc.): só profissional e funcionário, que assinam termos. */
-function hasRegistration(type: PeopleType): boolean {
-  return type === "PROFESSIONAL" || type === "EMPLOYEE";
-}
-
 export async function createPersonAction(
   type: PeopleType,
   data: FormData,

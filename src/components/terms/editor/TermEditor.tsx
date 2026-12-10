@@ -1,10 +1,12 @@
 "use client";
 
 import { EditorContent, useEditor } from "@tiptap/react";
+import { ListItem } from "@tiptap/extension-list";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useMemo } from "react";
 import { PlaceholderLabelsContext } from "@/components/terms/editor/PlaceholderChip";
 import { PlaceholderNode } from "@/components/terms/editor/placeholder-node";
+import { stableJson } from "@/components/terms/term-content";
 import { TermEditorToolbar } from "@/components/terms/editor/TermEditorToolbar";
 import { cn } from "@/lib/utils";
 import type { TermDoc, TermField } from "@/types/term";
@@ -31,6 +33,12 @@ const extensions = [
     strike: false,
     underline: false,
     link: false,
+    listItem: false,
+  }),
+  // O item de lista padrão aceita qualquer bloco depois do parágrafo (ex.: título
+  // colado); a API só aceita parágrafo e listas dentro do item.
+  ListItem.extend({
+    content: "paragraph (paragraph | bulletList | orderedList)*",
   }),
   PlaceholderNode,
 ];
@@ -71,7 +79,8 @@ export function TermEditor({
   // recebe o texto novo sem perder o histórico de desfazer.
   useEffect(() => {
     if (!editor) return;
-    if (JSON.stringify(editor.getJSON()) !== JSON.stringify(value)) {
+    // stableJson: o banco reordena as chaves, e a ordem não é diferença real.
+    if (stableJson(editor.getJSON()) !== stableJson(value)) {
       editor.commands.setContent(value, { emitUpdate: false });
     }
   }, [editor, value]);

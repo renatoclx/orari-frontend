@@ -74,6 +74,11 @@ export type TermTemplateInput = {
 };
 
 /** Sem o conteúdo, só renomeia/descreve/inativa; com ele, cria nova versão. */
-export type TermTemplateUpdateInput = Partial<TermTemplateInput> & {
+export type TermTemplateUpdateInput = Omit<
+  Partial<TermTemplateInput>,
+  "description"
+> & {
+  /** null limpa a descrição. */
+  description?: string | null;
   isActive?: boolean;
 };

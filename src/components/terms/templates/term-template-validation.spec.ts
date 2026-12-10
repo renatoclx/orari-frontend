@@ -104,4 +104,12 @@ describe("validateTermTemplateForm", () => {
       "Escreva o texto de cada item de marcar",
     );
   });
+
+  it("avisa quando o texto tem etiqueta de campo que não existe mais", () => {
+    const values = valid();
+    values.fields = [];
+    expect(validateTermTemplateForm(values).fields).toBe(
+      "O texto tem um campo que não existe mais. Apague essa etiqueta e insira o campo de novo.",
+    );
+  });
 });

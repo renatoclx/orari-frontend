@@ -71,6 +71,18 @@ export function countFieldUses(doc: TermDoc, key: string): number {
   return count;
 }
 
+/** Chaves dos campos que têm etiqueta no texto (sem repetir). */
+export function collectFieldKeys(doc: TermDoc): Set<string> {
+  const keys = new Set<string>();
+  mapInlines(doc, (inline) => {
+    if (inline.type === "placeholder" && inline.attrs.source === "field") {
+      keys.add(inline.attrs.key);
+    }
+    return [inline];
+  });
+  return keys;
+}
+
 /** Tira do texto as etiquetas de um campo excluído. */
 export function removeFieldPlaceholders(doc: TermDoc, key: string): TermDoc {
   return mapInlines(doc, (inline) =>
@@ -83,7 +95,7 @@ export function removeFieldPlaceholders(doc: TermDoc, key: string): TermDoc {
 }
 
 /** JSON com as chaves em ordem: o editor pode reordenar atributos. */
-function stableJson(value: unknown): string {
+export function stableJson(value: unknown): string {
   return JSON.stringify(value, (_key, inner: unknown) =>
     inner && typeof inner === "object" && !Array.isArray(inner)
       ? Object.fromEntries(

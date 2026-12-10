@@ -114,8 +114,8 @@ export async function updateTermTemplateAction(
     const description = values.description.trim();
     const input: TermTemplateUpdateInput = {
       name: values.name.trim(),
-      // A API não aceita descrição vazia: sem texto, o campo não é enviado.
-      ...(description && { description }),
+      // Descrição vazia vira null: é assim que a API limpa o campo.
+      description: description || null,
       ...(changed && content),
     };
     await updateTermTemplate(id, input);

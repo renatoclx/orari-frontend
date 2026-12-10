@@ -1,6 +1,9 @@
 // Validação do formulário de modelo de termo, antes de enviar à API (que
 // confere de novo: term-content-rules.ts e os DTOs do backend).
-import { countFieldUses } from "@/components/terms/term-content";
+import {
+  collectFieldKeys,
+  countFieldUses,
+} from "@/components/terms/term-content";
 import type { TermCheckItem, TermDoc, TermField } from "@/types/term";
 import { normalizeText } from "@/utils/text";
 
@@ -50,6 +53,13 @@ function fieldsError(fields: TermField[], body: TermDoc): string | undefined {
       return `Já existe um campo chamado "${field.label.trim()}"`;
     }
     seen.add(normalized);
+  }
+  // Etiqueta de um campo que já não existe: a API recusaria com a chave crua.
+  const known = new Set(fields.map((field) => field.key));
+  for (const key of collectFieldKeys(body)) {
+    if (!known.has(key)) {
+      return "O texto tem um campo que não existe mais. Apague essa etiqueta e insira o campo de novo.";
+    }
   }
   const unused = fields.find((field) => countFieldUses(body, field.key) === 0);
   return unused

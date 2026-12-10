@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  collectFieldKeys,
   countFieldUses,
   fillForPreview,
   removeFieldPlaceholders,
+  stableJson,
   termContentChanged,
   type TermVersionDraft,
 } from "@/components/terms/term-content";
@@ -127,5 +129,19 @@ describe("TERM_VARIABLES", () => {
       "date.today",
       "date.todayLong",
     ]);
+  });
+});
+
+describe("collectFieldKeys", () => {
+  it("lista as chaves de campo do texto, sem repetir e sem variáveis", () => {
+    expect([...collectFieldKeys(doc())]).toEqual(["f_prod"]);
+  });
+});
+
+describe("stableJson", () => {
+  it("não depende da ordem das chaves", () => {
+    expect(stableJson({ a: 1, b: { c: 2, d: 3 } })).toBe(
+      stableJson({ b: { d: 3, c: 2 }, a: 1 }),
+    );
   });
 });

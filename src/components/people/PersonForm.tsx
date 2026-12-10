@@ -424,6 +424,32 @@ export function PersonForm({
                         defaultValue={editing?.person.profession ?? ""}
                       />
                     </FormField>
+
+                    {/* Vai sob a assinatura nos termos: só quem assina pela empresa. */}
+                    {(kind.type === "PROFESSIONAL" ||
+                      kind.type === "EMPLOYEE") && (
+                      <FormField
+                        id="professionalRegistration"
+                        label="Registro profissional"
+                      >
+                        <Input
+                          id="professionalRegistration"
+                          name="professionalRegistration"
+                          maxLength={60}
+                          placeholder="Ex.: Coren 228.054"
+                          aria-describedby="professionalRegistration-help"
+                          defaultValue={
+                            editing?.person.professionalRegistration ?? ""
+                          }
+                        />
+                        <p
+                          id="professionalRegistration-help"
+                          className="text-xs text-muted-foreground"
+                        >
+                          Aparece sob a assinatura nos termos.
+                        </p>
+                      </FormField>
+                    )}
                   </div>
                 </FormSection>
 

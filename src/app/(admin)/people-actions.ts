@@ -106,6 +106,11 @@ const commissionOf = (data: FormData) =>
  * de novo no servidor, cria pessoa + contatos + endereços numa chamada e, só
  * depois, envia a foto: a API recebe a foto numa rota própria.
  */
+/** Registro profissional (Coren etc.): só profissional e funcionário, que assinam termos. */
+function hasRegistration(type: PeopleType): boolean {
+  return type === "PROFESSIONAL" || type === "EMPLOYEE";
+}
+
 export async function createPersonAction(
   type: PeopleType,
   data: FormData,
@@ -177,6 +182,9 @@ export async function createPersonAction(
 
   const birthDate = formText(data, "birthDate");
   const profession = formText(data, "profession");
+  const registration = hasRegistration(type)
+    ? formText(data, "professionalRegistration")
+    : "";
   const note = formText(data, "note");
 
   let personId: string;
@@ -187,6 +195,7 @@ export async function createPersonAction(
       ...(values.document && { document: onlyDigits(values.document) }),
       ...(birthDate && { birthDate }),
       ...(profession && { profession }),
+      ...(registration && { professionalRegistration: registration }),
       ...(note && { note }),
       ...commissionOf(data),
       ...categoryOf(data),
@@ -346,6 +355,11 @@ export async function updatePersonAction(
       document: values.document ? onlyDigits(values.document) : null,
       birthDate: formText(data, "birthDate") || null,
       profession: formText(data, "profession") || null,
+      // Só quem tem o campo na tela envia; os demais não mexem nele.
+      ...(hasRegistration(type) && {
+        professionalRegistration:
+          formText(data, "professionalRegistration") || null,
+      }),
       note: formText(data, "note") || null,
       ...commissionOf(data),
       ...categoryOf(data),

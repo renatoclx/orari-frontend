@@ -8,6 +8,7 @@ import { ChangePasswordDialog } from "@/components/layout/ChangePasswordDialog";
 import { MySignatureDialog } from "@/components/terms/signature/MySignatureDialog";
 import { ThemeMenuItem } from "@/components/layout/ThemeToggle";
 import { logout } from "@/app/(admin)/actions";
+import { saveMySignatureAction } from "@/app/(admin)/term-actions";
 import { PersonAvatar } from "@/components/shared/PersonAvatar";
 import { canAccess } from "@/utils/access";
 import { getInitials } from "@/utils/format";
@@ -145,6 +146,7 @@ export function UserMenu({ user }: UserMenuProps) {
           canEdit={canAccess(user.access, "terms", "edit")}
           onOpenChange={setSignatureOpen}
           suggestedName={user.name}
+          save={saveMySignatureAction}
         />
       )}
       <ChangePasswordDialog

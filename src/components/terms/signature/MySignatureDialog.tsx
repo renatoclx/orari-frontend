@@ -3,10 +3,10 @@
 import { useEffect, useState, useTransition } from "react";
 import { PenLine, X } from "lucide-react";
 import { toast } from "sonner";
-import {
-  getMySignatureAction,
-  saveMySignatureAction,
-} from "@/app/(admin)/term-actions";
+import { getMySignatureAction } from "@/app/(admin)/term-actions";
+import type { ActionFailure } from "@/lib/action-result";
+import { cn } from "@/lib/utils";
+import type { TermSignatureStyle } from "@/types/term-document";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,13 +18,25 @@ import {
 } from "@/components/ui/dialog";
 import { SignaturePad, type SignatureResult } from "./SignaturePad";
 
-/** "Minha assinatura": o profissional guarda a assinatura uma vez e a reusa nos termos. */
+/** Grava a assinatura: a ação do painel ou a do app (cada uma com a sua sessão). */
+export type SaveSignature = (
+  image: string,
+  style: TermSignatureStyle,
+) => Promise<{ ok: true } | ActionFailure>;
+
+/**
+ * "Minha assinatura": o profissional guarda a assinatura uma vez e a reusa nos
+ * termos. Serve ao painel e ao app: quem usa passa a ação de salvar.
+ */
 export function MySignatureDialog({
   open,
   onOpenChange,
   canEdit,
   suggestedName,
   onSaved,
+  save,
+  initialImage,
+  app = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -33,7 +45,16 @@ export function MySignatureDialog({
   /** Nome do usuário logado, já preenchido na opção "Digitar". */
   suggestedName: string;
   /** Chamado depois de salvar (ex.: o envio continua sozinho). */
-  onSaved?: () => void;
+  onSaved?: (image: string) => void;
+  /** Ação que grava; cada tela passa a da sua sessão. */
+  save: SaveSignature;
+  /**
+   * Assinatura já conhecida (o app a busca no servidor). Sem ela, o diálogo a
+   * busca ao abrir, como no painel. `null` = nenhuma salva.
+   */
+  initialImage?: string | null;
+  /** App do profissional: botões `h-12 w-full` e o desenho em botões de app. */
+  app?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -45,6 +66,9 @@ export function MySignatureDialog({
             canEdit={canEdit}
             suggestedName={suggestedName}
             onSaved={onSaved}
+            save={save}
+            initialImage={initialImage}
+            app={app}
           />
         )}
       </DialogContent>
@@ -57,18 +81,26 @@ function Content({
   canEdit,
   suggestedName,
   onSaved,
+  save,
+  initialImage,
+  app,
 }: {
   onClose: () => void;
   canEdit: boolean;
   suggestedName: string;
-  onSaved?: () => void;
+  onSaved?: (image: string) => void;
+  save: SaveSignature;
+  initialImage?: string | null;
+  app: boolean;
 }) {
   // undefined = carregando; null = nenhuma salva.
-  const [image, setImage] = useState<string | null | undefined>(undefined);
+  const [image, setImage] = useState<string | null | undefined>(initialImage);
   const [drawing, setDrawing] = useState(false);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
+    // Já veio pronta (app): não há o que buscar.
+    if (initialImage !== undefined) return;
     let active = true;
     getMySignatureAction()
       .then((result) => {
@@ -87,11 +119,13 @@ function Content({
     return () => {
       active = false;
     };
+    // Só na abertura: `initialImage` não muda enquanto o diálogo está aberto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleConfirm({ image: png, style }: SignatureResult) {
     startTransition(async () => {
-      const result = await saveMySignatureAction(png, style);
+      const result = await save(png, style);
       if (!result.ok) {
         toast.error(result.message);
         return;
@@ -99,7 +133,7 @@ function Content({
       toast.success("Assinatura salva.");
       setImage(png);
       setDrawing(false);
-      onSaved?.();
+      onSaved?.(png);
     });
   }
 
@@ -117,6 +151,7 @@ function Content({
           suggestedName={suggestedName}
           confirmLabel={pending ? "Salvando…" : "Salvar"}
           disabled={pending}
+          appActions={app}
           onConfirm={handleConfirm}
           onCancel={() => setDrawing(false)}
         />
@@ -137,13 +172,19 @@ function Content({
             )}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              className={cn(app && "h-12 w-full")}
+              onClick={onClose}
+            >
               <X aria-hidden="true" />
               Fechar
             </Button>
             {canEdit && (
               <Button
                 type="button"
+                className={cn(app && "h-12 w-full")}
                 onClick={() => setDrawing(true)}
                 disabled={image === undefined}
               >

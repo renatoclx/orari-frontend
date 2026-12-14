@@ -11,6 +11,7 @@ import {
 import { canAccess } from "@/utils/access";
 import { getProUnreadInfo } from "@/services/app-pro-notification.service";
 import { getProWelcome } from "@/services/app-pro-welcome.service";
+import { PendingTermsCard } from "@/components/client-app/terms/PendingTermsCard";
 import { HomeCommission } from "./HomeCommission";
 import { HomeWelcome } from "./HomeWelcome";
 import { HomeMonth } from "./HomeMonth";
@@ -107,6 +108,10 @@ async function HomeContent({
     <>
       {!welcome.dismissed && <HomeWelcome />}
       <InstallPrompt />
+      {/* Termo esperando a assinatura do profissional (0 sem o recurso). */}
+      {home.pendingTerms > 0 && (
+        <PendingTermsCard count={home.pendingTerms} href="/app/termos" />
+      )}
       <HomeToday today={home.today} timeZone={timeZone} />
       <HomeWeekChart week={home.week} today={todayIn(timeZone)} />
       <HomeMonth month={home.month} />

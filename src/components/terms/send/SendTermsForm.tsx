@@ -9,6 +9,7 @@ import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import {
   getMergedFieldsAction,
   getMySignatureAction,
+  saveMySignatureAction,
   previewTermsAction,
   sendTermsAction,
 } from "@/app/(admin)/term-actions";
@@ -539,6 +540,7 @@ export function SendTermsForm({
         onOpenChange={setSignatureOpen}
         canEdit={canSign}
         suggestedName={userName}
+        save={saveMySignatureAction}
         onSaved={handleSignatureSaved}
       />
     </form>

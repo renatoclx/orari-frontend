@@ -48,7 +48,14 @@ export function SignaturePad({
     canvas.height = Math.round(height * ratio);
     ctx.scale(ratio, ratio);
     const dark = document.documentElement.classList.contains("dark");
-    drawStrokes(ctx, strokesRef.current, width, height, 3, dark ? "#fff" : "#000");
+    drawStrokes(
+      ctx,
+      strokesRef.current,
+      width,
+      height,
+      3,
+      dark ? "#fff" : "#000",
+    );
   }, []);
 
   // Redesenha quando a área muda de tamanho (girar, redimensionar) ou volta a existir.
@@ -141,7 +148,13 @@ export function SignaturePad({
         </Button>
         <Button
           type="button"
-          onClick={() => onConfirm(strokesToPng(strokesRef.current))}
+          onClick={() => {
+            const rect = canvasRef.current?.getBoundingClientRect();
+            if (!rect) return;
+            onConfirm(
+              strokesToPng(strokesRef.current, rect.width, rect.height),
+            );
+          }}
           disabled={disabled || blank || needsRotation}
         >
           <Check aria-hidden="true" />
@@ -151,4 +164,3 @@ export function SignaturePad({
     </div>
   );
 }
-

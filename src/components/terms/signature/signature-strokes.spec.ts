@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlank, scaleStrokes } from "./signature-strokes";
+import { exportSize, isBlank, scaleStrokes } from "./signature-strokes";
 
 describe("scaleStrokes", () => {
   it("converte pontos relativos em pixels", () => {
@@ -15,4 +15,13 @@ describe("isBlank", () => {
   it("um ponto é em branco", () => expect(isBlank([[p]])).toBe(true));
   it("dois traços de 3 pontos não é em branco", () =>
     expect(isBlank([[p, p, p], [p, p, p]])).toBe(false));
+});
+
+describe("exportSize", () => {
+  it("mantém a proporção da área de desenho", () => {
+    expect(exportSize(464, 192)).toEqual({ width: 600, height: 248 });
+  });
+  it("limita a altura em áreas altas", () => {
+    expect(exportSize(300, 900).height).toBe(600);
+  });
 });

@@ -21,20 +21,27 @@ export function isBlank(strokes: Stroke[]): boolean {
   return points < 3;
 }
 
-const EXPORT_WIDTH = 600;
-const EXPORT_MAX_HEIGHT = 600;
+/** Maior lado do PNG, em pixels: mantém o arquivo pequeno (limite de 200 KB). */
+const EXPORT_MAX_SIDE = 600;
+/** Tamanho seguro quando a área medida é inválida (zero, negativa, NaN). */
+const FALLBACK_SIZE = { width: 600, height: 200 };
 /** Espessura da caneta na tela, em pixels CSS. */
 export const PEN_WIDTH = 3;
 
+function isValidSize(width: number, height: number) {
+  return width > 0 && height > 0 && Number.isFinite(width + height);
+}
+
 /**
- * Tamanho do PNG: largura fixa e altura na proporção da área de desenho, para
- * a assinatura não sair esticada. A altura tem teto para o arquivo ficar pequeno.
+ * Tamanho do PNG: a área de desenho reduzida/ampliada por um fator único, com
+ * o maior lado em 600. Os dois lados mudam juntos, então nada sai esticado.
  */
 export function exportSize(width: number, height: number) {
-  const h = Math.round((EXPORT_WIDTH * height) / width);
+  if (!isValidSize(width, height)) return { ...FALLBACK_SIZE };
+  const scale = EXPORT_MAX_SIDE / Math.max(width, height);
   return {
-    width: EXPORT_WIDTH,
-    height: Math.min(Math.max(h, 1), EXPORT_MAX_HEIGHT),
+    width: Math.max(Math.round(width * scale), 1),
+    height: Math.max(Math.round(height * scale), 1),
   };
 }
 
@@ -83,7 +90,9 @@ export function strokesToPng(
   if (!ctx) return "";
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, size.width, size.height);
-  const pen = (PEN_WIDTH * size.width) / width;
+  // Mesmo fator do tamanho: a caneta fica com o aspecto da tela.
+  const scale = isValidSize(width, height) ? size.width / width : 1;
+  const pen = PEN_WIDTH * scale;
   drawStrokes(ctx, strokes, size.width, size.height, pen, "#000000");
   return canvas.toDataURL("image/png");
 }

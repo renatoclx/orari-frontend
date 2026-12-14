@@ -60,6 +60,7 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
         clients={clients.items.map((item) => ({
           id: item.id,
           name: item.name,
+          clientAccountId: item.clientAccountId,
         }))}
         professionals={professionals.items.map((item) => ({
           id: item.id,
@@ -74,6 +75,7 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
           picked && {
             id: picked.id,
             name: picked.name,
+            clientAccountId: picked.clientAccountId,
             // Sem CPF ou nascimento a API recusa o envio: avisa antes.
             missingData: !picked.document || !picked.birthDate,
           }

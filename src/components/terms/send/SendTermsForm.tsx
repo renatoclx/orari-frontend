@@ -18,6 +18,7 @@ import { Combobox } from "@/components/shared/Combobox";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
 import { FormFooter } from "@/components/shared/FormFooter";
+import { showNoAppNotice } from "@/components/terms/send/client-app-notice";
 import { buildMissingNotices } from "@/components/terms/send/missing-data";
 import { MySignatureDialog } from "@/components/terms/signature/MySignatureDialog";
 import {
@@ -144,8 +145,11 @@ export function SendTermsForm({
       CLIENT_DATA_ERRORS.some((start) => notice?.startsWith(start)));
 
   // O aviso só vale para o cliente consultado; trocar de cliente o apaga.
-  const showNoApp =
-    clientAppEnabled && noAppClientId !== null && noAppClientId === clientId;
+  const showNoApp = showNoAppNotice(
+    clientAppEnabled,
+    clientSearch.options.find((item) => item.id === clientId),
+    noAppClientId !== null && noAppClientId === clientId,
+  );
   const appAccessHref = `/clientes?q=${encodeURIComponent(
     clientSearch.options.find((item) => item.id === clientId)?.name ?? "",
   )}`;
@@ -344,9 +348,13 @@ export function SendTermsForm({
                 {canEditClients && (
                   <Link
                     href={appAccessHref}
+                    // Nova aba: o formulário já preenchido não se perde.
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="font-medium text-primary hover:underline"
                   >
                     Gerar acesso ao app
+                    <span className="sr-only"> (abre em nova aba)</span>
                   </Link>
                 )}
               </p>

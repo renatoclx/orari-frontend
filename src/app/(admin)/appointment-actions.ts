@@ -217,7 +217,12 @@ export async function getPeriodAvailabilityAction(input: {
   }
 }
 
-export type ClientOption = { id: string; name: string };
+export type ClientOption = {
+  id: string;
+  name: string;
+  /** Conta no app (nulo = sem conta); ausente quando a origem não informa. */
+  clientAccountId?: string | null;
+};
 export type SearchClientsResult =
   { ok: true; clients: ClientOption[] } | ActionFailure;
 
@@ -236,7 +241,11 @@ export async function searchClientsAction(
       ok: true,
       clients: result.items
         .filter((client) => client.deletedAt === null)
-        .map((client) => ({ id: client.id, name: client.name })),
+        .map((client) => ({
+          id: client.id,
+          name: client.name,
+          clientAccountId: client.clientAccountId,
+        })),
     };
   } catch (error) {
     return failureFrom(error);

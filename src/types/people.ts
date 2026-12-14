@@ -41,6 +41,8 @@ export type PersonListItem = {
    * (no máximo 2 agendamentos futuros pelo app até confirmar).
    */
   portalConfirmed?: boolean;
+  /** Conta do cliente no app; nulo = ainda não usa o app. */
+  clientAccountId?: string | null;
   /** Só profissional: recebe comissão (o vinculado a um usuário ADMIN nasce sem). */
   receivesCommission?: boolean;
   principalContact: PrincipalContact | null;

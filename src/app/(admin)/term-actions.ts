@@ -28,7 +28,7 @@ import type {
   SignInPersonInput,
   TermDetail,
   TermListItem,
-  TermPreviewItem,
+  TermPreviewResult,
   TermSignatureStyle,
   VerifyIdentityInput,
 } from "@/types/term-document";
@@ -65,11 +65,11 @@ export async function getMergedFieldsAction(
 
 export async function previewTermsAction(
   input: PreviewTermsInput,
-): Promise<{ ok: true; items: TermPreviewItem[] } | ActionFailure> {
+): Promise<({ ok: true } & TermPreviewResult) | ActionFailure> {
   if (!allUuid(input.clientId, input.professionalId, ...input.templateIds)) {
     return INVALID;
   }
-  return run(async () => ({ items: await previewTerms(input) }));
+  return run(() => previewTerms(input));
 }
 
 export async function sendTermsAction(

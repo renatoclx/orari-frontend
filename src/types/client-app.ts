@@ -17,6 +17,8 @@ export type AppAccount = {
   /** Avisos ainda não vistos (o ponto na aba Menu). */
   unreadMessages: number;
   places: AppPlace[];
+  /** Termos esperando a assinatura do cliente (o ponto no Menu). */
+  pendingTerms: number;
 };
 
 /** Sessão aberta no cadastro, no login ou pelo link (o token volta uma vez só). */

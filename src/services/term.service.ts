@@ -12,7 +12,7 @@ import type {
   TermDetail,
   VerifyIdentityInput,
   TermListItem,
-  TermPreviewItem,
+  TermPreviewResult,
   TermSignatureStyle,
 } from "@/types/term-document";
 
@@ -30,8 +30,8 @@ export function getMergedFields(ids: string[]): Promise<MergedField[]> {
 
 export function previewTerms(
   input: PreviewTermsInput,
-): Promise<TermPreviewItem[]> {
-  return apiFetch<TermPreviewItem[]>("/terms/preview", post(input));
+): Promise<TermPreviewResult> {
+  return apiFetch<TermPreviewResult>("/terms/preview", post(input));
 }
 
 export function sendTerms(input: SendTermsInput): Promise<SendTermsResult> {

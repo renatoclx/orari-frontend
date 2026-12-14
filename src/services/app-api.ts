@@ -61,3 +61,37 @@ export async function appFetch<T>(
 
   return body as T;
 }
+
+/**
+ * Como `appFetch`, mas devolve os bytes (PDF do termo). Dado pessoal: sem cache.
+ * Erros viram `ApiError`, e 401 encerra a sessão do app.
+ */
+export async function appFetchBytes(
+  path: string,
+): Promise<{ bytes: ArrayBuffer; contentType: string }> {
+  const baseUrl = process.env.API_URL;
+  if (!baseUrl) {
+    throw new Error("API_URL não definida. Confira o .env.local.");
+  }
+
+  const token = await getAppToken();
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "Não foi possível conectar ao servidor.");
+  }
+
+  if (response.status === 401 && token) redirect(APP_SESSION_ENDED_PATH);
+
+  if (!response.ok) {
+    throw new ApiError(response.status, errorMessage(await readBody(response)));
+  }
+  return {
+    bytes: await response.arrayBuffer(),
+    contentType: response.headers.get("content-type") ?? "application/pdf",
+  };
+}

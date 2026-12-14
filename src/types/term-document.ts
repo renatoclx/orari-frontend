@@ -12,8 +12,8 @@ export type TermStatus =
 
 export type TermSignerRole = "PROFESSIONAL" | "CLIENT";
 
-/** Na plataforma (profissional) ou presencialmente, no aparelho (cliente). */
-export type TermSignMethod = "PANEL" | "IN_PERSON";
+/** Na plataforma (profissional), presencialmente (cliente) ou pelo app. */
+export type TermSignMethod = "PANEL" | "IN_PERSON" | "APP";
 
 /** Campo do atendimento já unido entre os modelos escolhidos. */
 export type MergedField = {
@@ -66,6 +66,8 @@ export type TermDetail = TermListItem & {
   revokeReason: string | null;
   cancelledAt: string | null;
   revokedAt: string | null;
+  /** O próprio cliente revogou pelo app (sem motivo nem usuário do painel). */
+  revokedByClient: boolean;
   /** O logado é o profissional do termo e ainda falta a assinatura dele. */
   canSignAsProfessional: boolean;
   /** A geração do PDF falhou de vez: só gerar de novo resolve. */
@@ -79,6 +81,12 @@ export type TermPreviewItem = {
   subtitle: string | null;
   body: TermDoc;
   checkItems: TermCheckItem[];
+};
+
+/** Resposta da prévia: `clientHasApp` diz se o cliente tem conta no app (aviso do envio). */
+export type TermPreviewResult = {
+  items: TermPreviewItem[];
+  clientHasApp: boolean;
 };
 
 /** Prévia: o mesmo do envio, sem `signNow`. */

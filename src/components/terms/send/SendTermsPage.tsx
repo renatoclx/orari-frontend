@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { SendTermsForm } from "@/components/terms/send/SendTermsForm";
 import { isUuid } from "@/lib/uuid";
 import { requireFeature } from "@/lib/require-feature";
+import { canAccess } from "@/utils/access";
 import { ApiError } from "@/services/api";
 import { getPerson, listPeople } from "@/services/people.service";
 import { listTermTemplates } from "@/services/term-template.service";
@@ -78,6 +79,7 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
           }
         }
         loggedProfessionalId={user.professional?.id ?? null}
+        canSign={canAccess(user.access, "terms", "edit")}
       />
     </div>
   );

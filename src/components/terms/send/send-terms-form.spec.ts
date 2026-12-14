@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { validateSendForm } from "@/components/terms/send/send-terms-form";
+import {
+  buildFieldValues,
+  validateSendForm,
+} from "@/components/terms/send/send-terms-form";
 import type { MergedField } from "@/types/term-document";
 
 const fields: MergedField[] = [
@@ -65,5 +68,21 @@ describe("validateSendForm", () => {
       professional: "Escolha o profissional",
       templates: "Escolha ao menos um termo",
     });
+  });
+});
+
+describe("buildFieldValues", () => {
+  it("manda só os campos atuais e tira os vazios opcionais", () => {
+    expect(
+      buildFieldValues(
+        {
+          "text:produto": " Botox ",
+          "text:lote": "A1",
+          "date:retorno": "",
+          "text:orfao": "x",
+        },
+        fields,
+      ),
+    ).toEqual({ "text:produto": "Botox", "text:lote": "A1" });
   });
 });

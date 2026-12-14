@@ -19,6 +19,7 @@ import { FormField } from "@/components/shared/FormField";
 import { FormFooter } from "@/components/shared/FormFooter";
 import { MySignatureDialog } from "@/components/terms/signature/MySignatureDialog";
 import {
+  buildFieldValues,
   validateSendForm,
   type SendFormErrors,
 } from "@/components/terms/send/send-terms-form";
@@ -44,6 +45,8 @@ type SendTermsFormProps = {
   picked?: ClientOption & { missingData: boolean };
   /** Profissional vinculado ao usuário logado, se houver. */
   loggedProfessionalId: string | null;
+  /** Tem "Edita" em termos: sem ele a API recusa assinar no envio. */
+  canSign: boolean;
 };
 
 // Erros da API que se resolvem no cadastro do cliente.
@@ -69,6 +72,7 @@ export function SendTermsForm({
   templates,
   picked,
   loggedProfessionalId,
+  canSign,
 }: SendTermsFormProps) {
   const router = useRouter();
   const [clientId, setClientId] = useState(picked?.id ?? "");
@@ -91,7 +95,7 @@ export function SendTermsForm({
 
   const clientSearch = useClientSearch(clients, clientId, picked);
   const signsNow =
-    professionalId !== "" && professionalId === loggedProfessionalId;
+    canSign && professionalId !== "" && professionalId === loggedProfessionalId;
   // Aviso de cadastro incompleto do cliente da URL; some ao trocar de cliente.
   const missingNotice =
     picked?.missingData && clientId === picked.id ? MISSING_DATA_MESSAGE : null;
@@ -131,6 +135,13 @@ export function SendTermsForm({
   }
 
   const values = { clientId, professionalId, templateIds, fieldValues };
+  // Payload da API: sem valores de modelos que saíram da seleção.
+  const payload = {
+    clientId,
+    professionalId,
+    templateIds,
+    fieldValues: buildFieldValues(fieldValues, mergedFields),
+  };
 
   // Mostra os erros e leva o foco ao primeiro; true se pode seguir.
   function validate(): boolean {
@@ -151,7 +162,7 @@ export function SendTermsForm({
     setWarning(null);
     if (!validate()) return;
     startTransition(async () => {
-      const result = await previewTermsAction(values);
+      const result = await previewTermsAction(payload);
       if (result.ok) setPreview(result.items);
       else setWarning(result.message);
     });
@@ -177,7 +188,7 @@ export function SendTermsForm({
     }
 
     startTransition(async () => {
-      const result = await sendTermsAction({ ...values, signNow: signsNow });
+      const result = await sendTermsAction({ ...payload, signNow: signsNow });
       if (!result.ok) {
         setWarning(result.message);
         return;
@@ -417,7 +428,7 @@ export function SendTermsForm({
           type="button"
           variant="outline"
           onClick={handlePreview}
-          disabled={pending}
+          disabled={pending || loadingFields}
         >
           <Eye aria-hidden="true" />
           Pré-visualizar
@@ -428,7 +439,7 @@ export function SendTermsForm({
             Cancelar
           </Link>
         </Button>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || loadingFields}>
           {signsNow ? (
             <Signature aria-hidden="true" />
           ) : (

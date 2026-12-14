@@ -35,3 +35,17 @@ export function validateSendForm(
 
   return errors;
 }
+
+// Só os campos dos modelos escolhidos agora: valores de modelos desmarcados
+// não seguem, e opcionais vazios são omitidos.
+export function buildFieldValues(
+  fieldValues: Record<string, string>,
+  mergedFields: MergedField[],
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const field of mergedFields) {
+    const value = (fieldValues[field.mergeKey] ?? "").trim();
+    if (value) result[field.mergeKey] = value;
+  }
+  return result;
+}

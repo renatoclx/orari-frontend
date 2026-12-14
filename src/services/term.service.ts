@@ -10,6 +10,7 @@ import type {
   SendTermsResult,
   SignInPersonInput,
   TermDetail,
+  VerifyIdentityInput,
   TermListItem,
   TermPreviewItem,
   TermSignatureStyle,
@@ -65,6 +66,17 @@ export function signInPerson(
   input: SignInPersonInput,
 ): Promise<TermDetail> {
   return apiFetch<TermDetail>(`/terms/${enc(id)}/sign-in-person`, post(input));
+}
+
+/** Confere CPF e nascimento antes de o cliente assinar (mesma trava de tentativas da assinatura). */
+export function verifyIdentity(
+  id: string,
+  input: VerifyIdentityInput,
+): Promise<{ ok: true }> {
+  return apiFetch<{ ok: true }>(
+    `/terms/${enc(id)}/verify-identity`,
+    post(input),
+  );
 }
 
 export function cancelTerm(id: string, reason: string): Promise<TermDetail> {

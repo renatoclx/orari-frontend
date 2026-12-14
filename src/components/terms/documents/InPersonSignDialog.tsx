@@ -4,7 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
-import { signInPersonAction } from "@/app/(admin)/term-actions";
+import {
+  signInPersonAction,
+  verifyIdentityAction,
+} from "@/app/(admin)/term-actions";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
 import { MaskedInput } from "@/components/shared/MaskedInput";
@@ -24,15 +27,16 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
+import {
+  isIdentityReason,
+  validateIdentity,
+  type IdentityErrors,
+} from "./identity-check";
+import { useCompactScreen } from "./use-compact-screen";
 import { maskCpf } from "@/utils/masks";
 import type { TermDetail } from "@/types/term-document";
 
 type Step = "read" | "identity" | "sign";
-
-// Erros de identidade (dados errados ou bloqueio) voltam ao passo 2; os demais ficam onde estão.
-const isIdentityError = (message: string) =>
-  message.startsWith("Dados não conferem") ||
-  message.startsWith("Muitas tentativas");
 
 type InPersonSignDialogProps = {
   term: Pick<
@@ -44,7 +48,8 @@ type InPersonSignDialogProps = {
 };
 
 /**
- * Assinatura do cliente neste aparelho, em tela cheia: lê o termo, confirma
+ * Assinatura do cliente neste aparelho: diálogo da plataforma no tablet e no
+ * computador, tela cheia no celular (assina com o dedo). Lê o termo, confirma
  * CPF e nascimento e desenha a assinatura. Não há "assinar sem ler": o
  * conteúdo só é substituído pelos passos seguintes ao continuar.
  */
@@ -58,7 +63,8 @@ export function InPersonSignDialog({
   const [checked, setChecked] = useState<string[]>([]);
   const [document, setDocument] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [error, setError] = useState<string>();
+  const [errors, setErrors] = useState<IdentityErrors>({});
+  const compact = useCompactScreen();
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -67,7 +73,7 @@ export function InPersonSignDialog({
     setChecked([]);
     setDocument("");
     setBirthDate("");
-    setError(undefined);
+    setErrors({});
     setDone(false);
   }
 
@@ -81,13 +87,21 @@ export function InPersonSignDialog({
     onOpenChange(next);
   }
 
+  // Confere CPF e nascimento na API antes de liberar o desenho: o cliente
+  // descobre o erro agora, não depois de assinar.
   function goToSign() {
-    if (document.length !== 11 || !birthDate) {
-      setError("Informe o CPF e a data de nascimento.");
-      return;
-    }
-    setError(undefined);
-    setStep("sign");
+    const found = validateIdentity(document, birthDate);
+    setErrors(found);
+    if (found.document || found.birthDate) return;
+    startTransition(async () => {
+      const result = await verifyIdentityAction(term.id, {
+        document,
+        birthDate,
+      });
+      if (result.ok) setStep("sign");
+      // Erro do servidor vira toast; o cliente segue no passo 2.
+      else toast.error(result.message);
+    });
   }
 
   function handleSign({ image, style }: SignatureResult) {
@@ -103,20 +117,26 @@ export function InPersonSignDialog({
         setDone(true);
         return;
       }
-      if (isIdentityError(result.message)) {
-        setError(result.message);
-        setStep("identity");
-      } else {
-        toast.error(result.message);
-      }
+      toast.error(result.message);
+      // Raro (corrida): a identidade deixou de conferir; volta ao passo 2.
+      if (isIdentityReason(result.reason)) setStep("identity");
     });
   }
+
+  const signing = step === "sign";
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={!done}
-        className="h-dvh max-h-none w-screen max-w-none grid-rows-[minmax(0,1fr)] rounded-none p-4 sm:max-w-none sm:p-6"
+        className={cn(
+          // Cabeçalho fixo e corpo rolável: só o corpo rola.
+          "grid-rows-[auto_minmax(0,1fr)] overflow-hidden",
+          compact
+            ? "h-dvh max-h-none w-screen max-w-none rounded-none p-4 sm:max-w-none"
+            : "max-h-[90dvh] p-6 sm:max-w-3xl",
+          done && "grid-rows-1",
+        )}
       >
         {done ? (
           <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
@@ -133,15 +153,8 @@ export function InPersonSignDialog({
             </Button>
           </div>
         ) : (
-          <div
-            className={cn(
-              "mx-auto flex w-full max-w-3xl flex-col gap-4",
-              // Assinar: a coluna tem a altura exata do diálogo, para os botões nunca saírem da tela.
-              step === "sign" && "h-full min-h-0 gap-2",
-              step !== "sign" && "content-start",
-            )}
-          >
-            {step === "sign" ? (
+          <>
+            {signing ? (
               // Cabeçalho de uma linha: o celular deitado tem pouca altura.
               <DialogHeader className="pr-8">
                 <DialogTitle className="truncate text-base">
@@ -152,7 +165,7 @@ export function InPersonSignDialog({
                 </DialogDescription>
               </DialogHeader>
             ) : (
-              <DialogHeader>
+              <DialogHeader className="pr-8">
                 <DialogTitle className="text-xl">{term.title}</DialogTitle>
                 <DialogDescription>
                   {step === "read"
@@ -162,109 +175,126 @@ export function InPersonSignDialog({
               </DialogHeader>
             )}
 
-            {step === "read" && (
-              <>
-                {term.subtitle && (
-                  <p className="text-muted-foreground">{term.subtitle}</p>
-                )}
-                <TermContent doc={term.body} />
-                {term.checkItems.length > 0 && (
-                  <ul className="space-y-3">
-                    {term.checkItems.map((item) => (
-                      <li key={item.key} className="flex items-start gap-3">
-                        <Checkbox
-                          id={`check-${item.key}`}
-                          checked={checked.includes(item.key)}
-                          onCheckedChange={(value) =>
-                            setChecked((current) =>
-                              value
-                                ? [...current, item.key]
-                                : current.filter((key) => key !== item.key),
-                            )
-                          }
-                        />
-                        <Label htmlFor={`check-${item.key}`}>
-                          {item.label}
-                        </Label>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Button
-                  className="h-12 w-full sm:w-auto sm:self-end"
-                  onClick={() => setStep("identity")}
-                >
-                  <ArrowRight aria-hidden="true" />
-                  Continuar
-                </Button>
-              </>
-            )}
-
-            {step === "identity" && (
-              // form: Enter (ou "Ir" no teclado do celular) avança.
-              <form
-                noValidate
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  goToSign();
-                }}
-                className="mx-auto w-full max-w-md space-y-4"
-              >
-                <FormField id="sign-document" label="CPF">
-                  <MaskedInput
-                    id="sign-document"
-                    mask={maskCpf}
-                    value={document}
-                    onValueChange={setDocument}
-                    inputMode="numeric"
-                    placeholder="000.000.000-00"
-                  />
-                </FormField>
-                <FormField id="sign-birth" label="Data de nascimento">
-                  <DatePicker
-                    id="sign-birth"
-                    name="birthDate"
-                    maxDate={new Date()}
-                    initialValue={birthDate}
-                    onValueChange={setBirthDate}
-                  />
-                </FormField>
-                {error && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {error}
-                  </p>
-                )}
-                <div className="flex flex-wrap justify-end gap-2">
+            <div
+              className={cn(
+                "flex min-h-0 flex-col gap-4",
+                // Assinar: sem rolagem; o espaço de assinatura define a altura.
+                signing ? "gap-2" : "overflow-y-auto overscroll-contain",
+              )}
+            >
+              {step === "read" && (
+                <>
+                  {term.subtitle && (
+                    <p className="text-muted-foreground">{term.subtitle}</p>
+                  )}
+                  <TermContent doc={term.body} />
+                  {term.checkItems.length > 0 && (
+                    <ul className="space-y-3">
+                      {term.checkItems.map((item) => (
+                        <li key={item.key} className="flex items-start gap-3">
+                          <Checkbox
+                            id={`check-${item.key}`}
+                            checked={checked.includes(item.key)}
+                            onCheckedChange={(value) =>
+                              setChecked((current) =>
+                                value
+                                  ? [...current, item.key]
+                                  : current.filter((key) => key !== item.key),
+                              )
+                            }
+                          />
+                          <Label htmlFor={`check-${item.key}`}>
+                            {item.label}
+                          </Label>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setStep("read")}
+                    className="h-12 w-full sm:h-9 sm:w-auto sm:self-end"
+                    onClick={() => setStep("identity")}
                   >
-                    <ArrowLeft aria-hidden="true" />
-                    Voltar
-                  </Button>
-                  <Button type="submit">
                     <ArrowRight aria-hidden="true" />
                     Continuar
                   </Button>
-                </div>
-              </form>
-            )}
+                </>
+              )}
 
-            {step === "sign" && (
-              <SignaturePad
-                fullscreen
-                // Nome do cliente congelado no termo.
-                suggestedName={term.client.name}
-                confirmLabel={pending ? "Assinando…" : "Assinar"}
-                cancelLabel="Voltar"
-                cancelIcon={ArrowLeft}
-                disabled={pending}
-                onConfirm={handleSign}
-                onCancel={() => setStep("identity")}
-              />
-            )}
-          </div>
+              {step === "identity" && (
+                // form: Enter (ou "Ir" no teclado do celular) avança.
+                <form
+                  noValidate
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    goToSign();
+                  }}
+                  className="mx-auto w-full max-w-md space-y-4"
+                >
+                  <FormField
+                    id="sign-document"
+                    label="CPF"
+                    error={errors.document}
+                  >
+                    <MaskedInput
+                      id="sign-document"
+                      mask={maskCpf}
+                      value={document}
+                      onValueChange={setDocument}
+                      inputMode="numeric"
+                      placeholder="000.000.000-00"
+                      disabled={pending}
+                      aria-invalid={!!errors.document}
+                    />
+                  </FormField>
+                  <FormField
+                    id="sign-birth"
+                    label="Data de nascimento"
+                    error={errors.birthDate}
+                  >
+                    <DatePicker
+                      id="sign-birth"
+                      name="birthDate"
+                      maxDate={new Date()}
+                      initialValue={birthDate}
+                      onValueChange={setBirthDate}
+                    />
+                  </FormField>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => setStep("read")}
+                    >
+                      <ArrowLeft aria-hidden="true" />
+                      Voltar
+                    </Button>
+                    <Button type="submit" disabled={pending}>
+                      <ArrowRight aria-hidden="true" />
+                      {pending ? "Conferindo…" : "Continuar"}
+                    </Button>
+                  </div>
+                </form>
+              )}
+
+              {signing && (
+                // No celular o espaço é a tela toda; no diálogo, uma altura fixa confortável.
+                <div className={cn("min-h-0", compact ? "flex-1" : "h-96")}>
+                  <SignaturePad
+                    fullscreen
+                    // Nome do cliente congelado no termo.
+                    suggestedName={term.client.name}
+                    confirmLabel={pending ? "Assinando…" : "Assinar"}
+                    cancelLabel="Voltar"
+                    cancelIcon={ArrowLeft}
+                    disabled={pending}
+                    onConfirm={handleSign}
+                    onCancel={() => setStep("identity")}
+                  />
+                </div>
+              )}
+            </div>
+          </>
         )}
       </DialogContent>
     </Dialog>

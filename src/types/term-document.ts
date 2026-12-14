@@ -100,6 +100,8 @@ export type SendTermsResult = {
   documents: { id: string; title: string; status: TermStatus }[];
 };
 
+export type VerifyIdentityInput = { document: string; birthDate: string };
+
 export type SignInPersonInput = {
   /** CPF, só dígitos. */
   document: string;

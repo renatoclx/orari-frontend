@@ -8,6 +8,8 @@ export type ActionFailure<Field extends string = string> = {
   field?: Field;
   /** Chaves de dados faltando (erro do envio de termos); ver SendTermsForm. */
   missingFields?: string[];
+  /** Motivo de negócio devolvido pela API (ex.: DOCUMENT_MISMATCH, LOCKED). */
+  reason?: string;
 };
 
 /**
@@ -31,9 +33,13 @@ export function failureFrom<Field extends string>(
       ? (missing as string[])
       : undefined;
 
+  // O motivo vem da rede: só vale se for texto.
+  const reason = (error.body as { reason?: unknown } | undefined)?.reason;
+
   return {
     ok: false,
     message: error.message,
+    ...(typeof reason === "string" && { reason }),
     ...(missingFields && { missingFields }),
     ...(error.status === 409 && conflictField && { field: conflictField }),
   };

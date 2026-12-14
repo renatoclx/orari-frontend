@@ -16,6 +16,7 @@ import {
   sendTerms,
   signAsProfessional,
   signInPerson,
+  verifyIdentity,
 } from "@/services/term.service";
 import type { MySignature } from "@/services/term.service";
 import type {
@@ -29,6 +30,7 @@ import type {
   TermListItem,
   TermPreviewItem,
   TermSignatureStyle,
+  VerifyIdentityInput,
 } from "@/types/term-document";
 import type { Paginated } from "@/types/api";
 
@@ -107,6 +109,18 @@ export async function signInPersonAction(
 ): Promise<{ ok: true; term: TermDetail } | ActionFailure> {
   if (!isUuid(id)) return INVALID;
   return run(async () => ({ term: await signInPerson(id, input) }), refresh);
+}
+
+export async function verifyIdentityAction(
+  id: string,
+  input: VerifyIdentityInput,
+): Promise<{ ok: true } | ActionFailure> {
+  if (!isUuid(id)) return INVALID;
+  // Só confere: não altera o termo, então não há o que revalidar.
+  return run(async () => {
+    await verifyIdentity(id, input);
+    return {};
+  });
 }
 
 export async function cancelTermAction(

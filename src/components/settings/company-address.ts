@@ -39,3 +39,10 @@ export function describeAddress(address: CompanyAddress) {
     line2: `${neighborhood}${address.cityName}/${address.stateAcronym}`,
   };
 }
+
+/** Aviso se há um endereço aberto e não confirmado ao salvar; senão, null. */
+export function unconfirmedAddressMessage(editing: boolean): string | null {
+  return editing
+    ? "Confirme o endereço em “Usar este endereço” ou cancele a edição."
+    : null;
+}

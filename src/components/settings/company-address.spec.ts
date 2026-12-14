@@ -3,6 +3,7 @@ import {
   addressPayload,
   describeAddress,
   fromDraft,
+  unconfirmedAddressMessage,
 } from "@/components/settings/company-address";
 
 const draft = {
@@ -55,5 +56,12 @@ describe("endereço da empresa", () => {
       line1: "Rua A, 10 – Sala 2",
       line2: "Centro, José Bonifácio/SP",
     });
+  });
+
+  it("endereço aberto e não confirmado bloqueia o salvar com aviso", () => {
+    expect(unconfirmedAddressMessage(true)).toBe(
+      "Confirme o endereço em “Usar este endereço” ou cancele a edição.",
+    );
+    expect(unconfirmedAddressMessage(false)).toBeNull();
   });
 });

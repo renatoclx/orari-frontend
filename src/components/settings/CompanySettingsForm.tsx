@@ -9,6 +9,7 @@ import {
   addressPayload,
   describeAddress,
   fromDraft,
+  unconfirmedAddressMessage,
 } from "@/components/settings/company-address";
 import { BusinessHoursField } from "@/components/settings/BusinessHoursField";
 import {
@@ -68,6 +69,7 @@ export function CompanySettingsForm({
   const [hourErrors, setHourErrors] = useState<Record<string, string>>({});
   const [address, setAddress] = useState(savedAddress);
   const [editingAddress, setEditingAddress] = useState(false);
+  const [addressError, setAddressError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const nextKey = useRef(1);
 
@@ -88,10 +90,18 @@ export function CompanySettingsForm({
     setHourErrors({});
     setAddress(savedAddress);
     setEditingAddress(false);
+    setAddressError(null);
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Endereço aberto e não confirmado: não some em silêncio ao salvar.
+    const open = unconfirmedAddressMessage(editingAddress);
+    if (open) {
+      setAddressError(open);
+      toast.error("Corrija os pontos destacados.");
+      return;
+    }
     const found = validateBusinessHours(drafts);
     setHourErrors(found);
     if (Object.keys(found).length > 0) {
@@ -179,12 +189,17 @@ export function CompanySettingsForm({
               states={states}
               pending={false}
               hideType
+              initial={address ?? undefined}
               submitLabel="Usar este endereço"
               onSubmit={(fields) => {
                 setAddress(fromDraft(fields));
                 setEditingAddress(false);
+                setAddressError(null);
               }}
-              onCancel={() => setEditingAddress(false)}
+              onCancel={() => {
+                setEditingAddress(false);
+                setAddressError(null);
+              }}
             />
           ) : (
             <div className="space-y-2">
@@ -228,6 +243,11 @@ export function CompanySettingsForm({
                 )}
               </div>
             </div>
+          )}
+          {addressError && (
+            <p role="alert" className="text-sm text-destructive">
+              {addressError}
+            </p>
           )}
         </section>
 

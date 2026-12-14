@@ -52,22 +52,31 @@ export async function TermDetailPage({ id }: { id: string }) {
       </div>
 
       <div className="min-h-0 flex-1 space-y-6 overflow-auto rounded-card border border-border bg-card p-6">
-        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-muted-foreground">Cliente</dt>
-            <dd className="font-medium">{term.client.name}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Profissional</dt>
-            <dd className="font-medium">{term.professional.name}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Enviado em</dt>
-            <dd className="font-medium tabular-nums">
-              {formatTermDateTime(term.sentAt, timeZone)}
-            </dd>
-          </div>
-        </dl>
+        {/* Dados do envio e ações numa linha só; em tela estreita, as ações descem. */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Cliente</dt>
+              <dd className="font-medium">{term.client.name}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Profissional</dt>
+              <dd className="font-medium">{term.professional.name}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Enviado em</dt>
+              <dd className="font-medium tabular-nums">
+                {formatTermDateTime(term.sentAt, timeZone)}
+              </dd>
+            </div>
+          </dl>
+
+          <TermDetailActions
+            term={term}
+            canSign={canAccess(user.access, "terms", "edit")}
+            canRemove={canAccess(user.access, "terms", "remove")}
+          />
+        </div>
 
         {reason && reasonAt && (
           <p className="rounded-card border border-destructive/30 bg-destructive/5 p-3 text-sm">
@@ -78,12 +87,6 @@ export async function TermDetailPage({ id }: { id: string }) {
             . Motivo: {reason}
           </p>
         )}
-
-        <TermDetailActions
-          term={term}
-          canSign={canAccess(user.access, "terms", "edit")}
-          canRemove={canAccess(user.access, "terms", "remove")}
-        />
 
         <TermContent doc={term.body} />
 

@@ -45,7 +45,7 @@ export function TermSignatures({
                   <p className="text-muted-foreground tabular-nums">
                     {formatTermDateTime(signature.signedAt, timeZone)} ·{" "}
                     {signature.method === "PANEL"
-                      ? "No painel"
+                      ? "Na plataforma"
                       : `Presencial${signature.panelUserName ? `, com ${signature.panelUserName}` : ""}`}
                   </p>
                 ) : (

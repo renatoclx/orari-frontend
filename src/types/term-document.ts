@@ -12,7 +12,7 @@ export type TermStatus =
 
 export type TermSignerRole = "PROFESSIONAL" | "CLIENT";
 
-/** No painel (profissional) ou presencialmente, no aparelho (cliente). */
+/** Na plataforma (profissional) ou presencialmente, no aparelho (cliente). */
 export type TermSignMethod = "PANEL" | "IN_PERSON";
 
 /** Campo do atendimento já unido entre os modelos escolhidos. */

@@ -9,6 +9,14 @@ const SIDE_MARGIN = 0.05;
 /** Tinta igual à do desenho (o papel é branco nos dois temas). */
 export const TYPED_INK = "#000";
 
+/** Limite do campo de nome; também mantém o PNG pequeno. */
+export const MAX_TYPED_NAME = 60;
+
+/** Corta o nome sugerido no limite do campo, senão o usuário não conseguiria digitar. */
+export function clampTypedName(name: string): string {
+  return name.slice(0, MAX_TYPED_NAME);
+}
+
 /** Nome vazio ou só com espaços não é assinatura. */
 export function isTypedBlank(text: string): boolean {
   return text.trim().length === 0;

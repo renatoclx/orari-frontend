@@ -15,9 +15,9 @@ export const SIGNATURE_FONT_FAMILY = dancingScript.style.fontFamily;
  * Espera a fonte carregar antes de desenhar: sem isso o canvas usaria a fonte
  * comum no primeiro desenho (o navegador só baixa a fonte quando alguém a usa).
  */
-export async function loadSignatureFont(text: string): Promise<void> {
+export async function loadSignatureFont(): Promise<void> {
   try {
-    await document.fonts.load(`600 48px ${SIGNATURE_FONT_FAMILY}`, text || "A");
+    await document.fonts.load(`600 48px ${SIGNATURE_FONT_FAMILY}`, "A");
   } catch {
     // Sem a fonte, o desenho segue com a fonte de reserva.
   }

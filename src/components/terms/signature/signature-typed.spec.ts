@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fitFontSize, isTypedBlank, typedMaxFontSize } from "./signature-typed";
+import {
+  clampTypedName,
+  fitFontSize,
+  isTypedBlank,
+  typedMaxFontSize,
+} from "./signature-typed";
 
 describe("isTypedBlank", () => {
   it("vazio e só espaços são em branco", () => {
@@ -56,5 +61,14 @@ describe("fitFontSize", () => {
     expect(
       fitFontSize({ widthAtRef: 0, refSize: 100, maxWidth: 500, maxSize: 80 }),
     ).toBe(80);
+  });
+});
+
+describe("clampTypedName", () => {
+  it("corta o nome sugerido no limite do campo", () => {
+    expect(clampTypedName("a".repeat(90))).toHaveLength(60);
+  });
+  it("nome curto fica como está", () => {
+    expect(clampTypedName("Ana")).toBe("Ana");
   });
 });

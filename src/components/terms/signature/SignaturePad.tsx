@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RotateToSign } from "./RotateToSign";
 import { loadSignatureFont, SIGNATURE_FONT_FAMILY } from "./signature-font";
-import { isTypedBlank, typedToPng } from "./signature-typed";
+import { clampTypedName, isTypedBlank, typedToPng } from "./signature-typed";
 import { TypedSignature } from "./TypedSignature";
 import type { TermSignatureStyle } from "@/types/term-document";
 import {
@@ -61,8 +61,12 @@ export function SignaturePad({
   const drawingRef = useRef(false);
   const [blank, setBlank] = useState(true);
   const [mode, setMode] = useState<TermSignatureStyle>("DRAWN");
-  const [typedName, setTypedName] = useState(suggestedName);
+  const [typedName, setTypedName] = useState(() =>
+    clampTypedName(suggestedName),
+  );
   const typedCanvasRef = useRef<HTMLCanvasElement>(null);
+  // Evita confirmar duas vezes enquanto a fonte carrega.
+  const [confirming, setConfirming] = useState(false);
   const typing = mode === "TYPED";
 
   // Contexto já na escala da tela (após resize); a caneta é sempre preta no papel branco.
@@ -152,8 +156,10 @@ export function SignaturePad({
   // Digitar: espera a fonte e exporta no mesmo tamanho/regras do desenho.
   async function confirmTyped() {
     const rect = typedCanvasRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    await loadSignatureFont("");
+    if (!rect || confirming) return;
+    setConfirming(true);
+    await loadSignatureFont();
+    setConfirming(false);
     onConfirm({
       image: typedToPng(
         typedName,
@@ -249,6 +255,7 @@ export function SignaturePad({
           }}
           disabled={
             disabled ||
+            confirming ||
             (typing ? isTypedBlank(typedName) : blank || needsRotation)
           }
         >

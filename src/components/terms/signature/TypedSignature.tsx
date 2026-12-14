@@ -4,10 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { loadSignatureFont, SIGNATURE_FONT_FAMILY } from "./signature-font";
-import { drawTyped } from "./signature-typed";
-
-/** Nomes longos viram rabisco; o limite também mantém o PNG pequeno. */
-const MAX_NAME = 60;
+import { drawTyped, MAX_TYPED_NAME } from "./signature-typed";
 
 type TypedSignatureProps = {
   value: string;
@@ -32,7 +29,7 @@ export function TypedSignature({
   useEffect(() => {
     let active = true;
     // Um único arquivo cobre o alfabeto todo: não depende do texto digitado.
-    loadSignatureFont("").then(() => active && setFontReady(true));
+    loadSignatureFont().then(() => active && setFontReady(true));
     return () => {
       active = false;
     };
@@ -64,7 +61,7 @@ export function TypedSignature({
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        maxLength={MAX_NAME}
+        maxLength={MAX_TYPED_NAME}
         disabled={disabled}
         aria-label="Seu nome"
         placeholder="Digite seu nome como quer que apareça"

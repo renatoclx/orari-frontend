@@ -4,6 +4,7 @@ import {
   termActions,
   termBadge,
   termsCount,
+  termRevokedLabel,
   termSentLabel,
 } from "./app-terms";
 
@@ -40,6 +41,14 @@ describe("termSentLabel", () => {
     // 01h UTC ainda é o dia anterior em Brasília.
     expect(termSentLabel("2026-12-14T01:00:00.000Z")).toBe(
       "Enviado em 13/12/2026",
+    );
+  });
+});
+
+describe("termRevokedLabel", () => {
+  it("mostra a data da revogação no fuso do Brasil", () => {
+    expect(termRevokedLabel("2026-12-14T01:00:00.000Z")).toBe(
+      "Revogado por você em 13/12/2026",
     );
   });
 });
@@ -88,6 +97,22 @@ describe("termActions", () => {
     });
   });
 
+  it("revogado sem PDF pronto: nada a baixar nem 'gerando'", () => {
+    expect(
+      termActions({
+        ...base,
+        status: "REVOKED",
+        canRevoke: false,
+        pdfReady: false,
+      }),
+    ).toEqual({
+      sign: false,
+      download: false,
+      generating: false,
+      revoke: false,
+    });
+  });
+
   it("assinado sem PDF ainda: gerando", () => {
     expect(termActions({ ...base, pdfReady: false })).toEqual({
       sign: false,
@@ -97,12 +122,12 @@ describe("termActions", () => {
     });
   });
 
-  it("revogado: sem ações", () => {
+  it("revogado: só baixar o documento (a API entrega o PDF)", () => {
     expect(
       termActions({ ...base, status: "REVOKED", canRevoke: false }),
     ).toEqual({
       sign: false,
-      download: false,
+      download: true,
       generating: false,
       revoke: false,
     });

@@ -32,6 +32,14 @@ export function termSentLabel(sentAt: string): string {
   return `Enviado em ${date}`;
 }
 
+/** "Revogado por você em 13/12/2026" (mesmo fuso do "Enviado em"). */
+export function termRevokedLabel(revokedAt: string): string {
+  const date = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: DEFAULT_TIME_ZONE,
+  }).format(new Date(revokedAt));
+  return `Revogado por você em ${date}`;
+}
+
 /**
  * Botões do detalhe. Termo cancelado nunca tem ação, mesmo que a API mande
  * `canSign` (a API também recusa a assinatura com 409).
@@ -46,9 +54,11 @@ export function termActions(
     return { sign: false, download: false, generating: false, revoke: false };
   }
   const signed = term.status === "SIGNED";
+  // O revogado também baixa o documento (a API entrega o PDF).
+  const hasDocument = signed || term.status === "REVOKED";
   return {
     sign: term.canSign,
-    download: signed && term.pdfReady,
+    download: hasDocument && term.pdfReady,
     // O PDF é gerado depois da assinatura: enquanto isso, botão desativado.
     generating: signed && !term.pdfReady,
     revoke: term.canRevoke,

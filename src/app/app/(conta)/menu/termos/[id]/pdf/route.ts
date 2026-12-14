@@ -8,36 +8,36 @@ const NO_STORE = { "Cache-Control": "no-store" };
 /**
  * PDF do termo para o cliente no app. A API exige o token no cabeçalho, então
  * este Route Handler lê o token do cookie do app, busca o PDF e entrega os
- * bytes. Erros (inclusive o 409 de "ainda sendo gerado") voltam em JSON { message }.
+ * bytes. Em erro (inclusive o 409 de "ainda sendo gerado") volta para a página
+ * do termo: o link não tem `download`, então o celular não salva um JSON de
+ * erro como se fosse "termo.pdf".
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: RouteContext<"/app/menu/termos/[id]/pdf">,
 ) {
   const { id } = await params;
-  if (!isUuid(id)) {
-    return Response.json(
-      { message: "Termo não encontrado." },
-      { status: 404, headers: NO_STORE },
-    );
-  }
+  // 303: o navegador segue com GET e mostra a página, sem baixar nada.
+  const back = (path: string) =>
+    new Response(null, {
+      status: 303,
+      headers: { Location: new URL(path, request.url).toString(), ...NO_STORE },
+    });
+  if (!isUuid(id)) return back("/app/menu/termos");
 
   try {
     const { bytes, contentType } = await getClientTermPdf(id);
     return new Response(bytes, {
       headers: {
         "Content-Type": contentType,
+        // attachment: sem o atributo `download` no link, é isto que baixa o arquivo.
         // Nome genérico: cabeçalhos e logs não levam dado pessoal.
-        "Content-Disposition": 'inline; filename="termo.pdf"',
+        "Content-Disposition": 'attachment; filename="termo.pdf"',
         ...NO_STORE,
       },
     });
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    return Response.json(
-      { message: error.message },
-      // Falha de conexão (status 0) é 502 para o navegador.
-      { status: error.status || 502, headers: NO_STORE },
-    );
+    return back(`/app/menu/termos/${id}`);
   }
 }

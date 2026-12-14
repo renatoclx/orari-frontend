@@ -1,10 +1,7 @@
 // Espelha os termos dos apps (cliente: /portal-account/terms; profissional:
 // /professional-app/terms). O texto vem congelado do envio.
 import type { TermCheckItem, TermDoc } from "@/types/term";
-import type {
-  TermSignatureStyle,
-  TermStatus,
-} from "@/types/term-document";
+import type { TermSignatureStyle, TermStatus } from "@/types/term-document";
 
 export type AppTermItem = {
   id: string;
@@ -24,7 +21,7 @@ export type AppTermDetail = AppTermItem & {
   checkItems: TermCheckItem[];
   /** Chaves marcadas pelo cliente; null até ele assinar. */
   clientChecked: string[] | null;
-  /** Pendente e o logado é o profissional do termo (sempre false no cliente). */
+  /** Falta a assinatura de quem está logado (profissional do termo ou cliente). */
   canSign: boolean;
   cancelled: boolean;
 };

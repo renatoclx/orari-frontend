@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { AppTermSignFlow } from "./AppTermSignFlow";
-import { termActions, termBadge } from "./app-terms";
+import { termActions, termBadge, termRevokedLabel } from "./app-terms";
 import type { ClientTermDetail } from "@/types/app-term";
 
 /**
@@ -77,8 +77,13 @@ export function AppTermDetail({ term }: { term: ClientTermDetail }) {
         backHref="/app/menu/termos"
         backLabel="Termos"
       />
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <Badge variant={badge.variant}>{badge.label}</Badge>
+        {term.status === "REVOKED" && term.revokedAt && (
+          <span className="text-sm text-muted-foreground">
+            {termRevokedLabel(term.revokedAt)}
+          </span>
+        )}
       </div>
 
       <article className="rounded-card border border-border bg-card p-4">
@@ -121,7 +126,6 @@ export function AppTermDetail({ term }: { term: ClientTermDetail }) {
         {actions.download && (
           <a
             href={`/app/menu/termos/${term.id}/pdf`}
-            download="termo.pdf"
             className={cn(buttonVariants(), "h-12 w-full")}
           >
             <Download aria-hidden="true" />
@@ -150,7 +154,7 @@ export function AppTermDetail({ term }: { term: ClientTermDetail }) {
         open={confirmRevoke}
         onOpenChange={setConfirmRevoke}
         title="Revogar este termo?"
-        description="A empresa será informada e o termo deixa de valer."
+        description="A empresa verá que você revogou e o termo deixa de valer."
         confirmLabel="Revogar"
         pendingLabel="Revogando…"
         pending={pending}

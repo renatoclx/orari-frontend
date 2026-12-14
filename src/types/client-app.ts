@@ -150,7 +150,13 @@ export type PushSubscriptionJson = {
 export type AppMessage = {
   id: string;
   kind:
-    "REMINDER" | "APPOINTMENT" | "BIRTHDAY" | "MISS_YOU" | "CAMPAIGN" | "TEST";
+    | "REMINDER"
+    | "APPOINTMENT"
+    | "BIRTHDAY"
+    | "MISS_YOU"
+    | "CAMPAIGN"
+    | "TEST"
+    | "TERM";
   title: string;
   body: string;
   url: string | null;

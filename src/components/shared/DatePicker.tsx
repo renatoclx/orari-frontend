@@ -12,6 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { calendarStartMonth } from "@/utils/calendar-month";
 import { maskDate, parseBrDate } from "@/utils/masks";
 
 type DatePickerProps = {
@@ -145,7 +146,7 @@ export function DatePicker({
                 ? new Date(minDate.getFullYear() + 2, minDate.getMonth())
                 : (maxDate ?? new Date())
             }
-            defaultMonth={date ?? minDate ?? maxDate}
+            defaultMonth={calendarStartMonth({ date, minDate, maxDate })}
             disabled={
               minDate
                 ? { before: minDate }

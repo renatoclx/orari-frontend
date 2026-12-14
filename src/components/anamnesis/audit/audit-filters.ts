@@ -125,9 +125,11 @@ type AuditNames = Record<string, string>;
  * plataforma; nas demais, é um usuário que a tela não conseguiu identificar.
  */
 export function auditActorName(
-  log: Pick<AuditLogItem, "action" | "userId">,
+  log: Pick<AuditLogItem, "action" | "userId"> & { actorLabel?: string | null },
   userNames: AuditNames,
 ): string {
+  // Sem usuário: foi o cliente pelo app (a API manda o rótulo pronto).
+  if (log.userId === null) return log.actorLabel ?? "Cliente (pelo app)";
   return (
     userNames[log.userId] ??
     (userTargetActions.includes(log.action)

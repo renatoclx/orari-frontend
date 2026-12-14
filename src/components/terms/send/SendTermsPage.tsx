@@ -83,6 +83,8 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
         userName={user.name}
         canEditClients={canAccess(user.access, "clients", "edit")}
         canEditProfessionals={canAccess(user.access, "professionals", "edit")}
+        // O link leva à lista de clientes, onde fica o "Acesso ao portal".
+        clientAppEnabled={canAccess(user.access, "client-portal")}
       />
     </div>
   );

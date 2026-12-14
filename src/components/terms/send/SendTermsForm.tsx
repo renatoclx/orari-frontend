@@ -54,6 +54,8 @@ type SendTermsFormProps = {
   /** Pode abrir o cadastro de clientes / de profissionais ("Edita"). */
   canEditClients: boolean;
   canEditProfessionals: boolean;
+  /** Empresa com o app do cliente no plano; sem ele não há o que avisar. */
+  clientAppEnabled: boolean;
 };
 
 /** Falha da API no envio; `missingFields` diz de quem é cada dado faltando. */
@@ -86,6 +88,7 @@ export function SendTermsForm({
   userName,
   canEditClients,
   canEditProfessionals,
+  clientAppEnabled,
 }: SendTermsFormProps) {
   const router = useRouter();
   const [clientId, setClientId] = useState(picked?.id ?? "");
@@ -101,6 +104,8 @@ export function SendTermsForm({
   const [errors, setErrors] = useState<SendFormErrors>({});
   const [warning, setWarning] = useState<Warning | null>(null);
   const [preview, setPreview] = useState<TermPreviewItem[] | null>(null);
+  // Resposta da prévia: o cliente (do `appClientId`) ainda não tem conta no app.
+  const [noAppClientId, setNoAppClientId] = useState<string | null>(null);
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   // Descarta a resposta de campos de uma seleção que já mudou.
@@ -137,6 +142,13 @@ export function SendTermsForm({
     clientId !== "" &&
     (notice === missingNotice ||
       CLIENT_DATA_ERRORS.some((start) => notice?.startsWith(start)));
+
+  // O aviso só vale para o cliente consultado; trocar de cliente o apaga.
+  const showNoApp =
+    clientAppEnabled && noAppClientId !== null && noAppClientId === clientId;
+  const appAccessHref = `/clientes?q=${encodeURIComponent(
+    clientSearch.options.find((item) => item.id === clientId)?.name ?? "",
+  )}`;
 
   function clear(field: keyof SendFormErrors) {
     setErrors((current) => ({ ...current, [field]: undefined }));
@@ -203,8 +215,10 @@ export function SendTermsForm({
     if (!validate()) return;
     startTransition(async () => {
       const result = await previewTermsAction(payload);
-      if (result.ok) setPreview(result.items);
-      else setWarning(result);
+      if (result.ok) {
+        setPreview(result.items);
+        setNoAppClientId(result.clientHasApp ? null : clientId);
+      } else setWarning(result);
     });
   }
 
@@ -312,6 +326,30 @@ export function SendTermsForm({
                   </p>
                 )}
               </div>
+            </div>
+          )}
+
+          {showNoApp && (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
+            >
+              <TriangleAlert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <p>
+                Este cliente ainda não usa o app. O termo fica esperando até ele
+                entrar.{" "}
+                {canEditClients && (
+                  <Link
+                    href={appAccessHref}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Gerar acesso ao app
+                  </Link>
+                )}
+              </p>
             </div>
           )}
 

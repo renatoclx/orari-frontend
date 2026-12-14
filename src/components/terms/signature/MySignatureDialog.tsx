@@ -171,6 +171,12 @@ function Content({
               "Nenhuma assinatura cadastrada"
             )}
           </div>
+          {/* Sem "Edita" não há botão para criar: diz o que fazer, em vez de deixar sem saída. */}
+          {image === null && !canEdit && (
+            <p className="text-sm text-muted-foreground">
+              Peça a quem administra o Orari para cadastrar a sua assinatura.
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"

@@ -3,6 +3,7 @@ import {
   canSignInPerson,
   formatTermField,
   TERM_STATUS_LABELS,
+  termReasonLine,
   termStatusVariant,
 } from "@/components/terms/documents/term-status";
 
@@ -59,5 +60,47 @@ describe("canSignInPerson", () => {
     expect(canSignInPerson("SIGNED")).toBe(false);
     expect(canSignInPerson("REVOKED")).toBe(false);
     expect(canSignInPerson("CANCELLED")).toBe(false);
+  });
+});
+
+describe("termReasonLine", () => {
+  const base = {
+    status: "REVOKED" as const,
+    revokedByClient: false,
+    cancelReason: null,
+    revokeReason: null,
+    cancelledAt: null,
+    revokedAt: null,
+  };
+
+  it("revogado pelo cliente no app não mostra motivo", () => {
+    const line = termReasonLine(
+      { ...base, revokedByClient: true, revokedAt: "2026-12-14T12:30:00Z" },
+      "America/Sao_Paulo",
+    );
+    expect(line).toBe("Revogado pelo cliente no app em 14/12/2026 09:30.");
+  });
+
+  it("revogado pelo painel mostra o motivo", () => {
+    const line = termReasonLine(
+      { ...base, revokeReason: "Erro", revokedAt: "2026-12-14T12:30:00Z" },
+      "America/Sao_Paulo",
+    );
+    expect(line).toBe("Revogado em 14/12/2026 09:30. Motivo: Erro");
+  });
+
+  it("cancelado mostra o motivo; sem motivo não mostra nada", () => {
+    expect(
+      termReasonLine(
+        {
+          ...base,
+          status: "CANCELLED",
+          cancelReason: "Enviado errado",
+          cancelledAt: "2026-12-14T12:30:00Z",
+        },
+        "America/Sao_Paulo",
+      ),
+    ).toBe("Cancelado em 14/12/2026 09:30. Motivo: Enviado errado");
+    expect(termReasonLine({ ...base, status: "SIGNED" }, "UTC")).toBeNull();
   });
 });

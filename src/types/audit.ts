@@ -24,7 +24,10 @@ export type AuditAction =
 export type AuditLogItem = {
   id: string;
   companyId: string;
-  userId: string;
+  /** Nulo quando quem agiu foi o cliente, pelo app. */
+  userId: string | null;
+  /** "Cliente (pelo app)" quando não há usuário; vem da API. */
+  actorLabel?: string | null;
   action: AuditAction;
   /** Tipo do alvo (ex.: ANAMNESIS, CLIENT, COMPANY). */
   entityType: string;

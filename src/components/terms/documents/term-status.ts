@@ -49,3 +49,29 @@ export const canRevokeTerm = (status: TermStatus) => status === "SIGNED";
 export function formatTermField(field: TermDetailField): string {
   return field.type === "DATE" ? formatDateOnly(field.value) : field.value;
 }
+
+/**
+ * Linha do quadro de revogação/cancelamento no detalhe. Revogado pelo cliente no
+ * app não tem motivo (ele só toca em "Revogar"); nos demais casos o motivo é
+ * obrigatório e vem junto.
+ */
+export function termReasonLine(
+  term: {
+    status: TermStatus;
+    revokedByClient: boolean;
+    cancelReason: string | null;
+    revokeReason: string | null;
+    cancelledAt: string | null;
+    revokedAt: string | null;
+  },
+  timeZone: string,
+): string | null {
+  if (term.status === "REVOKED" && term.revokedByClient && term.revokedAt) {
+    return `Revogado pelo cliente no app em ${formatTermDateTime(term.revokedAt, timeZone)}.`;
+  }
+  const reason = term.cancelReason ?? term.revokeReason;
+  const at = term.cancelledAt ?? term.revokedAt;
+  if (!reason || !at) return null;
+  const label = term.status === "REVOKED" ? "Revogado" : "Cancelado";
+  return `${label} em ${formatTermDateTime(at, timeZone)}. Motivo: ${reason}`;
+}

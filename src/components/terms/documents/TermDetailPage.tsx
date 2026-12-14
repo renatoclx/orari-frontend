@@ -7,6 +7,7 @@ import { TermStatusBadge } from "@/components/terms/documents/TermStatusBadge";
 import {
   formatTermField,
   formatTermDateTime,
+  termReasonLine,
 } from "@/components/terms/documents/term-status";
 import { TermContent } from "@/components/terms/TermContent";
 import { isUuid } from "@/lib/uuid";
@@ -29,8 +30,7 @@ export async function TermDetailPage({ id }: { id: string }) {
   });
   const timeZone = user.company.timezone;
   const fields = term.fields.filter((field) => field.value);
-  const reason = term.cancelReason ?? term.revokeReason;
-  const reasonAt = term.cancelledAt ?? term.revokedAt;
+  const reasonLine = termReasonLine(term, timeZone);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -78,13 +78,9 @@ export async function TermDetailPage({ id }: { id: string }) {
           />
         </div>
 
-        {reason && reasonAt && (
+        {reasonLine && (
           <p className="rounded-card border border-destructive/30 bg-destructive/5 p-3 text-sm">
-            {term.status === "REVOKED" ? "Revogado" : "Cancelado"} em{" "}
-            <span className="tabular-nums">
-              {formatTermDateTime(reasonAt, timeZone)}
-            </span>
-            . Motivo: {reason}
+            {reasonLine}
           </p>
         )}
 

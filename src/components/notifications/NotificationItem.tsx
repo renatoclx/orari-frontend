@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   Clock,
+  FileSignature,
   Sparkles,
   Sun,
   type LucideIcon,
@@ -20,6 +21,7 @@ const CATEGORY_ICON: Record<NotificationCategory, LucideIcon> = {
   REMINDER: Clock,
   DAILY_SUMMARY: Sun,
   PENDING_SUMMARY: ClipboardList,
+  TERM: FileSignature,
   WELCOME: Sparkles,
 };
 

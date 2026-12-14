@@ -18,3 +18,24 @@ export function termStatusVariant(
   if (status === "REVOKED" || status === "CANCELLED") return "destructive";
   return "secondary";
 }
+
+/** "14/12/2026 09:30", no fuso da empresa (envio e assinaturas). */
+export function formatTermDateTime(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone,
+    dateStyle: "short",
+    timeStyle: "short",
+    hourCycle: "h23",
+  })
+    .format(new Date(iso))
+    .replace(", ", " ");
+}
+
+/** Ainda dá para cancelar (só antes de assinado por todos). */
+export const canCancelTerm = (status: TermStatus) =>
+  status === "AWAITING_BOTH" ||
+  status === "AWAITING_PROFESSIONAL" ||
+  status === "AWAITING_CLIENT";
+
+/** Revogação só vale para termo assinado. */
+export const canRevokeTerm = (status: TermStatus) => status === "SIGNED";

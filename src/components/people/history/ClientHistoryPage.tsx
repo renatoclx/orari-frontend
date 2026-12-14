@@ -23,10 +23,11 @@ import {
 import { HistoryPayments } from "@/components/people/history/HistoryPayments";
 import { HistoryRecurrencesAndPlans } from "@/components/people/history/HistoryRecurrencesAndPlans";
 import {
-  HISTORY_TABS,
-  HistoryTabs,
+  parseHistoryTab,
   type HistoryTab,
-} from "@/components/people/history/HistoryTabs";
+} from "@/components/people/history/history-tabs";
+import { HistoryTabs } from "@/components/people/history/HistoryTabs";
+import { HistoryTerms } from "@/components/terms/documents/HistoryTerms";
 import { PEOPLE_KINDS } from "@/components/people/people-kinds";
 import { PersonDetailsDialog } from "@/components/people/PersonDetailsDialog";
 import { PortalAccessDialog } from "@/components/portal-access/PortalAccessDialog";
@@ -45,6 +46,7 @@ import { listClientPlans } from "@/services/client-plan.service";
 import { listContacts } from "@/services/contact.service";
 import { listClientPayments } from "@/services/payment.service";
 import { getPerson, listPeople } from "@/services/people.service";
+import { listTerms } from "@/services/term.service";
 import { listRecurrences } from "@/services/recurrence.service";
 import { listServices } from "@/services/service.service";
 import { anamnesisAccess } from "@/utils/anamnesis-access";
@@ -81,9 +83,6 @@ export async function ClientHistoryPage({
   searchParams,
 }: ClientHistoryPageProps) {
   const renderedAt = new Date();
-  const requestedTab: HistoryTab =
-    HISTORY_TABS.find((item) => item.id === searchParams.aba)?.id ??
-    "agendamentos";
   const when: HistoryFilter =
     HISTORY_FILTERS.find((filter) => filter.id === searchParams.quando)?.id ??
     "proximos";
@@ -101,12 +100,13 @@ export async function ClientHistoryPage({
   });
   if (client.type !== "CLIENT") notFound();
   const timeZone = user.company.timezone;
-  // Sem acesso às fichas, a aba Anamnese não existe: cai na primeira.
-  const canAccessAnamnesis = anamnesisAccess(user).canAccess;
-  const tab: HistoryTab =
-    requestedTab === "anamnese" && !canAccessAnamnesis
-      ? "agendamentos"
-      : requestedTab;
+  // Sem acesso às fichas (ou aos termos), a aba não existe: cai na primeira.
+  const tabAccess = {
+    anamnesis: anamnesisAccess(user).canAccess,
+    // Termos enviados são do ADMIN, com "Visualiza" liberado.
+    terms: user.type === "ADMIN" && canAccess(user.access, "terms"),
+  };
+  const tab: HistoryTab = parseHistoryTab(searchParams.aba, tabAccess);
   const principal = contacts.find((contact) => contact.isPrincipal);
 
   // Resumo do cabeçalho, com os filtros que a API já tem.
@@ -241,6 +241,19 @@ export async function ClientHistoryPage({
         clientId={id}
         canCreate={client.deletedAt === null}
         anamneses={result.items}
+        footer={pagination(result.total, {})}
+      />
+    );
+  } else if (tab === "termos") {
+    const result = await listTerms({ clientId: id, page, limit: PAGE_SIZE });
+    content = (
+      <HistoryTerms
+        clientId={id}
+        canSend={
+          client.deletedAt === null && canAccess(user.access, "terms", "create")
+        }
+        terms={result.items}
+        timeZone={timeZone}
         footer={pagination(result.total, {})}
       />
     );
@@ -395,11 +408,7 @@ export async function ClientHistoryPage({
         ))}
       </div>
 
-      <HistoryTabs
-        basePath={basePath}
-        current={tab}
-        showAnamnesis={canAccessAnamnesis}
-      />
+      <HistoryTabs basePath={basePath} current={tab} access={tabAccess} />
       {content}
     </div>
   );

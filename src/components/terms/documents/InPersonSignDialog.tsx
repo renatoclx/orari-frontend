@@ -1,0 +1,230 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { toast } from "sonner";
+import { signInPersonAction } from "@/app/(admin)/term-actions";
+import { DatePicker } from "@/components/shared/DatePicker";
+import { FormField } from "@/components/shared/FormField";
+import { MaskedInput } from "@/components/shared/MaskedInput";
+import { SignaturePad } from "@/components/terms/signature/SignaturePad";
+import { TermContent } from "@/components/terms/TermContent";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { maskCpf } from "@/utils/masks";
+import type { TermDetail } from "@/types/term-document";
+
+type Step = "read" | "identity" | "sign";
+
+// Erros de identidade (dados errados ou bloqueio) voltam ao passo 2; os demais ficam onde estão.
+const isIdentityError = (message: string) =>
+  message.startsWith("Dados não conferem") ||
+  message.startsWith("Muitas tentativas");
+
+type InPersonSignDialogProps = {
+  term: Pick<TermDetail, "id" | "title" | "subtitle" | "body" | "checkItems">;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/**
+ * Assinatura do cliente neste aparelho, em tela cheia: lê o termo, confirma
+ * CPF e nascimento e desenha a assinatura. Não há "assinar sem ler": o
+ * conteúdo só é substituído pelos passos seguintes ao continuar.
+ */
+export function InPersonSignDialog({
+  term,
+  open,
+  onOpenChange,
+}: InPersonSignDialogProps) {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>("read");
+  const [checked, setChecked] = useState<string[]>([]);
+  const [document, setDocument] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [error, setError] = useState<string>();
+  const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function reset() {
+    setStep("read");
+    setChecked([]);
+    setDocument("");
+    setBirthDate("");
+    setError(undefined);
+    setDone(false);
+  }
+
+  function handleOpenChange(next: boolean) {
+    // Durante o envio, não fecha; ao terminar, volta ao detalhe já atualizado.
+    if (pending) return;
+    if (!next) {
+      if (done) router.refresh();
+      reset();
+    }
+    onOpenChange(next);
+  }
+
+  function goToSign() {
+    if (document.length !== 11 || !birthDate) {
+      setError("Informe o CPF e a data de nascimento.");
+      return;
+    }
+    setError(undefined);
+    setStep("sign");
+  }
+
+  function handleSign(png: string) {
+    startTransition(async () => {
+      const result = await signInPersonAction(term.id, {
+        document,
+        birthDate,
+        image: png,
+        checkedItems: checked,
+      });
+      if (result.ok) {
+        setDone(true);
+        return;
+      }
+      if (isIdentityError(result.message)) {
+        setError(result.message);
+        setStep("identity");
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        showCloseButton={!done}
+        className="h-dvh max-h-none w-screen max-w-none content-start rounded-none p-4 sm:max-w-none sm:p-6"
+      >
+        {done ? (
+          <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+            <Check className="size-12 text-success" aria-hidden="true" />
+            <DialogTitle className="text-2xl">
+              Termo assinado. Obrigado!
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              A assinatura foi registrada.
+            </DialogDescription>
+            <Button onClick={() => handleOpenChange(false)}>
+              <ArrowLeft aria-hidden="true" />
+              Voltar ao termo
+            </Button>
+          </div>
+        ) : (
+          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col gap-4">
+            <DialogHeader>
+              <DialogTitle className="text-xl">{term.title}</DialogTitle>
+              <DialogDescription>
+                {step === "read" &&
+                  "Leia com atenção. Ao assinar, você concorda com este termo."}
+                {step === "identity" && "Confirme seus dados"}
+                {step === "sign" && "Assine no espaço abaixo"}
+              </DialogDescription>
+            </DialogHeader>
+
+            {step === "read" && (
+              <>
+                {term.subtitle && (
+                  <p className="text-muted-foreground">{term.subtitle}</p>
+                )}
+                <TermContent doc={term.body} />
+                {term.checkItems.length > 0 && (
+                  <ul className="space-y-3">
+                    {term.checkItems.map((item) => (
+                      <li key={item.key} className="flex items-start gap-3">
+                        <Checkbox
+                          id={`check-${item.key}`}
+                          checked={checked.includes(item.key)}
+                          onCheckedChange={(value) =>
+                            setChecked((current) =>
+                              value
+                                ? [...current, item.key]
+                                : current.filter((key) => key !== item.key),
+                            )
+                          }
+                        />
+                        <Label htmlFor={`check-${item.key}`}>
+                          {item.label}
+                        </Label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Button
+                  className="h-12 w-full sm:w-auto sm:self-end"
+                  onClick={() => setStep("identity")}
+                >
+                  <ArrowRight aria-hidden="true" />
+                  Continuar
+                </Button>
+              </>
+            )}
+
+            {step === "identity" && (
+              <div className="mx-auto w-full max-w-md space-y-4">
+                <FormField id="sign-document" label="CPF">
+                  <MaskedInput
+                    id="sign-document"
+                    mask={maskCpf}
+                    value={document}
+                    onValueChange={setDocument}
+                    inputMode="numeric"
+                    placeholder="000.000.000-00"
+                  />
+                </FormField>
+                <FormField id="sign-birth" label="Data de nascimento">
+                  <DatePicker
+                    id="sign-birth"
+                    name="birthDate"
+                    maxDate={new Date()}
+                    initialValue={birthDate}
+                    onValueChange={setBirthDate}
+                  />
+                </FormField>
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button variant="outline" onClick={() => setStep("read")}>
+                    <ArrowLeft aria-hidden="true" />
+                    Voltar
+                  </Button>
+                  <Button onClick={goToSign}>
+                    <ArrowRight aria-hidden="true" />
+                    Continuar
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {step === "sign" && (
+              <SignaturePad
+                fullscreen
+                confirmLabel={pending ? "Assinando…" : "Assinar"}
+                disabled={pending}
+                onConfirm={handleSign}
+                onCancel={() => setStep("identity")}
+              />
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

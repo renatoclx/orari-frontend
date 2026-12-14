@@ -17,7 +17,7 @@ type SignaturePadProps = {
   onConfirm: (png: string) => void;
   onCancel: () => void;
   confirmLabel?: string;
-  /** Ocupa a tela quase toda (assinatura presencial). */
+  /** Ocupa todo o espaço do pai (assinatura presencial): o pai define a altura. */
   fullscreen?: boolean;
   disabled?: boolean;
 };
@@ -106,7 +106,7 @@ export function SignaturePad({
     <div
       className={cn(
         "flex flex-col gap-3",
-        fullscreen && "h-[calc(100dvh-2rem)] w-full",
+        fullscreen && "h-full min-h-0 w-full flex-1",
       )}
     >
       {needsRotation ? (

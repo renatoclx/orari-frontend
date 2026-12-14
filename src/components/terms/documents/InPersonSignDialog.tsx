@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { maskCpf } from "@/utils/masks";
 import type { TermDetail } from "@/types/term-document";
@@ -108,7 +109,7 @@ export function InPersonSignDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={!done}
-        className="h-dvh max-h-none w-screen max-w-none content-start rounded-none p-4 sm:max-w-none sm:p-6"
+        className="h-dvh max-h-none w-screen max-w-none grid-rows-[minmax(0,1fr)] rounded-none p-4 sm:max-w-none sm:p-6"
       >
         {done ? (
           <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
@@ -125,16 +126,34 @@ export function InPersonSignDialog({
             </Button>
           </div>
         ) : (
-          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-col gap-4">
-            <DialogHeader>
-              <DialogTitle className="text-xl">{term.title}</DialogTitle>
-              <DialogDescription>
-                {step === "read" &&
-                  "Leia com atenção. Ao assinar, você concorda com este termo."}
-                {step === "identity" && "Confirme seus dados"}
-                {step === "sign" && "Assine no espaço abaixo"}
-              </DialogDescription>
-            </DialogHeader>
+          <div
+            className={cn(
+              "mx-auto flex w-full max-w-3xl flex-col gap-4",
+              // Assinar: a coluna tem a altura exata do diálogo, para os botões nunca saírem da tela.
+              step === "sign" && "h-full min-h-0 gap-2",
+              step !== "sign" && "content-start",
+            )}
+          >
+            {step === "sign" ? (
+              // Cabeçalho de uma linha: o celular deitado tem pouca altura.
+              <DialogHeader className="pr-8">
+                <DialogTitle className="truncate text-base">
+                  Assine no espaço abaixo
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  {term.title}
+                </DialogDescription>
+              </DialogHeader>
+            ) : (
+              <DialogHeader>
+                <DialogTitle className="text-xl">{term.title}</DialogTitle>
+                <DialogDescription>
+                  {step === "read"
+                    ? "Leia com atenção. Ao assinar, você concorda com este termo."
+                    : "Confirme seus dados"}
+                </DialogDescription>
+              </DialogHeader>
+            )}
 
             {step === "read" && (
               <>

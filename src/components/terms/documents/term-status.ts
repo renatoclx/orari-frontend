@@ -1,4 +1,5 @@
-import type { TermStatus } from "@/types/term-document";
+import type { TermDetailField, TermStatus } from "@/types/term-document";
+import { formatDateOnly } from "@/utils/format";
 
 /** Texto de cada situação do termo enviado (igual ao da API e dos selos). */
 export const TERM_STATUS_LABELS: Record<TermStatus, string> = {
@@ -39,3 +40,8 @@ export const canCancelTerm = (status: TermStatus) =>
 
 /** Revogação só vale para termo assinado. */
 export const canRevokeTerm = (status: TermStatus) => status === "SIGNED";
+
+/** Valor do campo para exibir: a data "aaaa-mm-dd" vira dd/mm/aaaa (sem deslocar o dia). */
+export function formatTermField(field: TermDetailField): string {
+  return field.type === "DATE" ? formatDateOnly(field.value) : field.value;
+}

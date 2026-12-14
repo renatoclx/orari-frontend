@@ -4,24 +4,16 @@ import { ChevronLeft } from "lucide-react";
 import { TermDetailActions } from "@/components/terms/documents/TermDetailActions";
 import { TermSignatures } from "@/components/terms/documents/TermSignatures";
 import { TermStatusBadge } from "@/components/terms/documents/TermStatusBadge";
-import { formatTermDateTime } from "@/components/terms/documents/term-status";
+import {
+  formatTermField,
+  formatTermDateTime,
+} from "@/components/terms/documents/term-status";
 import { TermContent } from "@/components/terms/TermContent";
 import { isUuid } from "@/lib/uuid";
 import { requireFeature } from "@/lib/require-feature";
 import { ApiError } from "@/services/api";
 import { getTerm } from "@/services/term.service";
 import { canAccess } from "@/utils/access";
-import { formatDateOnly } from "@/utils/format";
-
-// "text:produto" → "Produto"; data "2026-12-01" → "01/12/2026".
-function fieldLabel(mergeKey: string): string {
-  const name = mergeKey.includes(":")
-    ? mergeKey.slice(mergeKey.indexOf(":") + 1)
-    : mergeKey;
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-const fieldValue = (value: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDateOnly(value) : value;
 
 /**
  * Detalhe do termo enviado (só ADMIN, com "Visualiza"): o texto congelado no
@@ -36,7 +28,7 @@ export async function TermDetailPage({ id }: { id: string }) {
     throw error;
   });
   const timeZone = user.company.timezone;
-  const fields = Object.entries(term.fieldValues).filter(([, value]) => value);
+  const fields = term.fields.filter((field) => field.value);
   const reason = term.cancelReason ?? term.revokeReason;
   const reasonAt = term.cancelledAt ?? term.revokedAt;
 
@@ -131,10 +123,10 @@ export async function TermDetailPage({ id }: { id: string }) {
               Campos preenchidos
             </h2>
             <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-              {fields.map(([key, value]) => (
-                <div key={key} className="contents">
-                  <dt className="text-muted-foreground">{fieldLabel(key)}</dt>
-                  <dd>{fieldValue(value)}</dd>
+              {fields.map((field, index) => (
+                <div key={index} className="contents">
+                  <dt className="text-muted-foreground">{field.label}</dt>
+                  <dd>{formatTermField(field)}</dd>
                 </div>
               ))}
             </dl>

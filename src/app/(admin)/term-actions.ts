@@ -80,6 +80,7 @@ export async function listTermsAction(
   params: ListTermsParams,
 ): Promise<({ ok: true } & Paginated<TermListItem>) | ActionFailure> {
   if (params.clientId && !isUuid(params.clientId)) return INVALID;
+  if (params.batchId && !isUuid(params.batchId)) return INVALID;
   return run(() => listTerms(params));
 }
 

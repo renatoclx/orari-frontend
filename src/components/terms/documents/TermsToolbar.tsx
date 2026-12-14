@@ -127,6 +127,20 @@ export function TermsToolbar({
         )}
       </div>
 
+      {filters.batchId && (
+        // Chip do filtro de lote (vem do fim do envio): tira só ele, sem mexer nos outros filtros.
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full sm:w-auto"
+          onClick={() => apply({ batchId: undefined })}
+        >
+          <X aria-hidden="true" />
+          Lote do envio
+          <span className="sr-only"> (remover filtro)</span>
+        </Button>
+      )}
+
       {canCreate && (
         <Button asChild className="w-full sm:ml-auto sm:w-auto">
           <Link href={`${BASE_PATH}/enviar`}>

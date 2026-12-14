@@ -15,8 +15,6 @@ import { canAccess } from "@/utils/access";
 
 // Itens por página da listagem.
 const PAGE_SIZE = 10;
-// A API não filtra por envio: com ?lote= buscamos a página mais cheia e filtramos aqui.
-const BATCH_FETCH_LIMIT = 100;
 const BASE_PATH = "/termos";
 
 type TermsListPageProps = {
@@ -35,8 +33,9 @@ export async function TermsListPage({ searchParams }: TermsListPageProps) {
       clientId: filters.clientId,
       status: filters.status,
       ...termPeriod(filters, user.company.timezone),
-      page: filters.batchId ? 1 : page,
-      limit: filters.batchId ? BATCH_FETCH_LIMIT : PAGE_SIZE,
+      batchId: filters.batchId,
+      page,
+      limit: PAGE_SIZE,
     }),
     listPeople({ type: "CLIENT", isActive: true, page: 1, limit: 20 }),
     filters.clientId
@@ -46,11 +45,6 @@ export async function TermsListPage({ searchParams }: TermsListPageProps) {
         })
       : undefined,
   ]);
-
-  // Do mesmo envio: um envio tem poucos termos, então cabem numa página só.
-  const items = filters.batchId
-    ? result.items.filter((term) => term.batchId === filters.batchId)
-    : result.items;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -65,20 +59,18 @@ export async function TermsListPage({ searchParams }: TermsListPageProps) {
         canCreate={canAccess(user.access, "terms", "create")}
       />
       <TermList
-        terms={items}
+        terms={result.items}
         timeZone={user.company.timezone}
         canRemove={canAccess(user.access, "terms", "remove")}
         filtered={Object.keys(termQuery(filters)).length > 0}
         footer={
-          filters.batchId ? undefined : (
-            <TablePagination
-              page={page}
-              limit={PAGE_SIZE}
-              total={result.total}
-              basePath={BASE_PATH}
-              query={termQuery(filters)}
-            />
-          )
+          <TablePagination
+            page={page}
+            limit={PAGE_SIZE}
+            total={result.total}
+            basePath={BASE_PATH}
+            query={termQuery(filters)}
+          />
         }
       />
     </div>

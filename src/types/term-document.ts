@@ -42,11 +42,19 @@ export type TermSignature = {
   panelUserName: string | null;
 };
 
+/** Campo preenchido do termo; data vem como "aaaa-mm-dd". */
+export type TermDetailField = {
+  label: string;
+  type: "TEXT" | "DATE";
+  value: string;
+};
+
 export type TermDetail = TermListItem & {
   subtitle: string | null;
   body: TermDoc;
   checkItems: TermCheckItem[];
-  fieldValues: Record<string, string>;
+  /** Campos preenchidos, já com o rótulo, na ordem do termo. */
+  fields: TermDetailField[];
   /** Chaves marcadas pelo cliente; null enquanto ele não assinou. */
   clientChecked: string[] | null;
   signatures: TermSignature[];
@@ -101,6 +109,8 @@ export type ListTermsParams = {
   status?: TermStatus;
   from?: string;
   to?: string;
+  /** Só os termos do mesmo envio. */
+  batchId?: string;
   page: number;
   limit: number;
 };

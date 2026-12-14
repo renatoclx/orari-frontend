@@ -47,6 +47,7 @@ export function listTerms(
   if (params.status) query.set("status", params.status);
   if (params.from) query.set("from", params.from);
   if (params.to) query.set("to", params.to);
+  if (params.batchId) query.set("batchId", params.batchId);
   return apiFetch<Paginated<TermListItem>>(`/terms?${query}`);
 }
 

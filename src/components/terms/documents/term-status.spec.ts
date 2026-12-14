@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatTermField,
   TERM_STATUS_LABELS,
   termStatusVariant,
 } from "@/components/terms/documents/term-status";
@@ -35,5 +36,16 @@ describe("termStatusVariant", () => {
   it("Revogado e Cancelado são vermelhos", () => {
     expect(termStatusVariant("REVOKED")).toBe("destructive");
     expect(termStatusVariant("CANCELLED")).toBe("destructive");
+  });
+});
+
+describe("formatTermField", () => {
+  it("data vira dd/mm/aaaa sem deslocar o dia; texto fica como está", () => {
+    expect(
+      formatTermField({ label: "Retorno", type: "DATE", value: "2026-12-01" }),
+    ).toBe("01/12/2026");
+    expect(
+      formatTermField({ label: "Produto", type: "TEXT", value: "Botox" }),
+    ).toBe("Botox");
   });
 });

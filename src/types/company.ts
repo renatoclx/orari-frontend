@@ -32,7 +32,7 @@ export type CompanyAddressResponse = {
   number: string;
   neighborhood: string | null;
   complement: string | null;
-  cityId: string;
+  // O id da cidade vem só dentro de `city` (formato do endereço de pessoas).
   city: { id: string; name: string; state: { acronym: string } };
 };
 

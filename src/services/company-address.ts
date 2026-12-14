@@ -14,7 +14,7 @@ export function toCompanyAddress(
     number: address.number,
     neighborhood: address.neighborhood ?? "",
     complement: address.complement ?? "",
-    cityId: address.cityId,
+    cityId: address.city.id,
     cityName: address.city.name,
     stateAcronym: address.city.state.acronym,
   };

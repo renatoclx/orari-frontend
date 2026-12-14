@@ -10,7 +10,6 @@ describe("toCompanyAddress", () => {
         number: "10",
         neighborhood: null,
         complement: null,
-        cityId: "c1",
         city: { id: "c1", name: "José Bonifácio", state: { acronym: "SP" } },
       }),
     ).toEqual({

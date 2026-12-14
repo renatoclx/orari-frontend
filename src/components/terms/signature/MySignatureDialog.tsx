@@ -16,19 +16,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SignaturePad } from "./SignaturePad";
+import { SignaturePad, type SignatureResult } from "./SignaturePad";
 
 /** "Minha assinatura": o profissional guarda a assinatura uma vez e a reusa nos termos. */
 export function MySignatureDialog({
   open,
   onOpenChange,
   canEdit,
+  suggestedName,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Sem "Edita" em termos a API recusa gravar: esconde o "Desenhar". */
+  /** Sem "Edita" em termos a API recusa gravar: esconde o "Criar assinatura". */
   canEdit: boolean;
+  /** Nome do usuário logado, já preenchido na opção "Digitar". */
+  suggestedName: string;
   /** Chamado depois de salvar (ex.: o envio continua sozinho). */
   onSaved?: () => void;
 }) {
@@ -40,6 +43,7 @@ export function MySignatureDialog({
           <Content
             onClose={() => onOpenChange(false)}
             canEdit={canEdit}
+            suggestedName={suggestedName}
             onSaved={onSaved}
           />
         )}
@@ -51,10 +55,12 @@ export function MySignatureDialog({
 function Content({
   onClose,
   canEdit,
+  suggestedName,
   onSaved,
 }: {
   onClose: () => void;
   canEdit: boolean;
+  suggestedName: string;
   onSaved?: () => void;
 }) {
   // undefined = carregando; null = nenhuma salva.
@@ -83,9 +89,9 @@ function Content({
     };
   }, []);
 
-  function handleConfirm(png: string) {
+  function handleConfirm({ image: png, style }: SignatureResult) {
     startTransition(async () => {
-      const result = await saveMySignatureAction(png);
+      const result = await saveMySignatureAction(png, style);
       if (!result.ok) {
         toast.error(result.message);
         return;
@@ -108,6 +114,7 @@ function Content({
 
       {drawing ? (
         <SignaturePad
+          suggestedName={suggestedName}
           confirmLabel={pending ? "Salvando…" : "Salvar"}
           disabled={pending}
           onConfirm={handleConfirm}
@@ -141,7 +148,7 @@ function Content({
                 disabled={image === undefined}
               >
                 <PenLine aria-hidden="true" />
-                {image ? "Desenhar nova" : "Desenhar assinatura"}
+                {image ? "Refazer assinatura" : "Criar assinatura"}
               </Button>
             )}
           </DialogFooter>

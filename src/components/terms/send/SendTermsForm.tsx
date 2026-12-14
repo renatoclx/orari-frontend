@@ -47,6 +47,8 @@ type SendTermsFormProps = {
   loggedProfessionalId: string | null;
   /** Tem "Edita" em termos: sem ele a API recusa assinar no envio. */
   canSign: boolean;
+  /** Nome do usuário logado: sugestão da assinatura digitada. */
+  userName: string;
 };
 
 // Erros da API que se resolvem no cadastro do cliente.
@@ -73,6 +75,7 @@ export function SendTermsForm({
   picked,
   loggedProfessionalId,
   canSign,
+  userName,
 }: SendTermsFormProps) {
   const router = useRouter();
   const [clientId, setClientId] = useState(picked?.id ?? "");
@@ -493,6 +496,7 @@ export function SendTermsForm({
         open={signatureOpen}
         onOpenChange={setSignatureOpen}
         canEdit={canSign}
+        suggestedName={userName}
         onSaved={handleSignatureSaved}
       />
     </form>

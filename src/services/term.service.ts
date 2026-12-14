@@ -12,6 +12,7 @@ import type {
   TermDetail,
   TermListItem,
   TermPreviewItem,
+  TermSignatureStyle,
 } from "@/types/term-document";
 
 const enc = encodeURIComponent;
@@ -84,14 +85,22 @@ export function getTermPdf(id: string) {
   return apiFetchBytes(`/terms/${enc(id)}/pdf`);
 }
 
-/** Assinatura salva do usuário logado; `image` é null enquanto não cadastrou. */
-export function getMySignature(): Promise<{ image: string | null }> {
-  return apiFetch<{ image: string | null }>("/terms/my-signature");
+/** Assinatura salva do usuário logado; `image` e `style` são null enquanto não cadastrou. */
+export type MySignature = {
+  image: string | null;
+  style: TermSignatureStyle | null;
+};
+
+export function getMySignature(): Promise<MySignature> {
+  return apiFetch<MySignature>("/terms/my-signature");
 }
 
-export function saveMySignature(image: string): Promise<void> {
+export function saveMySignature(
+  image: string,
+  style: TermSignatureStyle,
+): Promise<void> {
   return apiFetch<void>("/terms/my-signature", {
     method: "PUT",
-    body: JSON.stringify({ image }),
+    body: JSON.stringify({ image, style }),
   });
 }

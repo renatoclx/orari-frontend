@@ -17,6 +17,7 @@ import {
   signAsProfessional,
   signInPerson,
 } from "@/services/term.service";
+import type { MySignature } from "@/services/term.service";
 import type {
   ListTermsParams,
   MergedField,
@@ -27,6 +28,7 @@ import type {
   TermDetail,
   TermListItem,
   TermPreviewItem,
+  TermSignatureStyle,
 } from "@/types/term-document";
 import type { Paginated } from "@/types/api";
 
@@ -131,16 +133,17 @@ export async function retryTermPdfAction(
 }
 
 export async function getMySignatureAction(): Promise<
-  { ok: true; image: string | null } | ActionFailure
+  ({ ok: true } & MySignature) | ActionFailure
 > {
   return run(() => getMySignature());
 }
 
 export async function saveMySignatureAction(
   image: string,
+  style: TermSignatureStyle,
 ): Promise<{ ok: true } | ActionFailure> {
   return run(async () => {
-    await saveMySignature(image);
+    await saveMySignature(image, style);
     return {};
   });
 }

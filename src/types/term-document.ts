@@ -35,11 +35,15 @@ export type TermListItem = {
   pdfReady: boolean;
 };
 
+/** Forma da assinatura: desenhada na tela ou digitada em fonte cursiva. */
+export type TermSignatureStyle = "DRAWN" | "TYPED";
+
 export type TermSignature = {
   role: TermSignerRole;
   method: TermSignMethod;
   signedAt: string;
   panelUserName: string | null;
+  style: TermSignatureStyle;
 };
 
 /** Campo preenchido do termo; data vem como "aaaa-mm-dd". */
@@ -103,6 +107,8 @@ export type SignInPersonInput = {
   birthDate: string;
   /** PNG em data URL. */
   image: string;
+  /** Forma da assinatura; a API assume DRAWN quando ausente. */
+  style?: TermSignatureStyle;
   checkedItems: string[];
 };
 

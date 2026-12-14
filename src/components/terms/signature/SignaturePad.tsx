@@ -5,7 +5,12 @@ import { Check, Eraser, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RotateToSign } from "./RotateToSign";
+import { loadSignatureFont, SIGNATURE_FONT_FAMILY } from "./signature-font";
+import { isTypedBlank, typedToPng } from "./signature-typed";
+import { TypedSignature } from "./TypedSignature";
+import type { TermSignatureStyle } from "@/types/term-document";
 import {
+  exportSize,
   drawStrokes,
   isBlank,
   PEN_WIDTH,
@@ -17,8 +22,18 @@ import { useNeedsRotation } from "./use-landscape";
 // O papel é branco nos dois temas, então a tinta é sempre escura.
 const INK = "#000";
 
+/** O PNG e a forma como foi feito (desenhado ou digitado). */
+export type SignatureResult = { image: string; style: TermSignatureStyle };
+
+const MODES: { style: TermSignatureStyle; label: string }[] = [
+  { style: "DRAWN", label: "Desenhar" },
+  { style: "TYPED", label: "Digitar" },
+];
+
 type SignaturePadProps = {
-  onConfirm: (png: string) => void;
+  onConfirm: (result: SignatureResult) => void;
+  /** Nome já preenchido na opção "Digitar". */
+  suggestedName?: string;
   onCancel: () => void;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -31,6 +46,7 @@ type SignaturePadProps = {
 /** Área para assinar com o dedo, caneta ou mouse (Pointer Events). */
 export function SignaturePad({
   onConfirm,
+  suggestedName = "",
   onCancel,
   confirmLabel = "Confirmar",
   cancelLabel = "Cancelar",
@@ -44,6 +60,10 @@ export function SignaturePad({
   const strokesRef = useRef<Stroke[]>([]);
   const drawingRef = useRef(false);
   const [blank, setBlank] = useState(true);
+  const [mode, setMode] = useState<TermSignatureStyle>("DRAWN");
+  const [typedName, setTypedName] = useState(suggestedName);
+  const typedCanvasRef = useRef<HTMLCanvasElement>(null);
+  const typing = mode === "TYPED";
 
   // Contexto já na escala da tela (após resize); a caneta é sempre preta no papel branco.
   const context = useCallback(() => {
@@ -77,12 +97,12 @@ export function SignaturePad({
   // Redimensiona quando a área muda de tamanho (girar, redimensionar) ou volta a existir.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return; // na opção "Digitar" não há canvas de desenho
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [resize, needsRotation]);
+  }, [resize, needsRotation, typing]);
 
   function point(event: React.PointerEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -120,19 +140,63 @@ export function SignaturePad({
   }
 
   function handleClear() {
+    if (typing) {
+      setTypedName("");
+      return;
+    }
     strokesRef.current = [];
     setBlank(true);
     redraw();
+  }
+
+  // Digitar: espera a fonte e exporta no mesmo tamanho/regras do desenho.
+  async function confirmTyped() {
+    const rect = typedCanvasRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    await loadSignatureFont("");
+    onConfirm({
+      image: typedToPng(
+        typedName,
+        exportSize(rect.width, rect.height),
+        SIGNATURE_FONT_FAMILY,
+      ),
+      style: "TYPED",
+    });
   }
 
   return (
     <div
       className={cn(
         "flex flex-col gap-3",
-        fullscreen && "h-full min-h-0 w-full flex-1",
+        fullscreen && "h-full min-h-0 w-full flex-1 gap-2",
       )}
     >
-      {needsRotation ? (
+      {/* Duas opções lado a lado; a escolhida fica destacada (aria-pressed). */}
+      <div className="flex gap-2" role="group" aria-label="Forma de assinar">
+        {MODES.map((option) => (
+          <Button
+            key={option.style}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={mode === option.style}
+            disabled={disabled}
+            onClick={() => setMode(option.style)}
+            className="aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          >
+            {option.label}
+          </Button>
+        ))}
+      </div>
+      {typing ? (
+        <TypedSignature
+          value={typedName}
+          onChange={setTypedName}
+          canvasRef={typedCanvasRef}
+          fullscreen={fullscreen}
+          disabled={disabled}
+        />
+      ) : needsRotation ? (
         <RotateToSign />
       ) : (
         <canvas
@@ -164,7 +228,7 @@ export function SignaturePad({
           type="button"
           variant="outline"
           onClick={handleClear}
-          disabled={disabled || blank}
+          disabled={disabled || (typing ? isTypedBlank(typedName) : blank)}
         >
           <Eraser aria-hidden="true" />
           Limpar
@@ -172,13 +236,21 @@ export function SignaturePad({
         <Button
           type="button"
           onClick={() => {
+            if (typing) {
+              void confirmTyped();
+              return;
+            }
             const rect = canvasRef.current?.getBoundingClientRect();
             if (!rect) return;
-            onConfirm(
-              strokesToPng(strokesRef.current, rect.width, rect.height),
-            );
+            onConfirm({
+              image: strokesToPng(strokesRef.current, rect.width, rect.height),
+              style: "DRAWN",
+            });
           }}
-          disabled={disabled || blank || needsRotation}
+          disabled={
+            disabled ||
+            (typing ? isTypedBlank(typedName) : blank || needsRotation)
+          }
         >
           <Check aria-hidden="true" />
           {confirmLabel}

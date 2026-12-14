@@ -8,7 +8,10 @@ import { signInPersonAction } from "@/app/(admin)/term-actions";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
 import { MaskedInput } from "@/components/shared/MaskedInput";
-import { SignaturePad } from "@/components/terms/signature/SignaturePad";
+import {
+  SignaturePad,
+  type SignatureResult,
+} from "@/components/terms/signature/SignaturePad";
 import { TermContent } from "@/components/terms/TermContent";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,7 +35,10 @@ const isIdentityError = (message: string) =>
   message.startsWith("Muitas tentativas");
 
 type InPersonSignDialogProps = {
-  term: Pick<TermDetail, "id" | "title" | "subtitle" | "body" | "checkItems">;
+  term: Pick<
+    TermDetail,
+    "id" | "title" | "subtitle" | "body" | "checkItems" | "client"
+  >;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -84,12 +90,13 @@ export function InPersonSignDialog({
     setStep("sign");
   }
 
-  function handleSign(png: string) {
+  function handleSign({ image, style }: SignatureResult) {
     startTransition(async () => {
       const result = await signInPersonAction(term.id, {
         document,
         birthDate,
-        image: png,
+        image,
+        style,
         checkedItems: checked,
       });
       if (result.ok) {
@@ -247,6 +254,8 @@ export function InPersonSignDialog({
             {step === "sign" && (
               <SignaturePad
                 fullscreen
+                // Nome do cliente congelado no termo.
+                suggestedName={term.client.name}
                 confirmLabel={pending ? "Assinando…" : "Assinar"}
                 cancelLabel="Voltar"
                 cancelIcon={ArrowLeft}

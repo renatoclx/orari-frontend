@@ -144,6 +144,7 @@ export function UserMenu({ user }: UserMenuProps) {
           open={signatureOpen}
           canEdit={canAccess(user.access, "terms", "edit")}
           onOpenChange={setSignatureOpen}
+          suggestedName={user.name}
         />
       )}
       <ChangePasswordDialog

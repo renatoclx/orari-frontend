@@ -4,6 +4,7 @@ import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type {
   Company,
+  CompanyAddressInput,
   CreateCompanyInput,
   UpdateCompanyInput,
 } from "@/types/company";
@@ -21,6 +22,16 @@ export async function updateCompanyName(
   await apiFetch("/companies/me", {
     method: "PATCH",
     body: JSON.stringify({ fantasyName }),
+  });
+}
+
+/** Endereço principal da empresa; `null` remove (a API mantém o histórico). */
+export async function updateCompanyAddress(
+  address: CompanyAddressInput | null,
+): Promise<void> {
+  await apiFetch("/companies/me", {
+    method: "PATCH",
+    body: JSON.stringify({ address }),
   });
 }
 

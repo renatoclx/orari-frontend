@@ -81,6 +81,8 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
         loggedProfessionalId={user.professional?.id ?? null}
         canSign={canAccess(user.access, "terms", "edit")}
         userName={user.name}
+        canEditClients={canAccess(user.access, "clients", "edit")}
+        canEditProfessionals={canAccess(user.access, "professionals", "edit")}
       />
     </div>
   );

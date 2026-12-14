@@ -45,3 +45,27 @@ describe("failureFrom", () => {
     expect(() => failureFrom("texto")).toThrow();
   });
 });
+
+describe("failureFrom: missingFields", () => {
+  it("repassa as chaves de dados faltando do corpo do erro", () => {
+    const body = {
+      message: "Falta no cadastro: X",
+      missingFields: ["company.city"],
+    };
+    expect(
+      failureFrom(new ApiError(400, "Falta no cadastro: X", body)),
+    ).toEqual({
+      ok: false,
+      message: "Falta no cadastro: X",
+      missingFields: ["company.city"],
+    });
+  });
+
+  it("ignora missingFields que não seja lista de textos", () => {
+    const body = { missingFields: "company.city" };
+    expect(failureFrom(new ApiError(400, "Erro.", body))).toEqual({
+      ok: false,
+      message: "Erro.",
+    });
+  });
+});

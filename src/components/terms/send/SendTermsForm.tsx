@@ -17,6 +17,7 @@ import { Combobox } from "@/components/shared/Combobox";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
 import { FormFooter } from "@/components/shared/FormFooter";
+import { buildMissingNotices } from "@/components/terms/send/missing-data";
 import { MySignatureDialog } from "@/components/terms/signature/MySignatureDialog";
 import {
   buildFieldValues,
@@ -49,7 +50,13 @@ type SendTermsFormProps = {
   canSign: boolean;
   /** Nome do usuário logado: sugestão da assinatura digitada. */
   userName: string;
+  /** Pode abrir o cadastro de clientes / de profissionais ("Edita"). */
+  canEditClients: boolean;
+  canEditProfessionals: boolean;
 };
+
+/** Falha da API no envio; `missingFields` diz de quem é cada dado faltando. */
+type Warning = { message: string; missingFields?: string[] };
 
 // Erros da API que se resolvem no cadastro do cliente.
 const CLIENT_DATA_ERRORS = ["Cadastre o CPF", "Falta no cadastro"];
@@ -76,6 +83,8 @@ export function SendTermsForm({
   loggedProfessionalId,
   canSign,
   userName,
+  canEditClients,
+  canEditProfessionals,
 }: SendTermsFormProps) {
   const router = useRouter();
   const [clientId, setClientId] = useState(picked?.id ?? "");
@@ -89,7 +98,7 @@ export function SendTermsForm({
   const [loadingFields, setLoadingFields] = useState(false);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<SendFormErrors>({});
-  const [warning, setWarning] = useState<string | null>(null);
+  const [warning, setWarning] = useState<Warning | null>(null);
   const [preview, setPreview] = useState<TermPreviewItem[] | null>(null);
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -104,7 +113,23 @@ export function SendTermsForm({
   // Aviso de cadastro incompleto do cliente da URL; some ao trocar de cliente.
   const missingNotice =
     picked?.missingData && clientId === picked.id ? MISSING_DATA_MESSAGE : null;
-  const notice = warning ?? missingNotice;
+  // Com `missingFields`, uma linha por dono do dado (cliente, profissional ou
+  // empresa), cada uma com o link do cadastro certo. A página do envio é só do
+  // ADMIN, que sempre abre as Configurações.
+  const missingNotices = warning?.missingFields
+    ? buildMissingNotices(
+        warning.missingFields,
+        { clientId, professionalId },
+        {
+          client: canEditClients,
+          professional: canEditProfessionals,
+          company: true,
+        },
+      )
+    : [];
+  // Sem `missingFields` (outro erro ou resposta antiga): comportamento anterior.
+  const notice =
+    missingNotices.length > 0 ? null : (warning?.message ?? missingNotice);
   // A mensagem da API pode já vir com ponto final.
   const noticeText = notice && !/[.!?]$/.test(notice) ? `${notice}.` : notice;
   const showEditLink =
@@ -178,7 +203,7 @@ export function SendTermsForm({
     startTransition(async () => {
       const result = await previewTermsAction(payload);
       if (result.ok) setPreview(result.items);
-      else setWarning(result.message);
+      else setWarning(result);
     });
   }
 
@@ -202,7 +227,7 @@ export function SendTermsForm({
 
       const result = await sendTermsAction({ ...payload, signNow: signsNow });
       if (!result.ok) {
-        setWarning(result.message);
+        setWarning(result);
         return;
       }
       toast.success("Termos enviados.");
@@ -249,7 +274,7 @@ export function SendTermsForm({
       {/* relative: o input escondido do Radix (Select) fica preso aqui. */}
       <div className="relative min-h-0 flex-1 overflow-auto p-4 md:p-6">
         <div className="space-y-6">
-          {notice && (
+          {(notice || missingNotices.length > 0) && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
@@ -258,17 +283,34 @@ export function SendTermsForm({
                 className="mt-0.5 size-4 shrink-0"
                 aria-hidden="true"
               />
-              <p>
-                {noticeText}{" "}
-                {showEditLink && (
-                  <Link
-                    href={`/clientes/${clientId}/editar`}
-                    className="font-medium text-primary hover:underline"
-                  >
-                    Alterar cadastro
-                  </Link>
+              <div className="space-y-1">
+                {missingNotices.map((line) => (
+                  <p key={line.text}>
+                    {line.text}{" "}
+                    {line.link && (
+                      <Link
+                        href={line.link.href}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {line.link.label}
+                      </Link>
+                    )}
+                  </p>
+                ))}
+                {notice && (
+                  <p>
+                    {noticeText}{" "}
+                    {showEditLink && (
+                      <Link
+                        href={`/clientes/${clientId}/editar`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        Alterar cadastro
+                      </Link>
+                    )}
+                  </p>
                 )}
-              </p>
+              </div>
             </div>
           )}
 

@@ -2,17 +2,21 @@ import { CompanySettingsForm } from "@/components/settings/CompanySettingsForm";
 import { EmptyValue } from "@/components/shared/EmptyValue";
 import { getCurrentUser } from "@/services/auth.service";
 import { listAllBusinessHours } from "@/services/business-hour.service";
+import { toCompanyAddress } from "@/services/company-address";
 import { getCompany } from "@/services/company.service";
+import { listStates } from "@/services/location.service";
 import { documentLabel, formatDateOnly, formatDocument } from "@/utils/format";
 
 // Configurações da empresa: identidade (nome fantasia e logo), dados cadastrais
 // (só leitura) e horários de funcionamento.
 export async function CompanySettingsPage() {
   const { company: current } = await getCurrentUser();
-  const [company, hours] = await Promise.all([
+  const [company, hours, states] = await Promise.all([
     getCompany(current.id),
     listAllBusinessHours(),
+    listStates(),
   ]);
+  const address = toCompanyAddress(company.address);
 
   // Quem usa CPF não tem data de fundação: a linha some em vez de mostrar "--".
   const rows: [string, React.ReactNode][] = [
@@ -38,11 +42,14 @@ export async function CompanySettingsPage() {
         key={[
           company.fantasyName,
           company.logoUrl,
+          JSON.stringify(address),
           ...hours.map((hour) => `${hour.id}${hour.openAt}${hour.closeAt}`),
         ].join("|")}
         fantasyName={company.fantasyName}
         logoUrl={company.logoUrl}
         hours={hours}
+        address={address}
+        states={states}
         details={
           <section className="border-b border-border p-4 md:p-6">
             <h2 className="font-semibold">Dados da empresa</h2>

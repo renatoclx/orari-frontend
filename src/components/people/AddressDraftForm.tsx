@@ -63,6 +63,10 @@ type AddressDraftFormProps = {
   submitError?: string;
   onSubmit: (address: NewAddressFields) => void;
   onCancel: () => void;
+  /** Esconde o "Tipo" (endereço da empresa não tem tipo). */
+  hideType?: boolean;
+  /** Texto do botão de confirmar; padrão "Adicionar". */
+  submitLabel?: string;
 };
 
 // Rótulo + campo na grade de 6 colunas do formulário de endereço.
@@ -94,6 +98,8 @@ export function AddressDraftForm({
   submitError,
   onSubmit,
   onCancel,
+  hideType = false,
+  submitLabel = "Adicionar",
 }: AddressDraftFormProps) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [error, setError] = useState<string>();
@@ -338,23 +344,25 @@ export function AddressDraftForm({
           />
         </FieldBox>
 
-        <FieldBox id="address-type" label="Tipo" className="sm:col-span-2">
-          <Select
-            value={draft.type}
-            onValueChange={(next) => update({ type: next as AddressType })}
-          >
-            <SelectTrigger id="address-type" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {addressTypes.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {addressTypeLabels[option]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldBox>
+        {!hideType && (
+          <FieldBox id="address-type" label="Tipo" className="sm:col-span-2">
+            <Select
+              value={draft.type}
+              onValueChange={(next) => update({ type: next as AddressType })}
+            >
+              <SelectTrigger id="address-type" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {addressTypes.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {addressTypeLabels[option]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldBox>
+        )}
 
         <FieldBox id="address-state" label="Estado" className="sm:col-span-2">
           <Combobox
@@ -402,7 +410,7 @@ export function AddressDraftForm({
         </Button>
         <Button type="button" disabled={pending} onClick={submit}>
           <Plus aria-hidden="true" />
-          {pending ? "Adicionando…" : "Adicionar"}
+          {pending ? "Adicionando…" : submitLabel}
         </Button>
       </div>
     </div>

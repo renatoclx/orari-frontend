@@ -6,6 +6,8 @@ export type ActionFailure<Field extends string = string> = {
   message: string;
   /** Campo do formulário a que o erro se refere, quando houver. */
   field?: Field;
+  /** Chaves de dados faltando (erro do envio de termos); ver SendTermsForm. */
+  missingFields?: string[];
 };
 
 /**
@@ -21,9 +23,18 @@ export function failureFrom<Field extends string>(
 ): ActionFailure<Field> {
   if (!(error instanceof ApiError)) throw error;
 
+  // Só aceita lista de textos: o corpo vem da rede.
+  const missing = (error.body as { missingFields?: unknown } | undefined)
+    ?.missingFields;
+  const missingFields =
+    Array.isArray(missing) && missing.every((key) => typeof key === "string")
+      ? (missing as string[])
+      : undefined;
+
   return {
     ok: false,
     message: error.message,
+    ...(missingFields && { missingFields }),
     ...(error.status === 409 && conflictField && { field: conflictField }),
   };
 }

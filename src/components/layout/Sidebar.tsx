@@ -145,7 +145,7 @@ const financeGroup: NavGroup = {
 // direto. A criação de ficha ("Nova ficha") parte dessa tela.
 const clientRecordsChild = {
   href: "/anamnese/fichas",
-  label: "Fichas preenchidas",
+  label: "Fichas por cliente",
   feature: "anamnesis",
 };
 const anamnesisGroup: NavGroup = {
@@ -155,7 +155,7 @@ const anamnesisGroup: NavGroup = {
     clientRecordsChild,
     {
       href: "/anamnese/modelos",
-      label: "Modelos de ficha",
+      label: "Criar fichas",
       feature: "anamnesis-templates",
     },
     {

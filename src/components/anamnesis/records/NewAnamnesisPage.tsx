@@ -157,7 +157,7 @@ export async function NewAnamnesisPage({
         </Link>
         <h1 className="text-2xl font-semibold">Nova ficha</h1>
         <p className="text-sm text-muted-foreground">
-          Escolha o cliente e o modelo para registrar a anamnese.
+          Escolha o cliente e o modelo de ficha para registrar a anamnese.
         </p>
       </div>
 

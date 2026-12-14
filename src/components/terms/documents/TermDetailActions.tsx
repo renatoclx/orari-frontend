@@ -112,13 +112,14 @@ export function TermDetailActions({
         </Button>
       )}
       {term.pdfReady && (
-        <Button variant="outline" onClick={() => downloadTermPdf(term.id)}>
+        // Cor primária: com o termo assinado, baixar é a ação principal.
+        <Button onClick={() => downloadTermPdf(term.id)}>
           <Download aria-hidden="true" />
           Baixar PDF
         </Button>
       )}
       {generating && (
-        <Button variant="outline" disabled>
+        <Button disabled>
           <Download aria-hidden="true" />
           Gerando documento…
         </Button>

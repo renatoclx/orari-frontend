@@ -9,6 +9,7 @@ import {
   LogOut,
   Package,
   Repeat,
+  ScrollText,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -57,6 +58,12 @@ const ITEMS: {
     detail: "Seus horários fixos e turmas",
   },
   {
+    href: "/app/menu/termos",
+    icon: ScrollText,
+    title: "Termos",
+    detail: "Ler e assinar os documentos dos locais",
+  },
+  {
     href: "/app/menu/senha",
     icon: LockKeyhole,
     title: "Segurança",
@@ -66,7 +73,7 @@ const ITEMS: {
 
 /**
  * Menu do app (screens/app-cliente.md): a conta (foto, nome e telefone),
- * Avisos (com os não lidos), Meus dados, Pacotes, Recorrências, Segurança e Sair.
+ * Avisos (com os não lidos), Meus dados, Pacotes, Recorrências, Termos (com os a assinar), Segurança e Sair.
  */
 export default async function AppMenuPage({
   searchParams,
@@ -76,7 +83,7 @@ export default async function AppMenuPage({
   if ((await getAppSessionKind()) === "professional") {
     return <ProfessionalMenu senhaTrocada={Boolean(senha)} />;
   }
-  const [profile, { unreadMessages }] = await Promise.all([
+  const [profile, { unreadMessages, pendingTerms }] = await Promise.all([
     getProfile(),
     getAccount(),
   ]);
@@ -135,6 +142,12 @@ export default async function AppMenuPage({
               <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground tabular-nums">
                 {unreadMessages}
                 <span className="sr-only"> não lidos</span>
+              </span>
+            )}
+            {href === "/app/menu/termos" && pendingTerms > 0 && (
+              <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground tabular-nums">
+                {pendingTerms}
+                <span className="sr-only"> para assinar</span>
               </span>
             )}
             <ChevronRight

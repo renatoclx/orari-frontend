@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { AppTermDetail } from "@/components/client-app/terms/AppTermDetail";
+import { isUuid } from "@/lib/uuid";
+import { ApiError } from "@/services/api";
+import { getClientTerm } from "@/services/app-term.service";
+import type { ClientTermDetail } from "@/types/app-term";
+
+export const metadata: Metadata = { title: "Termo" };
+
+/** Detalhe do termo no app: ler, assinar, baixar o PDF e revogar. */
+export default async function AppTermPage({
+  params,
+}: PageProps<"/app/menu/termos/[id]">) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+
+  let term: ClientTermDetail;
+  try {
+    term = await getClientTerm(id);
+  } catch (error) {
+    // Termo de outra conta ou de local sem a funcionalidade: a API responde 404.
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
+  }
+  return <AppTermDetail term={term} />;
+}

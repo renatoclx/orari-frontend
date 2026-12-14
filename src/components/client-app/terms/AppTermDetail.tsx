@@ -1,0 +1,163 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Download, Loader2, PenLine, Undo2 } from "lucide-react";
+import { toast } from "sonner";
+import { revokeAppTermAction } from "@/app/app/term-actions";
+import { MenuSubpageHeader } from "@/components/client-app/MenuSubpageHeader";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { TermContent } from "@/components/terms/TermContent";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { AppTermSignFlow } from "./AppTermSignFlow";
+import { termActions, termBadge } from "./app-terms";
+import type { ClientTermDetail } from "@/types/app-term";
+
+/**
+ * Detalhe do termo no app: texto completo, itens de marcar (desmarcados até o
+ * cliente escolher) e as ações da situação (assinar, baixar, revogar). O
+ * termo cancelado só mostra o aviso.
+ */
+export function AppTermDetail({ term }: { term: ClientTermDetail }) {
+  const [signing, setSigning] = useState(false);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const actions = termActions(term);
+  const badge = termBadge(term.status);
+
+  if (term.cancelled) {
+    return (
+      <>
+        <MenuSubpageHeader
+          title="Termo"
+          backHref="/app/menu/termos"
+          backLabel="Termos"
+        />
+        <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
+          Este termo foi cancelado pela empresa.
+        </p>
+      </>
+    );
+  }
+
+  if (signing) {
+    return (
+      <AppTermSignFlow
+        term={term}
+        checkedItems={checked}
+        onBack={() => setSigning(false)}
+        onDone={() => setSigning(false)}
+      />
+    );
+  }
+
+  function revoke() {
+    startTransition(async () => {
+      const result = await revokeAppTermAction(term.id);
+      if (result.ok) {
+        toast.success("Termo revogado.");
+        setConfirmRevoke(false);
+      } else toast.error(result.message);
+    });
+  }
+
+  // Depois de assinado, mostra o que o cliente marcou (sem poder mudar).
+  const readOnly = !actions.sign;
+  const marked = term.clientChecked ?? [];
+
+  return (
+    <>
+      <MenuSubpageHeader
+        title={term.title}
+        description={term.subtitle ?? term.placeName}
+        backHref="/app/menu/termos"
+        backLabel="Termos"
+      />
+      <div>
+        <Badge variant={badge.variant}>{badge.label}</Badge>
+      </div>
+
+      <article className="rounded-card border border-border bg-card p-4">
+        <TermContent doc={term.body} />
+      </article>
+
+      {term.checkItems.length > 0 && (
+        <ul className="space-y-3">
+          {term.checkItems.map((item) => (
+            <li key={item.key} className="flex items-start gap-3">
+              <Checkbox
+                id={`check-${item.key}`}
+                disabled={readOnly}
+                checked={
+                  readOnly
+                    ? marked.includes(item.key)
+                    : checked.includes(item.key)
+                }
+                onCheckedChange={(value) =>
+                  setChecked((current) =>
+                    value
+                      ? [...current, item.key]
+                      : current.filter((key) => key !== item.key),
+                  )
+                }
+              />
+              <Label htmlFor={`check-${item.key}`}>{item.label}</Label>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="space-y-3">
+        {actions.sign && (
+          <Button className="h-12 w-full" onClick={() => setSigning(true)}>
+            <PenLine aria-hidden="true" />
+            Assinar
+          </Button>
+        )}
+        {actions.download && (
+          <a
+            href={`/app/menu/termos/${term.id}/pdf`}
+            download="termo.pdf"
+            className={cn(buttonVariants(), "h-12 w-full")}
+          >
+            <Download aria-hidden="true" />
+            Baixar documento
+          </a>
+        )}
+        {actions.generating && (
+          <Button className="h-12 w-full" disabled>
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            Gerando documento…
+          </Button>
+        )}
+        {actions.revoke && (
+          <Button
+            variant="outline"
+            className="h-12 w-full"
+            onClick={() => setConfirmRevoke(true)}
+          >
+            <Undo2 aria-hidden="true" />
+            Revogar
+          </Button>
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={confirmRevoke}
+        onOpenChange={setConfirmRevoke}
+        title="Revogar este termo?"
+        description="A empresa será informada e o termo deixa de valer."
+        confirmLabel="Revogar"
+        pendingLabel="Revogando…"
+        pending={pending}
+        destructive
+        icon={Undo2}
+        onConfirm={revoke}
+      />
+    </>
+  );
+}

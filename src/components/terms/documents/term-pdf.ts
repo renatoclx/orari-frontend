@@ -2,11 +2,17 @@
 
 import { toast } from "sonner";
 
+// Termos com download em andamento.
+const downloading = new Set<string>();
+
 /**
  * Baixa o PDF pelo Route Handler (ele leva o token do cookie). Se o documento
  * ainda está sendo gerado, a API responde 409 e a mensagem vai para o aviso.
  */
 export async function downloadTermPdf(termId: string): Promise<void> {
+  // Clique duplo não baixa duas vezes.
+  if (downloading.has(termId)) return;
+  downloading.add(termId);
   try {
     const response = await fetch(`/termos/${termId}/pdf`, {
       cache: "no-store",
@@ -30,8 +36,11 @@ export async function downloadTermPdf(termId: string): Promise<void> {
     link.href = url;
     link.download = "termo.pdf";
     link.click();
-    URL.revokeObjectURL(url);
+    // Revoga depois: alguns navegadores ainda leem o link logo após o clique.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch {
     toast.error("Não foi possível baixar o PDF. Verifique sua conexão.");
+  } finally {
+    downloading.delete(termId);
   }
 }

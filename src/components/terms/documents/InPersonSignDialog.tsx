@@ -194,7 +194,15 @@ export function InPersonSignDialog({
             )}
 
             {step === "identity" && (
-              <div className="mx-auto w-full max-w-md space-y-4">
+              // form: Enter (ou "Ir" no teclado do celular) avança.
+              <form
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  goToSign();
+                }}
+                className="mx-auto w-full max-w-md space-y-4"
+              >
                 <FormField id="sign-document" label="CPF">
                   <MaskedInput
                     id="sign-document"
@@ -220,22 +228,28 @@ export function InPersonSignDialog({
                   </p>
                 )}
                 <div className="flex flex-wrap justify-end gap-2">
-                  <Button variant="outline" onClick={() => setStep("read")}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setStep("read")}
+                  >
                     <ArrowLeft aria-hidden="true" />
                     Voltar
                   </Button>
-                  <Button onClick={goToSign}>
+                  <Button type="submit">
                     <ArrowRight aria-hidden="true" />
                     Continuar
                   </Button>
                 </div>
-              </div>
+              </form>
             )}
 
             {step === "sign" && (
               <SignaturePad
                 fullscreen
                 confirmLabel={pending ? "Assinando…" : "Assinar"}
+                cancelLabel="Voltar"
+                cancelIcon={ArrowLeft}
                 disabled={pending}
                 onConfirm={handleSign}
                 onCancel={() => setStep("identity")}

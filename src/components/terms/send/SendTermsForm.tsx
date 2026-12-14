@@ -92,6 +92,8 @@ export function SendTermsForm({
   const [pending, startTransition] = useTransition();
   // Descarta a resposta de campos de uma seleção que já mudou.
   const fieldsRequest = useRef(0);
+  // Impede envio duplicado por clique duplo.
+  const sending = useRef(false);
 
   const clientSearch = useClientSearch(clients, clientId, picked);
   const signsNow =
@@ -100,6 +102,8 @@ export function SendTermsForm({
   const missingNotice =
     picked?.missingData && clientId === picked.id ? MISSING_DATA_MESSAGE : null;
   const notice = warning ?? missingNotice;
+  // A mensagem da API pode já vir com ponto final.
+  const noticeText = notice && !/[.!?]$/.test(notice) ? `${notice}.` : notice;
   const showEditLink =
     clientId !== "" &&
     (notice === missingNotice ||
@@ -126,12 +130,19 @@ export function SendTermsForm({
       return;
     }
     setLoadingFields(true);
-    getMergedFieldsAction(next).then((result) => {
-      if (request !== fieldsRequest.current) return;
-      setLoadingFields(false);
-      if (result.ok) setMergedFields(result.fields);
-      else toast.error(result.message);
-    });
+    getMergedFieldsAction(next)
+      .then((result) => {
+        if (request !== fieldsRequest.current) return;
+        setLoadingFields(false);
+        if (result.ok) setMergedFields(result.fields);
+        else toast.error(result.message);
+      })
+      .catch(() => {
+        if (request !== fieldsRequest.current) return;
+        setLoadingFields(false);
+        setMergedFields([]);
+        toast.error("Não foi possível carregar os campos. Tente de novo.");
+      });
   }
 
   const values = { clientId, professionalId, templateIds, fieldValues };
@@ -168,26 +179,24 @@ export function SendTermsForm({
     });
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setWarning(null);
-    if (!validate()) return;
-
-    if (signsNow) {
-      // Sem assinatura salva a API recusa: cadastra antes, na própria tela.
-      const saved = await getMySignatureAction();
-      if (!saved.ok) {
-        toast.error(saved.message);
-        return;
+  // Envia (dentro de uma transição). Sem assinatura salva, abre o cadastro dela;
+  // ao salvar, o envio continua sozinho (handleSignatureSaved).
+  async function runSend() {
+    try {
+      if (signsNow) {
+        // Sem assinatura salva a API recusa: cadastra antes, na própria tela.
+        const saved = await getMySignatureAction();
+        if (!saved.ok) {
+          toast.error(saved.message);
+          return;
+        }
+        if (!saved.image) {
+          toast.info("Cadastre sua assinatura para assinar.");
+          setSignatureOpen(true);
+          return;
+        }
       }
-      if (!saved.image) {
-        toast.info("Cadastre sua assinatura para assinar.");
-        setSignatureOpen(true);
-        return;
-      }
-    }
 
-    startTransition(async () => {
       const result = await sendTermsAction({ ...payload, signNow: signsNow });
       if (!result.ok) {
         setWarning(result.message);
@@ -199,7 +208,33 @@ export function SendTermsForm({
           ? `/termos/${result.documents[0].id}`
           : `/termos?lote=${result.batchId}`,
       );
-    });
+    } catch {
+      // Falha de rede: sem isso a tela ficaria presa em "Enviando…".
+      toast.error(
+        "Não foi possível enviar. Verifique a conexão e tente de novo.",
+      );
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  // Trava síncrona: o segundo clique chega antes de a tela marcar "pending".
+  function startSend() {
+    if (sending.current) return;
+    sending.current = true;
+    startTransition(runSend);
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setWarning(null);
+    if (!validate()) return;
+    startSend();
+  }
+
+  function handleSignatureSaved() {
+    setSignatureOpen(false);
+    startSend();
   }
 
   return (
@@ -221,7 +256,7 @@ export function SendTermsForm({
                 aria-hidden="true"
               />
               <p>
-                {notice}.{" "}
+                {noticeText}{" "}
                 {showEditLink && (
                   <Link
                     href={`/clientes/${clientId}/editar`}
@@ -454,7 +489,12 @@ export function SendTermsForm({
         onOpenChange={(open) => !open && setPreview(null)}
         items={preview ?? []}
       />
-      <MySignatureDialog open={signatureOpen} onOpenChange={setSignatureOpen} />
+      <MySignatureDialog
+        open={signatureOpen}
+        onOpenChange={setSignatureOpen}
+        canEdit={canSign}
+        onSaved={handleSignatureSaved}
+      />
     </form>
   );
 }

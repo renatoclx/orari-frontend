@@ -1,22 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Eraser, X } from "lucide-react";
+import { Check, Eraser, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RotateToSign } from "./RotateToSign";
 import {
   drawStrokes,
   isBlank,
+  PEN_WIDTH,
   strokesToPng,
   type Stroke,
 } from "./signature-strokes";
 import { useNeedsRotation } from "./use-landscape";
 
+// O papel é branco nos dois temas, então a tinta é sempre escura.
+const INK = "#000";
+
 type SignaturePadProps = {
   onConfirm: (png: string) => void;
   onCancel: () => void;
   confirmLabel?: string;
+  cancelLabel?: string;
+  cancelIcon?: LucideIcon;
   /** Ocupa todo o espaço do pai (assinatura presencial): o pai define a altura. */
   fullscreen?: boolean;
   disabled?: boolean;
@@ -27,6 +33,8 @@ export function SignaturePad({
   onConfirm,
   onCancel,
   confirmLabel = "Confirmar",
+  cancelLabel = "Cancelar",
+  cancelIcon: CancelIcon = X,
   fullscreen = false,
   disabled = false,
 }: SignaturePadProps) {
@@ -37,35 +45,44 @@ export function SignaturePad({
   const drawingRef = useRef(false);
   const [blank, setBlank] = useState(true);
 
-  const redraw = useCallback(() => {
+  // Contexto já na escala da tela (após resize); a caneta é sempre preta no papel branco.
+  const context = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const { width, height } = canvas.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.scale(ratio, ratio);
-    const dark = document.documentElement.classList.contains("dark");
-    drawStrokes(
-      ctx,
-      strokesRef.current,
-      width,
-      height,
-      3,
-      dark ? "#fff" : "#000",
-    );
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return null;
+    return { canvas, ctx };
   }, []);
 
-  // Redesenha quando a área muda de tamanho (girar, redimensionar) ou volta a existir.
+  // Limpa e redesenha tudo, sem mexer no tamanho do canvas.
+  const redraw = useCallback(() => {
+    const target = context();
+    if (!target) return;
+    const { width, height } = target.canvas.getBoundingClientRect();
+    target.ctx.clearRect(0, 0, width, height);
+    drawStrokes(target.ctx, strokesRef.current, width, height, PEN_WIDTH, INK);
+  }, [context]);
+
+  // Só aqui o canvas muda de tamanho (zera o bitmap): por isso o redesenho vem junto.
+  const resize = useCallback(() => {
+    const target = context();
+    if (!target) return;
+    const { width, height } = target.canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    target.canvas.width = Math.round(width * ratio);
+    target.canvas.height = Math.round(height * ratio);
+    target.ctx.scale(ratio, ratio);
+    redraw();
+  }, [context, redraw]);
+
+  // Redimensiona quando a área muda de tamanho (girar, redimensionar) ou volta a existir.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const observer = new ResizeObserver(redraw);
+    resize();
+    const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [redraw, needsRotation]);
+  }, [resize, needsRotation]);
 
   function point(event: React.PointerEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -80,14 +97,20 @@ export function SignaturePad({
     event.currentTarget.setPointerCapture(event.pointerId);
     drawingRef.current = true;
     strokesRef.current.push([point(event)]);
-    redraw();
+    redraw(); // só o ponto inicial: o traço ainda tem 1 ponto
   }
 
   function handleMove(event: React.PointerEvent<HTMLCanvasElement>) {
     if (!drawingRef.current) return;
     const stroke = strokesRef.current[strokesRef.current.length - 1];
-    stroke.push(point(event));
-    redraw();
+    const previous = stroke[stroke.length - 1];
+    const next = point(event);
+    stroke.push(next);
+    // Desenha só o trecho novo: redesenhar tudo a cada movimento pesa no celular.
+    const target = context();
+    if (!target) return;
+    const { width, height } = target.canvas.getBoundingClientRect();
+    drawStrokes(target.ctx, [[previous, next]], width, height, PEN_WIDTH, INK);
   }
 
   function handleUp() {
@@ -122,7 +145,7 @@ export function SignaturePad({
           // touch-action none: o dedo desenha em vez de rolar a página.
           style={{ touchAction: "none" }}
           className={cn(
-            "w-full cursor-crosshair rounded-card border bg-white dark:bg-neutral-900",
+            "w-full cursor-crosshair rounded-card border bg-white",
             fullscreen ? "min-h-0 flex-1" : "h-48",
           )}
         />
@@ -134,8 +157,8 @@ export function SignaturePad({
           onClick={onCancel}
           disabled={disabled}
         >
-          <X aria-hidden="true" />
-          Cancelar
+          <CancelIcon aria-hidden="true" />
+          {cancelLabel}
         </Button>
         <Button
           type="button"

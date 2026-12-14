@@ -10,6 +10,7 @@ import {
   getTerm,
   listTerms,
   previewTerms,
+  retryTermPdf,
   revokeTerm,
   saveMySignature,
   sendTerms,
@@ -120,6 +121,13 @@ export async function revokeTermAction(
 ): Promise<{ ok: true; term: TermDetail } | ActionFailure> {
   if (!isUuid(id)) return INVALID;
   return run(async () => ({ term: await revokeTerm(id, reason) }), refresh);
+}
+
+export async function retryTermPdfAction(
+  id: string,
+): Promise<{ ok: true; term: TermDetail } | ActionFailure> {
+  if (!isUuid(id)) return INVALID;
+  return run(async () => ({ term: await retryTermPdf(id) }), refresh);
 }
 
 export async function getMySignatureAction(): Promise<

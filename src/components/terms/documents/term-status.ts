@@ -38,6 +38,10 @@ export const canCancelTerm = (status: TermStatus) =>
   status === "AWAITING_PROFESSIONAL" ||
   status === "AWAITING_CLIENT";
 
+/** O cliente ainda não assinou: dá para colher a assinatura neste aparelho. */
+export const canSignInPerson = (status: TermStatus) =>
+  status === "AWAITING_BOTH" || status === "AWAITING_CLIENT";
+
 /** Revogação só vale para termo assinado. */
 export const canRevokeTerm = (status: TermStatus) => status === "SIGNED";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canSignInPerson,
   formatTermField,
   TERM_STATUS_LABELS,
   termStatusVariant,
@@ -47,5 +48,16 @@ describe("formatTermField", () => {
     expect(
       formatTermField({ label: "Produto", type: "TEXT", value: "Botox" }),
     ).toBe("Botox");
+  });
+});
+
+describe("canSignInPerson", () => {
+  it("só quando falta a assinatura do cliente", () => {
+    expect(canSignInPerson("AWAITING_BOTH")).toBe(true);
+    expect(canSignInPerson("AWAITING_CLIENT")).toBe(true);
+    expect(canSignInPerson("AWAITING_PROFESSIONAL")).toBe(false);
+    expect(canSignInPerson("SIGNED")).toBe(false);
+    expect(canSignInPerson("REVOKED")).toBe(false);
+    expect(canSignInPerson("CANCELLED")).toBe(false);
   });
 });

@@ -48,19 +48,21 @@ export function TermReasonDialog({
   onClose,
 }: TermReasonDialogProps) {
   const [reason, setReason] = useState("");
+  const [showError, setShowError] = useState(false);
   const [pending, startTransition] = useTransition();
   const copy = COPY[kind];
   const valid = reason.trim().length >= 3;
 
   function close() {
     setReason("");
+    setShowError(false);
     onClose();
   }
 
   function confirm() {
     if (!term) return;
     if (!valid) {
-      toast.error("Informe o motivo, com pelo menos 3 letras.");
+      setShowError(true);
       return;
     }
     const target = term;
@@ -95,10 +97,19 @@ export function TermReasonDialog({
         <Textarea
           id="term-reason"
           value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          onChange={(event) => {
+            setReason(event.target.value);
+            setShowError(false);
+          }}
           maxLength={500}
           rows={3}
+          aria-invalid={showError || undefined}
         />
+        {showError && (
+          <p role="alert" className="text-sm text-destructive">
+            Informe o motivo, com pelo menos 3 letras.
+          </p>
+        )}
       </div>
     </ConfirmDialog>
   );

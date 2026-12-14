@@ -64,6 +64,8 @@ export type TermDetail = TermListItem & {
   revokedAt: string | null;
   /** O logado é o profissional do termo e ainda falta a assinatura dele. */
   canSignAsProfessional: boolean;
+  /** A geração do PDF falhou de vez: só gerar de novo resolve. */
+  pdfFailed: boolean;
 };
 
 /** Prévia do envio: nada é gravado. */

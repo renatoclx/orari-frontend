@@ -136,7 +136,7 @@ export function TermsToolbar({
           onClick={() => apply({ batchId: undefined })}
         >
           <X aria-hidden="true" />
-          Lote do envio
+          Só deste envio
           <span className="sr-only"> (remover filtro)</span>
         </Button>
       )}

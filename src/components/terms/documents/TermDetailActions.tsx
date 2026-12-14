@@ -5,12 +5,16 @@ import { useEffect, useState, useTransition } from "react";
 import {
   Ban,
   Download,
+  RefreshCw,
   Signature,
   TabletSmartphone,
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { signAsProfessionalAction } from "@/app/(admin)/term-actions";
+import {
+  retryTermPdfAction,
+  signAsProfessionalAction,
+} from "@/app/(admin)/term-actions";
 import { InPersonSignDialog } from "@/components/terms/documents/InPersonSignDialog";
 import {
   TermReasonDialog,
@@ -20,9 +24,13 @@ import { downloadTermPdf } from "@/components/terms/documents/term-pdf";
 import {
   canCancelTerm,
   canRevokeTerm,
+  canSignInPerson,
 } from "@/components/terms/documents/term-status";
 import { Button } from "@/components/ui/button";
 import type { TermDetail } from "@/types/term-document";
+
+const POLL_INTERVAL_MS = 5000;
+const POLL_MAX_MS = 5 * 60 * 1000;
 
 type TermDetailActionsProps = {
   term: TermDetail;
@@ -43,13 +51,37 @@ export function TermDetailActions({
   const [signingHere, setSigningHere] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const generating = term.status === "SIGNED" && !term.pdfReady;
-  // Enquanto o PDF é gerado, confere de tempos em tempos até ficar pronto.
+  const [retries, setRetries] = useState(0);
+  // Falha definitiva (pdfFailed) não melhora sozinha: sem espera, só "Gerar de novo".
+  const generating =
+    term.status === "SIGNED" && !term.pdfReady && !term.pdfFailed;
+  // Enquanto o PDF é gerado, confere de tempos em tempos até ficar pronto;
+  // desiste após 5 minutos para não consultar a API para sempre.
+  // `retries` reinicia a contagem depois de "Gerar de novo".
   useEffect(() => {
     if (!generating) return;
-    const timer = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(timer);
-  }, [generating, router]);
+    const timer = setInterval(() => router.refresh(), POLL_INTERVAL_MS);
+    const cap = setTimeout(() => clearInterval(timer), POLL_MAX_MS);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(cap);
+    };
+  }, [generating, router, retries]);
+
+  function retryPdf() {
+    startTransition(async () => {
+      const result = await retryTermPdfAction(term.id);
+      if (result.ok) {
+        toast.success("Gerando o documento de novo.");
+        setRetries((count) => count + 1);
+        router.refresh();
+      } else {
+        toast.error("Não foi possível gerar o documento.", {
+          description: result.message,
+        });
+      }
+    });
+  }
 
   function signAsProfessional() {
     startTransition(async () => {
@@ -65,9 +97,6 @@ export function TermDetailActions({
     });
   }
 
-  const clientPending =
-    term.status === "AWAITING_BOTH" || term.status === "AWAITING_CLIENT";
-
   return (
     <div className="flex flex-wrap gap-2 max-sm:flex-col">
       {canSign && term.canSignAsProfessional && (
@@ -76,7 +105,7 @@ export function TermDetailActions({
           {pending ? "Assinando…" : "Assinar"}
         </Button>
       )}
-      {canSign && clientPending && (
+      {canSign && canSignInPerson(term.status) && (
         <Button variant="outline" onClick={() => setSigningHere(true)}>
           <TabletSmartphone aria-hidden="true" />
           Assinar neste aparelho
@@ -93,6 +122,24 @@ export function TermDetailActions({
           <Download aria-hidden="true" />
           Gerando documento…
         </Button>
+      )}
+      {term.pdfFailed && (
+        <>
+          <p role="alert" className="self-center text-sm text-destructive">
+            Não foi possível gerar o documento.
+          </p>
+          {canSign && (
+            <Button
+              variant="outline"
+              className="h-10"
+              disabled={pending}
+              onClick={retryPdf}
+            >
+              <RefreshCw aria-hidden="true" />
+              {pending ? "Gerando…" : "Gerar de novo"}
+            </Button>
+          )}
+        </>
       )}
       {canRemove && canCancelTerm(term.status) && (
         <Button variant="outline" onClick={() => setReason("cancel")}>

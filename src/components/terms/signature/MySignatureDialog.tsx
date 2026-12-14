@@ -22,21 +22,41 @@ import { SignaturePad } from "./SignaturePad";
 export function MySignatureDialog({
   open,
   onOpenChange,
+  canEdit,
+  onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Sem "Edita" em termos a API recusa gravar: esconde o "Desenhar". */
+  canEdit: boolean;
+  /** Chamado depois de salvar (ex.: o envio continua sozinho). */
+  onSaved?: () => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         {/* Montado só aberto: busca a assinatura salva a cada abertura. */}
-        {open && <Content onClose={() => onOpenChange(false)} />}
+        {open && (
+          <Content
+            onClose={() => onOpenChange(false)}
+            canEdit={canEdit}
+            onSaved={onSaved}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
 
-function Content({ onClose }: { onClose: () => void }) {
+function Content({
+  onClose,
+  canEdit,
+  onSaved,
+}: {
+  onClose: () => void;
+  canEdit: boolean;
+  onSaved?: () => void;
+}) {
   // undefined = carregando; null = nenhuma salva.
   const [image, setImage] = useState<string | null | undefined>(undefined);
   const [drawing, setDrawing] = useState(false);
@@ -44,14 +64,20 @@ function Content({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let active = true;
-    getMySignatureAction().then((result) => {
-      if (!active) return;
-      if (result.ok) setImage(result.image);
-      else {
-        toast.error(result.message);
+    getMySignatureAction()
+      .then((result) => {
+        if (!active) return;
+        if (result.ok) setImage(result.image);
+        else {
+          toast.error(result.message);
+          setImage(null);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        toast.error("Não foi possível carregar a assinatura.");
         setImage(null);
-      }
-    });
+      });
     return () => {
       active = false;
     };
@@ -67,6 +93,7 @@ function Content({ onClose }: { onClose: () => void }) {
       toast.success("Assinatura salva.");
       setImage(png);
       setDrawing(false);
+      onSaved?.();
     });
   }
 
@@ -88,7 +115,7 @@ function Content({ onClose }: { onClose: () => void }) {
         />
       ) : (
         <>
-          <div className="flex h-40 items-center justify-center rounded-card border bg-white p-2 text-sm text-muted-foreground">
+          <div className="flex h-40 items-center justify-center rounded-card border bg-white p-2 text-sm text-neutral-600">
             {image === undefined ? (
               "Carregando…"
             ) : image ? (
@@ -107,14 +134,16 @@ function Content({ onClose }: { onClose: () => void }) {
               <X aria-hidden="true" />
               Fechar
             </Button>
-            <Button
-              type="button"
-              onClick={() => setDrawing(true)}
-              disabled={image === undefined}
-            >
-              <PenLine aria-hidden="true" />
-              {image ? "Desenhar nova" : "Desenhar assinatura"}
-            </Button>
+            {canEdit && (
+              <Button
+                type="button"
+                onClick={() => setDrawing(true)}
+                disabled={image === undefined}
+              >
+                <PenLine aria-hidden="true" />
+                {image ? "Desenhar nova" : "Desenhar assinatura"}
+              </Button>
+            )}
           </DialogFooter>
         </>
       )}

@@ -9,6 +9,7 @@ import { MySignatureDialog } from "@/components/terms/signature/MySignatureDialo
 import { ThemeMenuItem } from "@/components/layout/ThemeToggle";
 import { logout } from "@/app/(admin)/actions";
 import { PersonAvatar } from "@/components/shared/PersonAvatar";
+import { canAccess } from "@/utils/access";
 import { getInitials } from "@/utils/format";
 import {
   AlertDialog,
@@ -38,6 +39,9 @@ type UserMenuProps = {
 export function UserMenu({ user }: UserMenuProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  // Empresa sem o módulo Termos não tem o que assinar.
+  const showSignature =
+    Boolean(user.professional) && canAccess(user.access, "terms");
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -88,8 +92,8 @@ export function UserMenu({ user }: UserMenuProps) {
             <KeyRound aria-hidden="true" />
             Alterar senha
           </DropdownMenuItem>
-          {/* Só quem é profissional assina termos. */}
-          {user.professional && (
+          {/* Só profissional, em empresa com Termos, assina. */}
+          {showSignature && (
             <DropdownMenuItem
               onSelect={() => setSignatureOpen(true)}
               className="gap-2.5 px-3 py-2"
@@ -135,9 +139,10 @@ export function UserMenu({ user }: UserMenuProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {user.professional && (
+      {showSignature && (
         <MySignatureDialog
           open={signatureOpen}
+          canEdit={canAccess(user.access, "terms", "edit")}
           onOpenChange={setSignatureOpen}
         />
       )}

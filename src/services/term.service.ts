@@ -74,6 +74,11 @@ export function revokeTerm(id: string, reason: string): Promise<TermDetail> {
   return apiFetch<TermDetail>(`/terms/${enc(id)}/revoke`, post({ reason }));
 }
 
+/** Gera o PDF de novo quando a geração falhou (409 se não for o caso). */
+export function retryTermPdf(id: string): Promise<TermDetail> {
+  return apiFetch<TermDetail>(`/terms/${enc(id)}/pdf/retry`, post());
+}
+
 /** PDF do termo assinado (bytes, para um Route Handler); antes de pronto a API responde 409. */
 export function getTermPdf(id: string) {
   return apiFetchBytes(`/terms/${enc(id)}/pdf`);

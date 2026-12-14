@@ -13,7 +13,12 @@ export type AuditAction =
   | "ANAMNESIS_PDF_GENERATED"
   | "ANAMNESIS_IMAGE_REMOVED"
   | "TERM_TEMPLATE_CREATED"
-  | "TERM_TEMPLATE_UPDATED";
+  | "TERM_TEMPLATE_UPDATED"
+  | "TERM_SENT"
+  | "TERM_SIGNED"
+  | "TERM_CANCELLED"
+  | "TERM_REVOKED"
+  | "TERM_PDF_DOWNLOADED";
 
 /** Registro de auditoria: só ids; os nomes são resolvidos na tela. */
 export type AuditLogItem = {

@@ -206,7 +206,14 @@ describe("modelos de plano", () => {
       ACCESS_GROUPS.find((group) => group.label === "Termos")?.features.map(
         (feature) => feature.key,
       ),
-    ).toEqual(["term-templates"]);
+    ).toEqual(["term-templates", "terms"]);
+  });
+
+  it("Termos enviados: só no Clinical, com as quatro colunas", () => {
+    expect(template("clinical").matrix.terms).toEqual(ALL);
+    expect(template("plus").matrix.terms).toEqual(NONE);
+    expect(template("essential").matrix.terms).toEqual(NONE);
+    expect(emptyMatrix().terms).toEqual(NONE);
   });
 
   it("aplicar o modelo define os limites: 2, 5 e 7 profissionais; 1, 2 e 3 administradores", () => {

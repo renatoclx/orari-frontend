@@ -1,0 +1,106 @@
+// Espelha os termos enviados do backend (/terms). O texto já vem preenchido e
+// congelado no envio: nada é relido do modelo nem do cadastro depois.
+import type { TermCheckItem, TermDoc, TermFieldType } from "@/types/term";
+
+export type TermStatus =
+  | "AWAITING_BOTH"
+  | "AWAITING_PROFESSIONAL"
+  | "AWAITING_CLIENT"
+  | "SIGNED"
+  | "REVOKED"
+  | "CANCELLED";
+
+export type TermSignerRole = "PROFESSIONAL" | "CLIENT";
+
+/** No painel (profissional) ou presencialmente, no aparelho (cliente). */
+export type TermSignMethod = "PANEL" | "IN_PERSON";
+
+/** Campo do atendimento já unido entre os modelos escolhidos. */
+export type MergedField = {
+  mergeKey: string;
+  label: string;
+  type: TermFieldType;
+  required: boolean;
+};
+
+export type TermListItem = {
+  id: string;
+  batchId: string;
+  title: string;
+  status: TermStatus;
+  client: { id: string; name: string };
+  professional: { id: string; name: string };
+  sentAt: string;
+  signedAt: { professional: string | null; client: string | null };
+  pdfReady: boolean;
+};
+
+export type TermSignature = {
+  role: TermSignerRole;
+  method: TermSignMethod;
+  signedAt: string;
+  panelUserName: string | null;
+};
+
+export type TermDetail = TermListItem & {
+  subtitle: string | null;
+  body: TermDoc;
+  checkItems: TermCheckItem[];
+  fieldValues: Record<string, string>;
+  /** Chaves marcadas pelo cliente; null enquanto ele não assinou. */
+  clientChecked: string[] | null;
+  signatures: TermSignature[];
+  cancelReason: string | null;
+  revokeReason: string | null;
+  cancelledAt: string | null;
+  revokedAt: string | null;
+  /** O logado é o profissional do termo e ainda falta a assinatura dele. */
+  canSignAsProfessional: boolean;
+};
+
+/** Prévia do envio: nada é gravado. */
+export type TermPreviewItem = {
+  templateId: string;
+  title: string;
+  subtitle: string | null;
+  body: TermDoc;
+  checkItems: TermCheckItem[];
+};
+
+/** Prévia: o mesmo do envio, sem `signNow`. */
+export type PreviewTermsInput = {
+  clientId: string;
+  professionalId: string;
+  templateIds: string[];
+  /** Valores por `mergeKey`. */
+  fieldValues: Record<string, string>;
+};
+
+export type SendTermsInput = PreviewTermsInput & {
+  /** Assina como profissional já no envio. */
+  signNow?: boolean;
+};
+
+export type SendTermsResult = {
+  batchId: string;
+  documents: { id: string; title: string; status: TermStatus }[];
+};
+
+export type SignInPersonInput = {
+  /** CPF, só dígitos. */
+  document: string;
+  /** aaaa-mm-dd */
+  birthDate: string;
+  /** PNG em data URL. */
+  image: string;
+  checkedItems: string[];
+};
+
+export type ListTermsParams = {
+  clientId?: string;
+  status?: TermStatus;
+  from?: string;
+  to?: string;
+  page: number;
+  limit: number;
+};

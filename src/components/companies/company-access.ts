@@ -122,6 +122,9 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
         label: "Modelos de termo",
         actions: ALL_ACTIONS,
       },
+      // Só o ADMIN. Visualiza = listar, ver e baixar; Cria = enviar; Edita =
+      // assinar; Exclui/Inativa = cancelar e registrar revogação.
+      { key: "terms", label: "Termos enviados", actions: ALL_ACTIONS },
     ],
   },
   {
@@ -346,6 +349,7 @@ const CLINICAL_ONLY_KEYS = [
   "anamnesis-templates",
   "anamnesis-audit",
   "term-templates",
+  "terms",
   "class-groups",
 ];
 

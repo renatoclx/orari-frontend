@@ -98,7 +98,7 @@ export function AppTermSignFlow({
     const reuse = lastSignature && !redo ? lastSignature : null;
     return (
       // Tela cheia: no celular deitado o espaço de assinatura precisa de toda a altura.
-      <div className="fixed inset-0 z-40 flex h-dvh flex-col gap-3 bg-background p-4">
+      <div className="fixed inset-0 z-40 flex h-dvh flex-col gap-3 bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
         <div>
           <h1 className="text-lg font-semibold">Assine</h1>
           <p className="truncate text-sm text-muted-foreground">{term.title}</p>
@@ -142,6 +142,7 @@ export function AppTermSignFlow({
           <div className="flex min-h-0 flex-1 flex-col">
             <SignaturePad
               fullscreen
+              appActions
               // Nome do cliente congelado no termo.
               suggestedName={term.clientName}
               confirmLabel={pending ? "Assinando…" : "Assinar"}

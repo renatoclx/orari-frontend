@@ -41,6 +41,8 @@ type SignaturePadProps = {
   /** Ocupa todo o espaço do pai (assinatura presencial): o pai define a altura. */
   fullscreen?: boolean;
   disabled?: boolean;
+  /** App do cliente: botões `h-12`, de mesma largura, em uma só linha. */
+  appActions?: boolean;
 };
 
 /** Área para assinar com o dedo, caneta ou mouse (Pointer Events). */
@@ -53,6 +55,7 @@ export function SignaturePad({
   cancelIcon: CancelIcon = X,
   fullscreen = false,
   disabled = false,
+  appActions = false,
 }: SignaturePadProps) {
   const needsRotation = useNeedsRotation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -188,7 +191,10 @@ export function SignaturePad({
             aria-pressed={mode === option.style}
             disabled={disabled}
             onClick={() => setMode(option.style)}
-            className="aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary"
+            className={cn(
+              "aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary",
+              appActions && "h-12 flex-1",
+            )}
           >
             {option.label}
           </Button>
@@ -220,7 +226,15 @@ export function SignaturePad({
           )}
         />
       )}
-      <div className="flex flex-wrap justify-end gap-2">
+      {/* No app, uma linha só (o celular deitado tem pouca altura). */}
+      <div
+        className={cn(
+          "flex gap-2",
+          appActions
+            ? "[&>button]:h-12 [&>button]:flex-1"
+            : "flex-wrap justify-end",
+        )}
+      >
         <Button
           type="button"
           variant="outline"

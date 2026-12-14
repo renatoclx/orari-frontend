@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getAppSessionKind } from "@/services/app-session";
 import { AppTermDetail } from "@/components/client-app/terms/AppTermDetail";
 import { isUuid } from "@/lib/uuid";
 import { ApiError } from "@/services/api";
@@ -12,6 +13,8 @@ export const metadata: Metadata = { title: "Termo" };
 export default async function AppTermPage({
   params,
 }: PageProps<"/app/menu/termos/[id]">) {
+  // Termos do cliente: o profissional tem os dele em /app/termos.
+  if ((await getAppSessionKind()) === "professional") notFound();
   const { id } = await params;
   if (!isUuid(id)) notFound();
 

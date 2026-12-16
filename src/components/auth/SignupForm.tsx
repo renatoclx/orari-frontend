@@ -260,7 +260,7 @@ export function SignupForm({ initialPlan }: { initialPlan: SubscriptionPlan }) {
           />
           <span>
             Li e aceito os{" "}
-            <Link href="/termos" target="_blank" className="underline">
+            <Link href="/termos-de-uso" target="_blank" className="underline">
               termos de uso
             </Link>{" "}
             e a{" "}

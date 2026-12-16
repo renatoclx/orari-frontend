@@ -26,8 +26,7 @@ export async function NewClassGroupPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Nova Turma</h1>
         <p className="text-sm text-muted-foreground">
-          Cadastre um horário fixo da semana em que vários clientes são
-          atendidos juntos.
+          Cadastre horários fixos para atender clientes simultaneamente.
         </p>
       </div>
 

@@ -171,7 +171,7 @@ export function OtherClassGroupsField({
           }
         >
           <Plus aria-hidden="true" />
-          Adicionar outra turma
+          Adicionar em outra turma
         </Button>
       )}
     </div>

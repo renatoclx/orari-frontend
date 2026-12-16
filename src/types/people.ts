@@ -27,6 +27,8 @@ export type PersonListItem = {
   expenseCategory?: { id: string; name: string } | null;
   birthDate: string | null;
   profession: string | null;
+  /** Conselho e número (ex.: Coren 228.054); só profissional e funcionário. */
+  professionalRegistration?: string | null;
   type: PeopleType;
   note: string | null;
   photoUrl: string | null;
@@ -39,6 +41,8 @@ export type PersonListItem = {
    * (no máximo 2 agendamentos futuros pelo app até confirmar).
    */
   portalConfirmed?: boolean;
+  /** Conta do cliente no app; nulo = ainda não usa o app. */
+  clientAccountId?: string | null;
   /** Só profissional: recebe comissão (o vinculado a um usuário ADMIN nasce sem). */
   receivesCommission?: boolean;
   principalContact: PrincipalContact | null;
@@ -78,6 +82,7 @@ export type CreatePersonInput = {
   /** "aaaa-mm-dd". */
   birthDate?: string;
   profession?: string;
+  professionalRegistration?: string;
   note?: string;
   /** Só o ADMIN envia, e só para profissional. */
   receivesCommission?: boolean;
@@ -116,6 +121,8 @@ export type UpdatePersonInput = {
   document: string | null;
   birthDate: string | null;
   profession: string | null;
+  /** Só profissional e funcionário; ausente, não muda. */
+  professionalRegistration?: string | null;
   note: string | null;
   /** Só o ADMIN envia, e só para profissional; ausente, não muda. */
   receivesCommission?: boolean;

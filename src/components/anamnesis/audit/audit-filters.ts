@@ -11,6 +11,13 @@ export const auditActionLabels: Record<AuditAction, string> = {
   ANAMNESIS_IMAGE_REMOVED: "Foto removida da ficha",
   ANAMNESIS_TEMPLATE_CREATED: "Modelo de ficha criado",
   ANAMNESIS_TEMPLATE_UPDATED: "Modelo de ficha alterado",
+  TERM_TEMPLATE_CREATED: "Modelo de termo criado",
+  TERM_TEMPLATE_UPDATED: "Modelo de termo alterado",
+  TERM_SENT: "Termo enviado",
+  TERM_SIGNED: "Termo assinado",
+  TERM_CANCELLED: "Termo cancelado",
+  TERM_REVOKED: "Revogação registrada",
+  TERM_PDF_DOWNLOADED: "PDF do termo baixado",
   USER_LINK_CHANGED: "Vínculo de usuário alterado",
   USER_TYPE_CHANGED: "Tipo de usuário alterado",
   USER_RESTORED: "Usuário reativado",
@@ -118,9 +125,11 @@ type AuditNames = Record<string, string>;
  * plataforma; nas demais, é um usuário que a tela não conseguiu identificar.
  */
 export function auditActorName(
-  log: Pick<AuditLogItem, "action" | "userId">,
+  log: Pick<AuditLogItem, "action" | "userId"> & { actorLabel?: string | null },
   userNames: AuditNames,
 ): string {
+  // Sem usuário: foi o cliente pelo app (a API manda o rótulo pronto).
+  if (log.userId === null) return log.actorLabel ?? "Cliente (pelo app)";
   return (
     userNames[log.userId] ??
     (userTargetActions.includes(log.action)

@@ -125,7 +125,7 @@ export function ClassGroupForm({
               value={name}
               maxLength={CLASS_NAME_MAX}
               autoComplete="off"
-              placeholder="Ex.: Pilates manhã"
+              placeholder="Insira o nome da turma..."
               aria-invalid={errors.name ? true : undefined}
               onChange={(event) => {
                 setName(event.target.value);
@@ -198,7 +198,7 @@ export function ClassGroupForm({
               min={CAPACITY_MIN}
               max={CAPACITY_MAX}
               value={capacity}
-              placeholder={`De ${CAPACITY_MIN} a ${CAPACITY_MAX}`}
+              placeholder={`Escolha entre ${CAPACITY_MIN} a ${CAPACITY_MAX} vagas`}
               aria-invalid={errors.capacity ? true : undefined}
               onChange={(event) => {
                 setCapacity(event.target.value.replace(/\D/g, ""));

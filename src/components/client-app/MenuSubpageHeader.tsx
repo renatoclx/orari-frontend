@@ -5,18 +5,23 @@ import { ChevronLeft } from "lucide-react";
 export function MenuSubpageHeader({
   title,
   description,
+  backHref = "/app/menu",
+  backLabel = "Menu",
 }: {
   title: string;
   description?: string;
+  /** Para onde o "‹" volta (o Menu, por padrão; o detalhe volta à lista). */
+  backHref?: string;
+  backLabel?: string;
 }) {
   return (
     <header className="space-y-1">
       <Link
-        href="/app/menu"
+        href={backHref}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
-        Menu
+        {backLabel}
       </Link>
       <h1 className="text-2xl font-semibold">{title}</h1>
       {description && (

@@ -23,6 +23,10 @@ import type { City, State } from "@/types/location";
 import type { AddressType } from "@/types/people";
 import { addressTypeLabels } from "@/utils/format";
 import { maskCep } from "@/utils/masks";
+import {
+  draftFromInitial,
+  type AddressDraft as Draft,
+} from "@/components/people/address-draft";
 import { normalizeText } from "@/utils/text";
 
 /** Endereço preenchido e conferido, pronto para ser adicionado. */
@@ -38,21 +42,6 @@ export type NewAddressFields = {
   stateAcronym: string;
 };
 
-type Draft = Omit<NewAddressFields, "stateAcronym"> & { stateId: string };
-
-// Estado inicial do rascunho; o tipo padrão é "Pessoal" (MAIN).
-const emptyDraft: Draft = {
-  type: "MAIN",
-  cep: "",
-  street: "",
-  number: "",
-  neighborhood: "",
-  complement: "",
-  stateId: "",
-  cityId: "",
-  cityName: "",
-};
-
 const addressTypes = Object.keys(addressTypeLabels) as AddressType[];
 
 type AddressDraftFormProps = {
@@ -63,6 +52,12 @@ type AddressDraftFormProps = {
   submitError?: string;
   onSubmit: (address: NewAddressFields) => void;
   onCancel: () => void;
+  /** Esconde o "Tipo" (endereço da empresa não tem tipo). */
+  hideType?: boolean;
+  /** Texto do botão de confirmar; padrão "Adicionar". */
+  submitLabel?: string;
+  /** Endereço a alterar: o formulário abre preenchido (sem ele, vazio). */
+  initial?: Omit<NewAddressFields, "type">;
 };
 
 // Rótulo + campo na grade de 6 colunas do formulário de endereço.
@@ -94,8 +89,13 @@ export function AddressDraftForm({
   submitError,
   onSubmit,
   onCancel,
+  hideType = false,
+  submitLabel = "Adicionar",
+  initial,
 }: AddressDraftFormProps) {
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [draft, setDraft] = useState<Draft>(() =>
+    draftFromInitial(initial, states),
+  );
   const [error, setError] = useState<string>();
 
   const [cities, setCities] = useState<City[]>([]);
@@ -109,6 +109,13 @@ export function AddressDraftForm({
   );
 
   useEffect(() => () => clearTimeout(cityDebounce.current), []);
+
+  // Alteração: carrega as cidades do estado para a lista da cidade (a atual já
+  // aparece selecionada). Só roda ao abrir; depois a busca é pelo digitado.
+  useEffect(() => {
+    if (initial && draft.stateId) void loadCities(draft.stateId, "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function update(changes: Partial<Draft>) {
     setDraft((current) => ({ ...current, ...changes }));
@@ -256,6 +263,7 @@ export function AddressDraftForm({
   }
 
   const message = error ?? submitError;
+  const customLabel = submitLabel !== "Adicionar";
 
   return (
     // Dentro do formulário principal: o Enter adiciona o endereço em vez de
@@ -338,23 +346,25 @@ export function AddressDraftForm({
           />
         </FieldBox>
 
-        <FieldBox id="address-type" label="Tipo" className="sm:col-span-2">
-          <Select
-            value={draft.type}
-            onValueChange={(next) => update({ type: next as AddressType })}
-          >
-            <SelectTrigger id="address-type" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {addressTypes.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {addressTypeLabels[option]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldBox>
+        {!hideType && (
+          <FieldBox id="address-type" label="Tipo" className="sm:col-span-2">
+            <Select
+              value={draft.type}
+              onValueChange={(next) => update({ type: next as AddressType })}
+            >
+              <SelectTrigger id="address-type" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {addressTypes.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {addressTypeLabels[option]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldBox>
+        )}
 
         <FieldBox id="address-state" label="Estado" className="sm:col-span-2">
           <Combobox
@@ -401,8 +411,9 @@ export function AddressDraftForm({
           Cancelar
         </Button>
         <Button type="button" disabled={pending} onClick={submit}>
-          <Plus aria-hidden="true" />
-          {pending ? "Adicionando…" : "Adicionar"}
+          {/* Texto próprio (ex.: endereço da empresa): sem o "+" de adicionar. */}
+          {!customLabel && <Plus aria-hidden="true" />}
+          {pending ? (customLabel ? "Aguarde…" : "Adicionando…") : submitLabel}
         </Button>
       </div>
     </div>

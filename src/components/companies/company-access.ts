@@ -115,6 +115,19 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
     ],
   },
   {
+    label: "Termos",
+    features: [
+      {
+        key: "term-templates",
+        label: "Modelos de termo",
+        actions: ALL_ACTIONS,
+      },
+      // Só o ADMIN. Visualiza = listar, ver e baixar; Cria = enviar; Edita =
+      // assinar; Exclui/Inativa = cancelar e registrar revogação.
+      { key: "terms", label: "Termos enviados", actions: ALL_ACTIONS },
+    ],
+  },
+  {
     label: "Turmas",
     features: [{ key: "class-groups", label: "Turmas", actions: ALL_ACTIONS }],
   },
@@ -330,11 +343,13 @@ const ESSENTIAL_KEYS = [
   "client-portfolio",
   "dashboard",
 ];
-// Plus (barbearia): tudo, menos anamnese e turmas.
+// Plus (barbearia): tudo, menos anamnese, termos e turmas.
 const CLINICAL_ONLY_KEYS = [
   "anamnesis",
   "anamnesis-templates",
   "anamnesis-audit",
+  "term-templates",
+  "terms",
   "class-groups",
 ];
 

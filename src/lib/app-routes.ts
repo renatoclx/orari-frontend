@@ -55,6 +55,7 @@ const PROFESSIONAL_PATHS = new Set([
   "/app/clientes",
   "/app/comissoes",
   "/app/avisos",
+  "/app/termos",
   "/app/menu",
   "/app/menu/senha",
   "/app/menu/notificacoes",
@@ -70,6 +71,7 @@ export function proRouteAllowed(pathname: string): boolean {
   return (
     PROFESSIONAL_PATHS.has(path) ||
     path.startsWith("/app/clientes/") ||
+    path.startsWith("/app/termos/") ||
     path.startsWith("/app/comissoes/")
   );
 }

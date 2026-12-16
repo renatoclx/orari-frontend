@@ -18,6 +18,44 @@ export type Company = {
   logoUrl: string | null;
   /** Empresa inativa: só o SUPER_ADMIN a vê (para reativá-la). */
   isActive: boolean;
+  /** Endereço principal; só vem em GET /companies/:id (nulo se não cadastrado). */
+  address?: CompanyAddressResponse | null;
+};
+
+/**
+ * Endereço da empresa como a API devolve (GET): a cidade vem aninhada, com a
+ * UF. Convertido para `CompanyAddress` em services/company-address.ts.
+ */
+export type CompanyAddressResponse = {
+  cep: string;
+  street: string;
+  number: string;
+  neighborhood: string | null;
+  complement: string | null;
+  // O id da cidade vem só dentro de `city` (formato do endereço de pessoas).
+  city: { id: string; name: string; state: { acronym: string } };
+};
+
+/** Endereço da empresa como a tela o usa (opcionais vazios são ""). */
+export type CompanyAddress = {
+  cep: string;
+  street: string;
+  number: string;
+  neighborhood: string;
+  complement: string;
+  cityId: string;
+  cityName: string;
+  stateAcronym: string;
+};
+
+/** Corpo do `address` no PATCH /companies/me (a cidade vai só pelo código). */
+export type CompanyAddressInput = {
+  cep: string;
+  street: string;
+  number: string;
+  neighborhood?: string;
+  complement?: string;
+  cityId: string;
 };
 
 /** Corpo do POST /companies (só o SUPER_ADMIN cadastra). */

@@ -11,9 +11,11 @@ import {
 } from "@/services/business-hour.service";
 import {
   removeCompanyLogo,
+  updateCompanyAddress,
   updateCompanyName,
   uploadCompanyLogo,
 } from "@/services/company.service";
+import type { CompanyAddressInput } from "@/types/company";
 import {
   validateBusinessHours,
   type BusinessHourDraft,
@@ -26,7 +28,8 @@ const MAX_NAME_LENGTH = 100;
 
 /**
  * Grava as configurações da empresa. O formulário envia só o que mudou:
- * `fantasyName`, `logo` (arquivo) ou `removeLogo`, e `hours` (a semana em JSON).
+ * `fantasyName`, `logo` (arquivo) ou `removeLogo`, `hours` (a semana em JSON) e
+ * `address` (JSON do endereço, ou "null" para remover).
  * Cada parte vai na sua rota, nessa ordem; se uma falhar, as anteriores já
  * valeram e a mensagem diz qual parte falhou.
  */
@@ -40,6 +43,12 @@ export async function saveCompanySettingsAction(
     typeof hoursJson === "string"
       ? (JSON.parse(hoursJson) as BusinessHourDraft[])
       : null;
+
+  const addressJson = data.get("address");
+  const address =
+    typeof addressJson === "string"
+      ? (JSON.parse(addressJson) as CompanyAddressInput | null)
+      : undefined;
 
   if (typeof name === "string" && name.trim().length > MAX_NAME_LENGTH) {
     return {
@@ -65,6 +74,10 @@ export async function saveCompanySettingsAction(
     } else if (data.get("removeLogo") === "1") {
       step = "Logo";
       await removeCompanyLogo();
+    }
+    if (address !== undefined) {
+      step = "Endereço";
+      await updateCompanyAddress(address);
     }
     if (drafts) {
       step = "Horários";

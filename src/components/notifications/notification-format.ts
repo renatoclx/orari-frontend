@@ -38,6 +38,7 @@ export const CATEGORY_LABEL: Record<NotificationCategory, string> = {
   REMINDER: "Lembretes",
   DAILY_SUMMARY: "Resumo da manhã",
   PENDING_SUMMARY: "Pendências do dia",
+  TERM: "Termos para assinar",
   // A boas-vindas não tem interruptor (não aparece nas preferências).
   WELCOME: "Boas-vindas",
 };
@@ -50,6 +51,7 @@ export const CATEGORY_HINT: Record<NotificationCategory, string> = {
   DAILY_SUMMARY: "Às 7h30, nos dias em que você tem atendimentos.",
   PENDING_SUMMARY:
     "Contas a pagar e a receber, comandas e aniversariantes do dia, na hora escolhida pela clínica.",
+  TERM: "Quando um termo fica esperando a sua assinatura.",
   WELCOME: "Boas-vindas ao Orari.",
 };
 

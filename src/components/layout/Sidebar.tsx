@@ -145,7 +145,7 @@ const financeGroup: NavGroup = {
 // direto. A criação de ficha ("Nova ficha") parte dessa tela.
 const clientRecordsChild = {
   href: "/anamnese/fichas",
-  label: "Fichas preenchidas",
+  label: "Fichas por cliente",
   feature: "anamnesis",
 };
 const anamnesisGroup: NavGroup = {
@@ -155,7 +155,7 @@ const anamnesisGroup: NavGroup = {
     clientRecordsChild,
     {
       href: "/anamnese/modelos",
-      label: "Modelos de ficha",
+      label: "Criar fichas",
       feature: "anamnesis-templates",
     },
     {
@@ -200,6 +200,13 @@ const clientPortalGroup: NavGroup = {
   children: [
     { href: "/portal-do-cliente", label: "Portal", feature: "client-portal" },
     { href: "/avisos-no-celular", label: "Avisos no celular" },
+    // Termos enviados e modelos (screens/termos.md): só no Clinical.
+    { href: "/termos", label: "Termos", feature: "terms" },
+    {
+      href: "/termos/modelos",
+      label: "Modelos de termo",
+      feature: "term-templates",
+    },
   ],
 };
 

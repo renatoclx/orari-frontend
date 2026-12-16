@@ -1,5 +1,6 @@
 import { AppNotice } from "@/components/client-app/AppNotice";
 import type { Metadata } from "next";
+import { PendingTermsCard } from "@/components/client-app/terms/PendingTermsCard";
 import { AppTips } from "@/components/client-app/AppTips";
 import { FeaturedAppointmentCard } from "@/components/client-app/FeaturedAppointmentCard";
 import { InstallPrompt } from "@/components/client-app/InstallPrompt";
@@ -38,7 +39,7 @@ export default async function AppHomePage({ searchParams }: PageProps<"/app">) {
     return <ProfessionalHome />;
   }
   const { bemVindo, agendado } = await searchParams;
-  const [{ account, places }, { upcoming, past }, pushInfo] = await Promise.all(
+  const [{ account, places, pendingTerms }, { upcoming, past }, pushInfo] = await Promise.all(
     [
       getAccount(),
       listAccountAppointments(),
@@ -82,6 +83,9 @@ export default async function AppHomePage({ searchParams }: PageProps<"/app">) {
           message="Conta criada. Boas-vindas ao Orari!"
         />
       )}
+
+      {/* Termo esperando a assinatura: é documento do local, vale chamar a atenção. */}
+      {pendingTerms > 0 && <PendingTermsCard count={pendingTerms} />}
 
       {featured && <FeaturedAppointmentCard featured={featured} />}
 

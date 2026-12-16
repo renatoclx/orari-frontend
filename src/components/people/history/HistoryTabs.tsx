@@ -1,27 +1,22 @@
 import Link from "next/link";
 import { cn } from "cn";
+import {
+  visibleHistoryTabs,
+  type HistoryTab,
+  type HistoryTabAccess,
+} from "@/components/people/history/history-tabs";
 import { ScrollableTabList } from "@/components/people/history/ScrollableTabList";
-
-export const HISTORY_TABS = [
-  { id: "agendamentos", label: "Agendamentos" },
-  { id: "recorrencias", label: "Recorrências" },
-  { id: "pacotes", label: "Pacotes" },
-  { id: "pagamentos", label: "Pagamentos" },
-  { id: "anamnese", label: "Anamnese" },
-] as const;
-
-export type HistoryTab = (typeof HISTORY_TABS)[number]["id"];
 
 /** Abas do histórico como links (a aba vai na URL; cada uma busca os próprios dados). */
 export function HistoryTabs({
   basePath,
   current,
-  showAnamnesis,
+  access,
 }: {
   basePath: string;
   current: HistoryTab;
-  /** A aba Anamnese só aparece para quem tem acesso às fichas. */
-  showAnamnesis: boolean;
+  /** Anamnese e Termos só aparecem para quem tem acesso à funcionalidade. */
+  access: HistoryTabAccess;
 }) {
   return (
     <nav aria-label="Histórico do cliente" className="border-b border-border">
@@ -29,9 +24,7 @@ export function HistoryTabs({
         activeKey={current}
         className="-mb-px flex gap-1 overflow-x-auto"
       >
-        {HISTORY_TABS.filter(
-          (tab) => showAnamnesis || tab.id !== "anamnese",
-        ).map((tab) => {
+        {visibleHistoryTabs(access).map((tab) => {
           const active = tab.id === current;
           return (
             <li key={tab.id}>

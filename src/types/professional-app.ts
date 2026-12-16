@@ -182,4 +182,6 @@ export type ProfessionalHome = {
     previousCompleted: number;
   };
   upcoming: ProfessionalHomeAppointment[];
+  /** Termos esperando a assinatura do profissional (0 sem o recurso de termos). */
+  pendingTerms: number;
 };

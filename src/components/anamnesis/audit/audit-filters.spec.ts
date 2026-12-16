@@ -141,6 +141,22 @@ describe("nomes de quem fez e do alvo", () => {
     ).toBe("Usuário desconhecido");
   });
 
+  it("sem usuário, quem agiu foi o cliente pelo app (usa o rótulo da API)", () => {
+    expect(
+      auditActorName(
+        {
+          action: "TERM_SIGNED",
+          userId: null,
+          actorLabel: "Cliente (pelo app)",
+        },
+        names,
+      ),
+    ).toBe("Cliente (pelo app)");
+    expect(auditActorName({ action: "TERM_SIGNED", userId: null }, names)).toBe(
+      "Cliente (pelo app)",
+    );
+  });
+
   it("o alvo é o usuário alterado, só nas ações sobre usuário", () => {
     expect(
       auditTargetName({ action: "USER_RESTORED", entityId: "alvo" }, names),

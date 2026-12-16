@@ -11,13 +11,23 @@ export type AuditAction =
   | "ANAMNESIS_LISTED"
   | "ANAMNESIS_ENTRY_CREATED"
   | "ANAMNESIS_PDF_GENERATED"
-  | "ANAMNESIS_IMAGE_REMOVED";
+  | "ANAMNESIS_IMAGE_REMOVED"
+  | "TERM_TEMPLATE_CREATED"
+  | "TERM_TEMPLATE_UPDATED"
+  | "TERM_SENT"
+  | "TERM_SIGNED"
+  | "TERM_CANCELLED"
+  | "TERM_REVOKED"
+  | "TERM_PDF_DOWNLOADED";
 
 /** Registro de auditoria: só ids; os nomes são resolvidos na tela. */
 export type AuditLogItem = {
   id: string;
   companyId: string;
-  userId: string;
+  /** Nulo quando quem agiu foi o cliente, pelo app. */
+  userId: string | null;
+  /** "Cliente (pelo app)" quando não há usuário; vem da API. */
+  actorLabel?: string | null;
   action: AuditAction;
   /** Tipo do alvo (ex.: ANAMNESIS, CLIENT, COMPANY). */
   entityType: string;

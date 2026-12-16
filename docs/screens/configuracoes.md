@@ -22,6 +22,10 @@ Um único card, com rolagem própria e rodapé fixo, com três seções e um só
 - Razão social, documento (CPF ou CNPJ, formatado; o rótulo segue o tamanho), data de fundação, subdomínio e fuso horário. Quem usa CPF não tem data de fundação e a linha não aparece; a razão social é o nome da pessoa.
 - Para alterar, fale com o suporte do Orari (só o SUPER_ADMIN altera esses dados).
 
+### Endereço
+
+- Endereço da empresa: CEP, rua, número, bairro, complemento e cidade. É usado nos termos (variáveis de endereço e cidade da empresa).
+
 ### Horários de funcionamento
 
 - Os sete dias, cada um com uma ou mais janelas de atendimento (abertura e fechamento, em passos de 15 minutos).

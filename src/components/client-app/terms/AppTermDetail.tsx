@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Download, Loader2, PenLine, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { revokeAppTermAction } from "@/app/app/term-actions";
@@ -16,6 +17,11 @@ import { AppTermSignFlow } from "./AppTermSignFlow";
 import { termActions, termBadge, termRevokedLabel } from "./app-terms";
 import type { ClientTermDetail } from "@/types/app-term";
 
+// Mesma espera do painel (TermDetailActions): confere a cada 5 s e desiste
+// depois de 5 min, para não consultar a API para sempre.
+const POLL_INTERVAL_MS = 5000;
+const POLL_MAX_MS = 5 * 60 * 1000;
+
 /**
  * Detalhe do termo no app: texto completo, itens de marcar (desmarcados até o
  * cliente escolher) e as ações da situação (assinar, baixar, revogar). O
@@ -28,6 +34,19 @@ export function AppTermDetail({ term }: { term: ClientTermDetail }) {
   const [pending, startTransition] = useTransition();
   const actions = termActions(term);
   const badge = termBadge(term.status);
+  const router = useRouter();
+
+  // O PDF é gerado em segundo plano depois da última assinatura: enquanto não
+  // fica pronto, a tela se atualiza sozinha (sem precisar recarregar).
+  useEffect(() => {
+    if (!actions.generating) return;
+    const timer = setInterval(() => router.refresh(), POLL_INTERVAL_MS);
+    const cap = setTimeout(() => clearInterval(timer), POLL_MAX_MS);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(cap);
+    };
+  }, [actions.generating, router]);
 
   if (term.cancelled) {
     return (

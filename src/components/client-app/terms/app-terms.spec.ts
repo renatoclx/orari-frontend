@@ -68,6 +68,7 @@ describe("termActions", () => {
       download: false,
       generating: false,
       revoke: false,
+      revocationReceipt: false,
     });
   });
 
@@ -85,6 +86,7 @@ describe("termActions", () => {
       download: false,
       generating: false,
       revoke: false,
+      revocationReceipt: false,
     });
   });
 
@@ -94,6 +96,7 @@ describe("termActions", () => {
       download: true,
       generating: false,
       revoke: true,
+      revocationReceipt: false,
     });
   });
 
@@ -110,6 +113,7 @@ describe("termActions", () => {
       download: false,
       generating: false,
       revoke: false,
+      revocationReceipt: false,
     });
   });
 
@@ -119,10 +123,11 @@ describe("termActions", () => {
       download: false,
       generating: true,
       revoke: true,
+      revocationReceipt: false,
     });
   });
 
-  it("revogado: só baixar o documento (a API entrega o PDF)", () => {
+  it("revogado com PDF: baixar o documento e o comprovante de revogação", () => {
     expect(
       termActions({ ...base, status: "REVOKED", canRevoke: false }),
     ).toEqual({
@@ -130,6 +135,7 @@ describe("termActions", () => {
       download: true,
       generating: false,
       revoke: false,
+      revocationReceipt: true,
     });
   });
 });

@@ -97,6 +97,11 @@ export function getTermPdf(id: string) {
   return apiFetchBytes(`/terms/${enc(id)}/pdf`);
 }
 
+/** Comprovante de revogação em PDF (bytes, para um Route Handler); 409 se não está revogado. */
+export function getTermRevocationPdf(id: string) {
+  return apiFetchBytes(`/terms/${enc(id)}/revocation-pdf`);
+}
+
 /** Assinatura salva do usuário logado; `image` e `style` são null enquanto não cadastrou. */
 export type MySignature = {
   image: string | null;

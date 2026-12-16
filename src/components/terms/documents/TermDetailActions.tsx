@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import {
   Ban,
   Download,
+  FileX2,
   RefreshCw,
   Signature,
   TabletSmartphone,
@@ -20,9 +21,13 @@ import {
   TermReasonDialog,
   type TermReasonKind,
 } from "@/components/terms/documents/TermReasonDialog";
-import { downloadTermPdf } from "@/components/terms/documents/term-pdf";
+import {
+  downloadTermPdf,
+  downloadTermRevocationPdf,
+} from "@/components/terms/documents/term-pdf";
 import {
   canCancelTerm,
+  canDownloadRevocationReceipt,
   canRevokeTerm,
   canSignInPerson,
 } from "@/components/terms/documents/term-status";
@@ -116,6 +121,16 @@ export function TermDetailActions({
         <Button onClick={() => downloadTermPdf(term.id)}>
           <Download aria-hidden="true" />
           Baixar PDF
+        </Button>
+      )}
+      {canDownloadRevocationReceipt(term.status, term.pdfReady) && (
+        // Outline: o "Baixar PDF" (documento assinado) segue como ação principal.
+        <Button
+          variant="outline"
+          onClick={() => downloadTermRevocationPdf(term.id)}
+        >
+          <FileX2 aria-hidden="true" />
+          Comprovante de revogação
         </Button>
       )}
       {generating && (

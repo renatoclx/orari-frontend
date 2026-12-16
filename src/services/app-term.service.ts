@@ -63,6 +63,11 @@ export function deleteClientSignature(): Promise<void> {
   });
 }
 
+/** Comprovante de revogação (bytes, para o Route Handler); 409 se não está revogado. */
+export function getClientTermRevocationPdf(id: string) {
+  return appFetchBytes(`/portal-account/terms/${enc(id)}/revocation-pdf`);
+}
+
 /** PDF do termo (bytes, para o Route Handler); 409 enquanto não está pronto. */
 export function getClientTermPdf(id: string) {
   return appFetchBytes(`/portal-account/terms/${enc(id)}/pdf`);

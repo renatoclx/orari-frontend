@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canDownloadRevocationReceipt,
   canSignInPerson,
   formatTermField,
   TERM_STATUS_LABELS,
@@ -102,5 +103,14 @@ describe("termReasonLine", () => {
       ),
     ).toBe("Cancelado em 14/12/2026 09:30. Motivo: Enviado errado");
     expect(termReasonLine({ ...base, status: "SIGNED" }, "UTC")).toBeNull();
+  });
+});
+
+describe("canDownloadRevocationReceipt", () => {
+  it("só termo revogado com o PDF assinado pronto (a API usa o código dele)", () => {
+    expect(canDownloadRevocationReceipt("REVOKED", true)).toBe(true);
+    expect(canDownloadRevocationReceipt("REVOKED", false)).toBe(false);
+    expect(canDownloadRevocationReceipt("SIGNED", true)).toBe(false);
+    expect(canDownloadRevocationReceipt("CANCELLED", true)).toBe(false);
   });
 });

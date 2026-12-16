@@ -9,12 +9,24 @@ const downloading = new Set<string>();
  * Baixa o PDF pelo Route Handler (ele leva o token do cookie). Se o documento
  * ainda está sendo gerado, a API responde 409 e a mensagem vai para o aviso.
  */
-export async function downloadTermPdf(termId: string): Promise<void> {
-  // Clique duplo não baixa duas vezes.
-  if (downloading.has(termId)) return;
-  downloading.add(termId);
+export const downloadTermPdf = (termId: string) =>
+  download(termId, "pdf", "termo.pdf");
+
+/** Comprovante de revogação: o mesmo mecanismo, outro Route Handler. */
+export const downloadTermRevocationPdf = (termId: string) =>
+  download(termId, "revocation", "comprovante-revogacao.pdf");
+
+async function download(
+  termId: string,
+  path: "pdf" | "revocation",
+  fileName: string,
+): Promise<void> {
+  // Clique duplo não baixa duas vezes (cada documento tem a sua trava).
+  const key = `${path}:${termId}`;
+  if (downloading.has(key)) return;
+  downloading.add(key);
   try {
-    const response = await fetch(`/termos/${termId}/pdf`, {
+    const response = await fetch(`/termos/${termId}/${path}`, {
       cache: "no-store",
     });
     if (response.status === 401) {
@@ -34,13 +46,13 @@ export async function downloadTermPdf(termId: string): Promise<void> {
     const url = URL.createObjectURL(await response.blob());
     const link = document.createElement("a");
     link.href = url;
-    link.download = "termo.pdf";
+    link.download = fileName;
     link.click();
     // Revoga depois: alguns navegadores ainda leem o link logo após o clique.
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch {
     toast.error("Não foi possível baixar o PDF. Verifique sua conexão.");
   } finally {
-    downloading.delete(termId);
+    downloading.delete(key);
   }
 }

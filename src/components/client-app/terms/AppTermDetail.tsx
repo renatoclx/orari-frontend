@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Loader2, PenLine, Undo2 } from "lucide-react";
+import { Download, FileX2, Loader2, PenLine, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { revokeAppTermAction } from "@/app/app/term-actions";
 import { MenuSubpageHeader } from "@/components/client-app/MenuSubpageHeader";
@@ -158,6 +158,15 @@ export function AppTermDetail({
           >
             <Download aria-hidden="true" />
             Baixar documento
+          </a>
+        )}
+        {actions.revocationReceipt && (
+          <a
+            href={`/app/menu/termos/${term.id}/revocation`}
+            className={cn(buttonVariants({ variant: "outline" }), "h-12 w-full")}
+          >
+            <FileX2 aria-hidden="true" />
+            Baixar comprovante de revogação
           </a>
         )}
         {actions.generating && (

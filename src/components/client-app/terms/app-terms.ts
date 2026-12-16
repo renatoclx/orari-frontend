@@ -1,5 +1,6 @@
 import { DEFAULT_TIME_ZONE } from "@/components/client-app/client-app";
 import {
+  canDownloadRevocationReceipt,
   TERM_STATUS_LABELS,
   termStatusVariant,
 } from "@/components/terms/documents/term-status";
@@ -51,7 +52,13 @@ export function termActions(
   >,
 ) {
   if (term.cancelled || term.status === "CANCELLED") {
-    return { sign: false, download: false, generating: false, revoke: false };
+    return {
+      sign: false,
+      download: false,
+      generating: false,
+      revoke: false,
+      revocationReceipt: false,
+    };
   }
   const signed = term.status === "SIGNED";
   // O revogado também baixa o documento (a API entrega o PDF).
@@ -62,5 +69,6 @@ export function termActions(
     // O PDF é gerado depois da assinatura: enquanto isso, botão desativado.
     generating: signed && !term.pdfReady,
     revoke: term.canRevoke,
+    revocationReceipt: canDownloadRevocationReceipt(term.status, term.pdfReady),
   };
 }

@@ -45,6 +45,15 @@ export const canSignInPerson = (status: TermStatus) =>
 /** Revogação só vale para termo assinado. */
 export const canRevokeTerm = (status: TermStatus) => status === "SIGNED";
 
+/**
+ * Comprovante de revogação: só do termo revogado. Exige o PDF assinado pronto,
+ * porque o comprovante traz o código dele (revogado antes disso, a API dá 409).
+ */
+export const canDownloadRevocationReceipt = (
+  status: TermStatus,
+  pdfReady: boolean,
+) => status === "REVOKED" && pdfReady;
+
 /** Valor do campo para exibir: a data "aaaa-mm-dd" vira dd/mm/aaaa (sem deslocar o dia). */
 export function formatTermField(field: TermDetailField): string {
   return field.type === "DATE" ? formatDateOnly(field.value) : field.value;

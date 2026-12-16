@@ -42,6 +42,12 @@ export type ClientTermList = {
 /** GET /professional-app/terms: só os pendentes do profissional. */
 export type ProTermList = { items: AppTermItem[] };
 
+/** Assinatura guardada do cliente no app (a última usada; null se não há). */
+export type ClientSavedSignature = {
+  image: string | null;
+  style: TermSignatureStyle | null;
+};
+
 /** Assinatura salva do profissional (null até cadastrar). */
 export type ProMySignature = {
   image: string | null;

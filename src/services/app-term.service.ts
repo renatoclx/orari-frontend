@@ -4,6 +4,7 @@ import { appFetch, appFetchBytes } from "@/services/app-api";
 import type {
   AppSignInput,
   AppVerifyInput,
+  ClientSavedSignature,
   ClientTermDetail,
   ClientTermList,
 } from "@/types/app-term";
@@ -49,6 +50,17 @@ export function revokeClientTerm(id: string): Promise<ClientTermDetail> {
     `/portal-account/terms/${enc(id)}/revoke`,
     post(),
   );
+}
+
+/** Assinatura guardada da conta: a última usada para assinar no app. */
+export function getClientSignature(): Promise<ClientSavedSignature> {
+  return appFetch<ClientSavedSignature>("/portal-account/terms/my-signature");
+}
+
+export function deleteClientSignature(): Promise<void> {
+  return appFetch<void>("/portal-account/terms/my-signature", {
+    method: "DELETE",
+  });
 }
 
 /** PDF do termo (bytes, para o Route Handler); 409 enquanto não está pronto. */

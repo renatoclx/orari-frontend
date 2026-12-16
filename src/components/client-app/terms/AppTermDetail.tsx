@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { AppTermSignFlow } from "./AppTermSignFlow";
 import { termActions, termBadge, termRevokedLabel } from "./app-terms";
+import type { SignatureResult } from "@/components/terms/signature/SignaturePad";
 import type { ClientTermDetail } from "@/types/app-term";
 
 // Mesma espera do painel (TermDetailActions): confere a cada 5 s e desiste
@@ -27,7 +28,14 @@ const POLL_MAX_MS = 5 * 60 * 1000;
  * cliente escolher) e as ações da situação (assinar, baixar, revogar). O
  * termo cancelado só mostra o aviso.
  */
-export function AppTermDetail({ term }: { term: ClientTermDetail }) {
+export function AppTermDetail({
+  term,
+  savedSignature,
+}: {
+  term: ClientTermDetail;
+  /** Assinatura guardada da conta, oferecida como "Usar a mesma assinatura". */
+  savedSignature: SignatureResult | null;
+}) {
   const [signing, setSigning] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
@@ -67,6 +75,7 @@ export function AppTermDetail({ term }: { term: ClientTermDetail }) {
     return (
       <AppTermSignFlow
         term={term}
+        savedSignature={savedSignature}
         checkedItems={checked}
         onBack={() => setSigning(false)}
         onDone={() => setSigning(false)}

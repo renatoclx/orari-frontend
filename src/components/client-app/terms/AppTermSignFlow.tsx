@@ -23,14 +23,15 @@ import { Button } from "@/components/ui/button";
 import { maskCpf } from "@/utils/masks";
 import type { ClientTermDetail } from "@/types/app-term";
 
-// Última assinatura desta visita, só na memória da página: nunca vai para o
-// armazenamento do navegador (é dado pessoal). Recarregar o app a esquece.
-let lastSignature: SignatureResult | null = null;
-
 type Step = "identity" | "sign";
 
 type AppTermSignFlowProps = {
   term: Pick<ClientTermDetail, "id" | "title" | "clientName">;
+  /**
+   * Assinatura guardada na conta (a última usada no app), vinda do servidor;
+   * null quando não há ou o cliente a apagou.
+   */
+  savedSignature: SignatureResult | null;
   /** Itens de marcar escolhidos na leitura. */
   checkedItems: string[];
   /** Volta à leitura do termo. */
@@ -45,6 +46,7 @@ type AppTermSignFlowProps = {
  */
 export function AppTermSignFlow({
   term,
+  savedSignature,
   checkedItems,
   onBack,
   onDone,
@@ -83,7 +85,7 @@ export function AppTermSignFlow({
         checkedItems,
       });
       if (result.ok) {
-        lastSignature = { image, style };
+        // O servidor guarda esta assinatura na conta para os próximos termos.
         toast.success("Termo assinado. Obrigado!");
         onDone();
         return;
@@ -95,7 +97,7 @@ export function AppTermSignFlow({
   }
 
   if (step === "sign") {
-    const reuse = lastSignature && !redo ? lastSignature : null;
+    const reuse = savedSignature && !redo ? savedSignature : null;
     return (
       // Tela cheia: no celular deitado o espaço de assinatura precisa de toda a altura.
       <div className="fixed inset-0 z-40 flex h-dvh flex-col gap-3 bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]">
@@ -164,6 +166,11 @@ export function AppTermSignFlow({
         <h1 className="text-2xl font-semibold">Confirme seus dados</h1>
         <p className="text-sm text-muted-foreground">
           Para assinar “{term.title}”, informe seu CPF e sua data de nascimento.
+        </p>
+        {/* Transparência: a assinatura fica guardada e o cliente sabe onde apagar. */}
+        <p className="text-sm text-muted-foreground">
+          Sua assinatura fica guardada no app para os próximos termos. Você pode
+          apagá-la em Menu → Termos.
         </p>
       </header>
       {/* form: Enter (ou "Ir" no teclado do celular) avança. */}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { failureFrom, type ActionFailure } from "@/lib/action-result";
 import { isUuid } from "@/lib/uuid";
 import {
+  deleteClientSignature,
   revokeClientTerm,
   signClientTerm,
   verifyClientTermIdentity,
@@ -68,6 +69,16 @@ export async function revokeAppTermAction(
 ): Promise<{ ok: true; term: ClientTermDetail } | ActionFailure> {
   if (!isUuid(id)) return INVALID;
   return run(async () => ({ term: await revokeClientTerm(id) }), refresh);
+}
+
+/** Apaga a assinatura guardada; as telas de termos deixam de oferecê-la. */
+export async function deleteAppSignatureAction(): Promise<
+  { ok: true } | ActionFailure
+> {
+  return run(async () => {
+    await deleteClientSignature();
+    return {};
+  }, refresh);
 }
 
 // App do profissional

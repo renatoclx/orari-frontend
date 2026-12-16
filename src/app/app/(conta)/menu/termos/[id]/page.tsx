@@ -4,7 +4,7 @@ import { getAppSessionKind } from "@/services/app-session";
 import { AppTermDetail } from "@/components/client-app/terms/AppTermDetail";
 import { isUuid } from "@/lib/uuid";
 import { ApiError } from "@/services/api";
-import { getClientTerm } from "@/services/app-term.service";
+import { getClientSignature, getClientTerm } from "@/services/app-term.service";
 import type { ClientTermDetail } from "@/types/app-term";
 
 export const metadata: Metadata = { title: "Termo" };
@@ -18,6 +18,9 @@ export default async function AppTermPage({
   const { id } = await params;
   if (!isUuid(id)) notFound();
 
+  // A assinatura guardada é um extra: se falhar, o termo abre sem a opção
+  // "Usar a mesma assinatura" em vez de dar erro na tela.
+  const signature = getClientSignature().catch(() => null);
   let term: ClientTermDetail;
   try {
     term = await getClientTerm(id);
@@ -26,5 +29,15 @@ export default async function AppTermPage({
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   }
-  return <AppTermDetail term={term} />;
+  const saved = await signature;
+  return (
+    <AppTermDetail
+      term={term}
+      savedSignature={
+        saved?.image
+          ? { image: saved.image, style: saved.style ?? "DRAWN" }
+          : null
+      }
+    />
+  );
 }

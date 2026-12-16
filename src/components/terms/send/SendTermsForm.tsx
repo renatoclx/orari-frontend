@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Eye, Send, Signature, TriangleAlert, X } from "lucide-react";
+import {
+  Eye,
+  FilePen,
+  Pencil,
+  Send,
+  Signature,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { ClientOption } from "@/app/(admin)/appointment-actions";
 import {
-  getMergedFieldsAction,
   getMySignatureAction,
   saveMySignatureAction,
   previewTermsAction,
@@ -15,7 +22,6 @@ import {
 } from "@/app/(admin)/term-actions";
 import { useClientSearch } from "@/components/recurrences/useClientSearch";
 import { Combobox } from "@/components/shared/Combobox";
-import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
 import { FormFooter } from "@/components/shared/FormFooter";
 import { showNoAppNotice } from "@/components/terms/send/client-app-notice";
@@ -26,10 +32,19 @@ import {
   validateSendForm,
   type SendFormErrors,
 } from "@/components/terms/send/send-terms-form";
+import {
+  fieldsOfSelection,
+  valuesAfterRemoval,
+  type FieldsByTemplate,
+} from "@/components/terms/send/term-fill";
+import {
+  TermFillDialog,
+  type FillTarget,
+} from "@/components/terms/send/TermFillDialog";
 import { TermsPreviewDialog } from "@/components/terms/send/TermsPreviewDialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -38,6 +53,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { MergedField, TermPreviewItem } from "@/types/term-document";
 
 type SendTermsFormProps = {
@@ -67,17 +90,11 @@ const CLIENT_DATA_ERRORS = ["Cadastre o CPF", "Falta no cadastro"];
 const MISSING_DATA_MESSAGE =
   "Cadastre o CPF e a data de nascimento do cliente antes de enviar";
 
-// Daqui a 10 anos: datas do atendimento podem ser futuras (ex.: retorno).
-const maxFieldDate = () => {
-  const date = new Date();
-  date.setFullYear(date.getFullYear() + 10);
-  return date;
-};
-
 /**
- * Envio de termos: cliente, profissional, modelos e campos do atendimento (os
- * campos dos modelos escolhidos vêm unidos da API, sem repetição). Enviar grava
- * o texto já preenchido; quem é o profissional escolhido pode assinar no ato.
+ * Envio de termos: cliente, profissional e a tabela de termos. Escolher um
+ * termo abre o preenchimento dele num dialog; salvo, o termo entra no envio
+ * como "Preenchido". Enviar grava o texto já preenchido; quem é o profissional
+ * escolhido pode assinar no ato.
  */
 export function SendTermsForm({
   clients,
@@ -98,9 +115,12 @@ export function SendTermsForm({
       ? (loggedProfessionalId ?? "")
       : "",
   );
+  // Termos escolhidos = termos preenchidos (salvos no dialog).
   const [templateIds, setTemplateIds] = useState<string[]>([]);
-  const [mergedFields, setMergedFields] = useState<MergedField[]>([]);
-  const [loadingFields, setLoadingFields] = useState(false);
+  const [fieldsByTemplate, setFieldsByTemplate] = useState<FieldsByTemplate>(
+    {},
+  );
+  const [filling, setFilling] = useState<FillTarget | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<SendFormErrors>({});
   const [warning, setWarning] = useState<Warning | null>(null);
@@ -109,8 +129,6 @@ export function SendTermsForm({
   const [noAppClientId, setNoAppClientId] = useState<string | null>(null);
   const [signatureOpen, setSignatureOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  // Descarta a resposta de campos de uma seleção que já mudou.
-  const fieldsRequest = useRef(0);
   // Impede envio duplicado por clique duplo.
   const sending = useRef(false);
 
@@ -159,35 +177,45 @@ export function SendTermsForm({
     setWarning(null);
   }
 
-  // Ao mudar a seleção, busca os campos unidos dos modelos escolhidos.
-  function toggleTemplate(id: string, checked: boolean) {
-    const next = checked
-      ? [...templateIds, id]
-      : templateIds.filter((item) => item !== id);
-    setTemplateIds(next);
-    clear("templates");
-    clear("fields");
+  // Campos de todos os termos escolhidos, unidos (o envio manda um só mapa).
+  const mergedFields: MergedField[] = fieldsOfSelection(
+    fieldsByTemplate,
+    templateIds,
+  );
 
-    const request = ++fieldsRequest.current;
-    if (next.length === 0) {
-      setMergedFields([]);
-      setLoadingFields(false);
+  // Marcar abre o preenchimento; desmarcar tira o termo e limpa o que foi
+  // digitado nele.
+  function toggleTemplate(
+    template: { id: string; name: string },
+    checked: boolean,
+  ) {
+    if (checked) {
+      setFilling({ id: template.id, name: template.name, filled: false });
       return;
     }
-    setLoadingFields(true);
-    getMergedFieldsAction(next)
-      .then((result) => {
-        if (request !== fieldsRequest.current) return;
-        setLoadingFields(false);
-        if (result.ok) setMergedFields(result.fields);
-        else toast.error(result.message);
-      })
-      .catch(() => {
-        if (request !== fieldsRequest.current) return;
-        setLoadingFields(false);
-        setMergedFields([]);
-        toast.error("Não foi possível carregar os campos. Tente de novo.");
-      });
+    const remaining = templateIds.filter((item) => item !== template.id);
+    setFieldValues((current) =>
+      valuesAfterRemoval(current, fieldsByTemplate, template.id, remaining),
+    );
+    setTemplateIds(remaining);
+    setWarning(null);
+  }
+
+  // Salvo no dialog: o termo entra no envio com os valores dele.
+  function handleFillSaved(
+    fields: MergedField[],
+    values: Record<string, string>,
+  ) {
+    if (!filling) return;
+    const id = filling.id;
+    setFieldsByTemplate((current) => ({ ...current, [id]: fields }));
+    setFieldValues((current) => ({ ...current, ...values }));
+    setTemplateIds((current) =>
+      current.includes(id) ? current : [...current, id],
+    );
+    clear("templates");
+    clear("fields");
+    setFilling(null);
   }
 
   const values = { clientId, professionalId, templateIds, fieldValues };
@@ -207,7 +235,6 @@ export function SendTermsForm({
       ["client", "send-client"],
       ["professional", "send-professional"],
       ["templates", "send-templates"],
-      ["fields", "send-fields"],
     ];
     const first = order.find(([field]) => found[field]);
     if (first) document.getElementById(first[1])?.focus();
@@ -285,310 +312,313 @@ export function SendTermsForm({
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex min-h-0 flex-1 flex-col rounded-card border border-border bg-card"
-    >
-      {/* relative: o input escondido do Radix (Select) fica preso aqui. */}
-      <div className="relative min-h-0 flex-1 overflow-auto p-4 md:p-6">
-        <div className="space-y-6">
-          {(notice || missingNotices.length > 0) && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
-            >
-              <TriangleAlert
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                {missingNotices.map((line) => (
-                  <p key={line.text}>
-                    {line.text}{" "}
-                    {line.link && (
-                      <Link
-                        href={line.link.href}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {line.link.label}
-                      </Link>
-                    )}
-                  </p>
-                ))}
-                {notice && (
-                  <p>
-                    {noticeText}{" "}
-                    {showEditLink && (
-                      <Link
-                        href={`/clientes/${clientId}/editar`}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        Alterar cadastro
-                      </Link>
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {showNoApp && (
-            <div
-              role="status"
-              className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
-            >
-              <TriangleAlert
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <p>
-                Este cliente ainda não usa o app. O termo fica esperando até ele
-                entrar.{" "}
-                {canEditClients && (
-                  <Link
-                    href={appAccessHref}
-                    // Nova aba: o formulário já preenchido não se perde.
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-primary hover:underline"
-                  >
-                    Gerar acesso ao app
-                    <span className="sr-only"> (abre em nova aba)</span>
-                  </Link>
-                )}
-              </p>
-            </div>
-          )}
-
-          <div className="grid gap-x-12 gap-y-5 md:grid-cols-2">
-            <FormField
-              id="send-client"
-              label="Cliente"
-              required
-              error={errors.client}
-            >
-              <Combobox
-                id="send-client"
-                options={clientSearch.options.map((item) => ({
-                  value: item.id,
-                  label: item.name,
-                }))}
-                value={clientId}
-                onValueChange={(next) => {
-                  clientSearch.pick(next);
-                  setClientId(next);
-                  clear("client");
-                }}
-                placeholder="Selecione o cliente…"
-                searchPlaceholder="Buscar cliente…"
-                emptyMessage="Nenhum cliente encontrado."
-                loading={clientSearch.loading}
-                onSearchChange={clientSearch.search}
-              />
-            </FormField>
-            <FormField
-              id="send-professional"
-              label="Profissional responsável"
-              required
-              error={errors.professional}
-            >
-              <Select
-                value={professionalId || undefined}
-                onValueChange={(next) => {
-                  setProfessionalId(next);
-                  clear("professional");
-                }}
+    <>
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex min-h-0 flex-1 flex-col rounded-card border border-border bg-card"
+      >
+        {/* relative: o input escondido do Radix (Select) fica preso aqui. */}
+        <div className="relative min-h-0 flex-1 overflow-auto p-4 md:p-6">
+          <div className="space-y-6">
+            {(notice || missingNotices.length > 0) && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
               >
-                <SelectTrigger id="send-professional" className="w-full">
-                  <SelectValue placeholder="Selecione o profissional…" />
-                </SelectTrigger>
-                <SelectContent>
-                  {professionals.map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
+                <TriangleAlert
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  {missingNotices.map((line) => (
+                    <p key={line.text}>
+                      {line.text}{" "}
+                      {line.link && (
+                        <Link
+                          href={line.link.href}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {line.link.label}
+                        </Link>
+                      )}
+                    </p>
                   ))}
-                </SelectContent>
-              </Select>
-            </FormField>
-          </div>
+                  {notice && (
+                    <p>
+                      {noticeText}{" "}
+                      {showEditLink && (
+                        <Link
+                          href={`/clientes/${clientId}/editar`}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          Alterar cadastro
+                        </Link>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
 
-          <div className="space-y-2">
-            <Label id="send-templates-label">
-              <span>
-                Termos
-                <span className="ml-0.5 text-destructive" aria-hidden="true">
-                  *
-                </span>
-              </span>
-            </Label>
-            {templates.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Não há modelo de termo ativo.{" "}
-                <Link
-                  href="/termos/modelos"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Ver modelos de termo
-                </Link>
-              </p>
-            ) : (
-              <ul
-                id="send-templates"
-                tabIndex={-1}
-                aria-labelledby="send-templates-label"
-                className="grid gap-2 md:grid-cols-2"
+            {showNoApp && (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
               >
-                {templates.map((template) => (
-                  <li key={template.id}>
-                    <Label className="flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 font-normal">
-                      <Checkbox
-                        checked={templateIds.includes(template.id)}
-                        onCheckedChange={(checked) =>
-                          toggleTemplate(template.id, checked === true)
-                        }
-                        className="mt-0.5"
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium">
-                          {template.name}
-                        </span>
-                        {template.description && (
-                          <span className="block text-xs text-muted-foreground">
-                            {template.description}
-                          </span>
-                        )}
-                      </span>
-                    </Label>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {errors.templates && (
-              <p role="alert" className="text-sm text-destructive">
-                {errors.templates}
-              </p>
-            )}
-          </div>
-
-          {(loadingFields || mergedFields.length > 0) && (
-            <section
-              id="send-fields"
-              tabIndex={-1}
-              className="space-y-3"
-              aria-labelledby="send-fields-title"
-            >
-              <div className="space-y-1">
-                <h2 id="send-fields-title" className="text-base font-semibold">
-                  Campos do atendimento
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Valem para todos os termos escolhidos.
+                <TriangleAlert
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <p>
+                  Este cliente ainda não usa o app. O termo fica esperando até
+                  ele entrar.{" "}
+                  {canEditClients && (
+                    <Link
+                      href={appAccessHref}
+                      // Nova aba: o formulário já preenchido não se perde.
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-primary hover:underline"
+                    >
+                      Gerar acesso ao app
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </Link>
+                  )}
                 </p>
               </div>
-              {loadingFields ? (
-                <p className="text-sm text-muted-foreground">Carregando…</p>
+            )}
+
+            <div className="grid gap-x-12 gap-y-5 md:grid-cols-2">
+              <FormField
+                id="send-client"
+                label="Cliente"
+                required
+                error={errors.client}
+              >
+                <Combobox
+                  id="send-client"
+                  options={clientSearch.options.map((item) => ({
+                    value: item.id,
+                    label: item.name,
+                  }))}
+                  value={clientId}
+                  onValueChange={(next) => {
+                    clientSearch.pick(next);
+                    setClientId(next);
+                    clear("client");
+                  }}
+                  placeholder="Selecione o cliente…"
+                  searchPlaceholder="Buscar cliente…"
+                  emptyMessage="Nenhum cliente encontrado."
+                  loading={clientSearch.loading}
+                  onSearchChange={clientSearch.search}
+                />
+              </FormField>
+              <FormField
+                id="send-professional"
+                label="Profissional responsável"
+                required
+                error={errors.professional}
+              >
+                <Select
+                  value={professionalId || undefined}
+                  onValueChange={(next) => {
+                    setProfessionalId(next);
+                    clear("professional");
+                  }}
+                >
+                  <SelectTrigger id="send-professional" className="w-full">
+                    <SelectValue placeholder="Selecione o profissional…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {professionals.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            </div>
+
+            <div className="space-y-2">
+              <Label id="send-templates-label">
+                <span>
+                  Termos
+                  <span className="ml-0.5 text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </span>
+              </Label>
+              {templates.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Não há modelo de termo ativo.{" "}
+                  <Link
+                    href="/termos/modelos"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Ver modelos de termo
+                  </Link>
+                </p>
               ) : (
-                <div className="grid gap-x-12 gap-y-5 md:grid-cols-2">
-                  {mergedFields.map((field, index) => {
-                    const id = `send-field-${index}`;
-                    return (
-                      <FormField
-                        key={field.mergeKey}
-                        id={id}
-                        label={field.label}
-                        required={field.required}
-                      >
-                        {field.type === "DATE" ? (
-                          <DatePicker
-                            id={id}
-                            name={id}
-                            maxDate={maxFieldDate()}
-                            initialValue={fieldValues[field.mergeKey]}
-                            onValueChange={(value) => {
-                              setFieldValues((current) => ({
-                                ...current,
-                                [field.mergeKey]: value,
-                              }));
-                              clear("fields");
-                            }}
-                          />
-                        ) : (
-                          <Input
-                            id={id}
-                            value={fieldValues[field.mergeKey] ?? ""}
-                            maxLength={200}
-                            autoComplete="off"
-                            onChange={(event) => {
-                              setFieldValues((current) => ({
-                                ...current,
-                                [field.mergeKey]: event.target.value,
-                              }));
-                              clear("fields");
-                            }}
-                          />
-                        )}
-                      </FormField>
-                    );
-                  })}
+                <div
+                  id="send-templates"
+                  tabIndex={-1}
+                  aria-labelledby="send-templates-label"
+                  className="rounded-control border border-border"
+                >
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-10">
+                          <span className="sr-only">Escolher</span>
+                        </TableHead>
+                        <TableHead>Termo</TableHead>
+                        <TableHead className="w-40">Situação</TableHead>
+                        <TableHead className="w-36">Ações</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {templates.map((template) => {
+                        const filled = templateIds.includes(template.id);
+                        const checkboxId = `send-template-${template.id}`;
+                        return (
+                          <TableRow key={template.id}>
+                            <TableCell>
+                              <Checkbox
+                                id={checkboxId}
+                                checked={filled}
+                                onCheckedChange={(checked) =>
+                                  toggleTemplate(template, checked === true)
+                                }
+                              />
+                            </TableCell>
+                            <TableCell className="whitespace-normal">
+                              <Label
+                                htmlFor={checkboxId}
+                                className="block cursor-pointer font-medium"
+                              >
+                                {template.name}
+                              </Label>
+                              {template.description && (
+                                <span className="block text-xs text-muted-foreground">
+                                  {template.description}
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {filled ? (
+                                <Badge variant="success">Preenchido</Badge>
+                              ) : (
+                                <Badge variant="secondary">
+                                  Não preenchido
+                                </Badge>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {/* Ação em todas as linhas: preencher o que falta
+                                  ou alterar o que já foi preenchido. Texto à
+                                  vista no computador; só o ícone no celular. */}
+                              <Button
+                                type="button"
+                                // O que falta preencher pede ação: cor primária.
+                                variant={filled ? "outline" : "default"}
+                                size="sm"
+                                aria-label={`${filled ? "Alterar" : "Preencher"} ${template.name}`}
+                                className="max-sm:size-10 max-sm:p-0"
+                                onClick={() =>
+                                  setFilling({
+                                    id: template.id,
+                                    name: template.name,
+                                    filled,
+                                  })
+                                }
+                              >
+                                {filled ? (
+                                  <Pencil aria-hidden="true" />
+                                ) : (
+                                  <FilePen aria-hidden="true" />
+                                )}
+                                <span className="max-sm:sr-only">
+                                  {filled ? "Alterar" : "Preencher"}
+                                </span>
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
                 </div>
+              )}
+              {errors.templates && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errors.templates}
+                </p>
               )}
               {errors.fields && (
                 <p role="alert" className="text-sm text-destructive">
                   {errors.fields}
                 </p>
               )}
-            </section>
-          )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      <FormFooter
-        note={
-          <>
-            <span className="text-destructive">*</span> Campos obrigatórios
-          </>
-        }
-      >
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handlePreview}
-          disabled={pending || loadingFields}
+        <FormFooter
+          note={
+            <>
+              <span className="text-destructive">*</span> Campos obrigatórios
+            </>
+          }
         >
-          <Eye aria-hidden="true" />
-          Pré-visualizar
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/termos">
-            <X aria-hidden="true" />
-            Cancelar
-          </Link>
-        </Button>
-        <Button type="submit" disabled={pending || loadingFields}>
-          {signsNow ? (
-            <Signature aria-hidden="true" />
-          ) : (
-            <Send aria-hidden="true" />
-          )}
-          {pending ? "Enviando…" : signsNow ? "Assinar e enviar" : "Enviar"}
-        </Button>
-      </FormFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePreview}
+            disabled={pending}
+          >
+            <Eye aria-hidden="true" />
+            Pré-visualizar
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/termos">
+              <X aria-hidden="true" />
+              Cancelar
+            </Link>
+          </Button>
+          <Button type="submit" disabled={pending}>
+            {signsNow ? (
+              <Signature aria-hidden="true" />
+            ) : (
+              <Send aria-hidden="true" />
+            )}
+            {pending ? "Enviando…" : signsNow ? "Assinar e enviar" : "Enviar"}
+          </Button>
+        </FormFooter>
 
-      <TermsPreviewDialog
-        open={preview !== null}
-        onOpenChange={(open) => !open && setPreview(null)}
-        items={preview ?? []}
+        <TermsPreviewDialog
+          open={preview !== null}
+          onOpenChange={(open) => !open && setPreview(null)}
+          items={preview ?? []}
+        />
+        <MySignatureDialog
+          open={signatureOpen}
+          onOpenChange={setSignatureOpen}
+          canEdit={canSign}
+          suggestedName={userName}
+          save={saveMySignatureAction}
+          onSaved={handleSignatureSaved}
+        />
+      </form>
+      {/* Fora do <form>: o envio do form do dialog subiria até este. */}
+      <TermFillDialog
+        target={filling}
+        values={fieldValues}
+        onClose={() => setFilling(null)}
+        onSave={handleFillSaved}
       />
-      <MySignatureDialog
-        open={signatureOpen}
-        onOpenChange={setSignatureOpen}
-        canEdit={canSign}
-        suggestedName={userName}
-        save={saveMySignatureAction}
-        onSaved={handleSignatureSaved}
-      />
-    </form>
+    </>
   );
 }

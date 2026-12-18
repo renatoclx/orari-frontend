@@ -440,21 +440,21 @@ function NewAppointmentForm({
             {editing ? "Este agendamento é um encaixe" : "Você está agendando"}{" "}
             {chosenClass ? (
               <>
-                <strong className="text-blue-500">
+                <strong className="text-primary">
                   no horário da turma {chosenClass.label}
                 </strong>
                 , junto com os alunos dela.
               </>
             ) : (
               <>
-                <strong className="text-blue-500">
+                <strong className="text-primary">
                   fora do horário de funcionamento
                 </strong>
                 {mayBeClass && (
                   <>
                     {" "}
                     ou{" "}
-                    <strong className="text-blue-500">
+                    <strong className="text-primary">
                       no horário de uma turma
                     </strong>
                   </>

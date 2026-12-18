@@ -7,6 +7,7 @@ import {
   EllipsisVertical,
   Eye,
   Pencil,
+  Plus,
   RotateCcw,
   Trash2,
   X,
@@ -37,7 +38,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { PersonListItem } from "@/types/people";
 import { formatDateOnly, formatDocument, formatPhone } from "@/utils/format";
-import { useCan } from "@/components/layout/Access";
+import { Can, useCan } from "@/components/layout/Access";
 import { PortalAccessDialog } from "@/components/portal-access/PortalAccessDialog";
 import { PersonDetails } from "@/components/people/PersonDetails";
 
@@ -78,9 +79,11 @@ export function PersonList({
   // Exclusão definitiva (só cliente inativo sem vínculos).
   const [purging, setPurging] = useState<PersonListItem | null>(null);
   const [purgePending, startPurge] = useTransition();
-  // No cliente, o "Excluir" do ativo é a inativação e se chama assim; o
-  // Excluir fica para a exclusão definitiva do inativo.
+  // Em todos os tipos, retirar o ativo é "Inativar" (o registro continua na
+  // lista); no cliente, o Excluir fica para a exclusão definitiva do inativo.
   const isClient = kind.type === "CLIENT";
+  // Diálogo de dados: "Alterar" ao lado do Fechar, para quem pode alterar.
+  const canEdit = useCan(kind.feature, "edit");
 
   function confirmDelete() {
     if (!deleting) return;
@@ -139,13 +142,26 @@ export function PersonList({
     <div className="flex min-h-0 flex-1 flex-col rounded-card border border-border bg-card">
       <div className="min-h-0 flex-1 overflow-auto">
         {people.length === 0 ? (
-          <p className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">
-            {search
-              ? `Nenhum ${kind.singular} encontrado para “${search}”.`
-              : filtered
-                ? `Nenhum ${kind.singular} encontrado com este status.`
-                : `Nenhum ${kind.singular} cadastrado. Cadastre o primeiro!`}
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              {search
+                ? `Nenhum ${kind.singular} encontrado para “${search}”.`
+                : filtered
+                  ? `Nenhum ${kind.singular} encontrado com este status.`
+                  : `Nenhum ${kind.singular} cadastrado ainda.`}
+            </p>
+            {/* Lista vazia de verdade: o próximo passo vem junto. */}
+            {!search && !filtered && (
+              <Can feature={kind.feature} action="create">
+                <Button asChild>
+                  <Link href={`${kind.path}/novo`}>
+                    <Plus aria-hidden="true" />
+                    Novo {kind.singular}
+                  </Link>
+                </Button>
+              </Can>
+            )}
+          </div>
         ) : (
           <>
             {/* Celular: lista empilhada. A partir do md, tabela. */}
@@ -162,7 +178,12 @@ export function PersonList({
                         as ações (à vista, por decisão do produto) descem para o
                         fim do cartão. */}
                     <p className="pt-2 font-medium break-words">
-                      {person.name}
+                      <PersonName
+                        person={person}
+                        basePath={kind.path}
+                        withHistory={isClient}
+                        onView={setViewing}
+                      />
                     </p>
                     <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm [&_dd]:whitespace-nowrap">
                       <dt className="text-muted-foreground">Celular</dt>
@@ -229,6 +250,15 @@ export function PersonList({
               <X aria-hidden="true" />
               Fechar
             </Button>
+            {/* Viu um dado errado: altera dali mesmo (o inativo não altera). */}
+            {viewing && canEdit && viewing.deletedAt === null && (
+              <Button asChild>
+                <Link href={`${kind.path}/${viewing.id}/editar`}>
+                  <Pencil aria-hidden="true" />
+                  Alterar
+                </Link>
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -236,11 +266,11 @@ export function PersonList({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`${isClient ? "Inativar" : "Excluir"} ${kind.singular}?`}
+        title={`Inativar ${kind.singular}?`}
         description={`O ${kind.singular} ${deleting?.name ?? ""} será inativado e continuará na lista com o status Inativo.`}
-        confirmLabel={isClient ? "Inativar" : "Excluir"}
-        icon={isClient ? Ban : Trash2}
-        pendingLabel={isClient ? "Inativando…" : "Excluindo…"}
+        confirmLabel="Inativar"
+        icon={Ban}
+        pendingLabel="Inativando…"
         pending={pending}
         destructive
         onConfirm={confirmDelete}
@@ -270,7 +300,7 @@ type RowHandlers = {
   onReactivate: (person: PersonListItem) => void;
   /** Caminho da listagem (base do link de alteração). */
   basePath: string;
-  /** Clientes: botão "Histórico" à vista, no lugar do "Visualizar" do menu. */
+  /** Clientes: o olho abre o histórico; nos demais, o diálogo de dados. */
   withHistory: boolean;
   /** Há uma reativação em andamento. */
   busy: boolean;
@@ -321,12 +351,22 @@ function PersonTable({
                 defaultKey="name"
                 className={`${headerClass} hidden xl:table-cell`}
               />
-              <SortableHeader
-                label="Profissão"
-                sortKey="profession"
-                defaultKey="name"
-                className={`${headerClass} hidden lg:table-cell`}
-              />
+              {/* Cliente: o e-mail diz mais que a profissão, quase sempre vazia. */}
+              {handlers.withHistory ? (
+                <th
+                  scope="col"
+                  className={`${headerClass} hidden lg:table-cell`}
+                >
+                  E-mail
+                </th>
+              ) : (
+                <SortableHeader
+                  label="Profissão"
+                  sortKey="profession"
+                  defaultKey="name"
+                  className={`${headerClass} hidden lg:table-cell`}
+                />
+              )}
             </>
           )}
           <SortableHeader
@@ -346,7 +386,14 @@ function PersonTable({
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
                 <PersonAvatar name={person.name} photoUrl={person.photoUrl} />
-                <span className="font-medium">{person.name}</span>
+                <span className="font-medium">
+                  <PersonName
+                    person={person}
+                    basePath={handlers.basePath}
+                    withHistory={handlers.withHistory}
+                    onView={handlers.onView}
+                  />
+                </span>
               </div>
             </td>
             <td className="px-4 py-3 whitespace-nowrap tabular-nums">
@@ -369,7 +416,11 @@ function PersonTable({
                   </EmptyValue>
                 </td>
                 <td className="hidden px-4 py-3 lg:table-cell">
-                  <EmptyValue>{person.profession}</EmptyValue>
+                  <EmptyValue>
+                    {handlers.withHistory
+                      ? person.principalContact?.email
+                      : person.profession}
+                  </EmptyValue>
                 </td>
               </>
             )}
@@ -383,6 +434,32 @@ function PersonTable({
         ))}
       </tbody>
     </table>
+  );
+}
+
+// Nome clicável: abre o mesmo que o olho (histórico no cliente; dados nos
+// demais), porque é onde o usuário clica primeiro.
+function PersonName({
+  person,
+  basePath,
+  withHistory,
+  onView,
+}: {
+  person: PersonListItem;
+  basePath: string;
+  withHistory: boolean;
+  onView: (person: PersonListItem) => void;
+}) {
+  const className =
+    "text-left underline-offset-4 hover:underline focus-visible:underline";
+  return withHistory ? (
+    <Link href={`${basePath}/${person.id}`} className={className}>
+      {person.name}
+    </Link>
+  ) : (
+    <button type="button" className={className} onClick={() => onView(person)}>
+      {person.name}
+    </button>
   );
 }
 
@@ -447,9 +524,9 @@ function PersonActions({
         />
       )}
 
-      {/* Histórico do cliente (screens/pessoas.md): também para o inativo,
-          só para consulta. */}
-      {withHistory && (
+      {/* Ver, sempre à vista e também para o inativo (só consulta): no
+          cliente abre o histórico (screens/pessoas.md); nos demais, os dados. */}
+      {withHistory ? (
         <Hint label={`Visualizar histórico de ${person.name}`}>
           <Button variant="ghost" size="icon" asChild>
             <Link
@@ -460,11 +537,22 @@ function PersonActions({
             </Link>
           </Button>
         </Hint>
+      ) : (
+        <Hint label={`Visualizar ${person.name}`}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Visualizar ${person.name}`}
+            onClick={() => onView(person)}
+          >
+            <Eye aria-hidden="true" />
+          </Button>
+        </Hint>
       )}
 
       {/* modal={false}: o menu fecha antes do diálogo abrir, sem travar a página. */}
-      {/* Cliente sem "Exclui/Inativa" ficaria com o menu vazio: some. */}
-      {(!withHistory || canRemove) && (
+      {/* O menu só tem Reativar/Inativar/Excluir: sem permissão, some. */}
+      {canRemove && (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Hint label={`Mais ações para ${person.name}`}>
@@ -478,14 +566,7 @@ function PersonActions({
             </Hint>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {/* Clientes: os dados cadastrais estão no cabeçalho do histórico. */}
-            {!withHistory && (
-              <DropdownMenuItem onSelect={() => onView(person)}>
-                <Eye aria-hidden="true" />
-                Visualizar
-              </DropdownMenuItem>
-            )}
-            {canRemove && removed && (
+            {removed && (
               <DropdownMenuItem
                 disabled={busy}
                 onSelect={() => onReactivate(person)}
@@ -494,15 +575,16 @@ function PersonActions({
                 Reativar
               </DropdownMenuItem>
             )}
-            {/* Cliente: Inativar (ativo) e, depois, Excluir de vez, só sem
-                vínculos; com histórico, o item mostra o motivo (como na turma). */}
-            {canRemove && withHistory && !removed && (
+            {/* Inativar (ativo), em todos os tipos. No cliente, depois, Excluir
+                de vez, só sem vínculos; com histórico, o item mostra o motivo
+                (como na turma). */}
+            {!removed && (
               <DropdownMenuItem onSelect={() => onDelete(person)}>
                 <Ban aria-hidden="true" />
                 Inativar
               </DropdownMenuItem>
             )}
-            {canRemove && withHistory && removed && (
+            {withHistory && removed && (
               <DropdownMenuItem
                 disabled={!person.deletable}
                 onSelect={() => onPurge(person)}
@@ -516,15 +598,6 @@ function PersonActions({
                     <span className="text-xs">Tem histórico</span>
                   </span>
                 )}
-              </DropdownMenuItem>
-            )}
-            {canRemove && !withHistory && (
-              <DropdownMenuItem
-                disabled={removed}
-                onSelect={() => onDelete(person)}
-              >
-                <Trash2 aria-hidden="true" />
-                Excluir
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

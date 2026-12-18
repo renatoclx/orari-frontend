@@ -139,7 +139,8 @@ const financeGroup: NavGroup = {
   ],
 };
 
-// Anamnese (screens/anamnese.md): modelos de ficha e auditoria são só do ADMIN.
+// Anamnese (screens/anamnese.md): modelos de ficha são só do ADMIN (a
+// auditoria fica na Área do cliente).
 // "Fichas preenchidas" é de quem acessa as fichas (ADMIN e profissional
 // vinculado): o ADMIN a vê no grupo; o profissional, que só tem ela, como item
 // direto. A criação de ficha ("Nova ficha") parte dessa tela.
@@ -148,8 +149,10 @@ const clientRecordsChild = {
   label: "Fichas por cliente",
   feature: "anamnesis",
 };
+// Nome no menu genérico, para qualquer segmento (clínica, estética, salão,
+// academia); as telas continuam chamando a ficha de anamnese.
 const anamnesisGroup: NavGroup = {
-  label: "Anamnese",
+  label: "Fichas de atendimento",
   icon: FileHeart,
   children: [
     clientRecordsChild,
@@ -158,17 +161,12 @@ const anamnesisGroup: NavGroup = {
       label: "Criar fichas",
       feature: "anamnesis-templates",
     },
-    {
-      href: "/anamnese/auditoria",
-      label: "Auditoria",
-      feature: "anamnesis-audit",
-    },
   ],
 };
 const clientRecordsLink: NavLink = { ...clientRecordsChild, icon: FileHeart };
 
-// Turmas (screens/turmas.md): só o ADMIN cadastra; fica no dia a dia, depois
-// de Recorrências.
+// Turmas (screens/turmas.md): só o ADMIN cadastra; fica nos cadastros, depois
+// de Pacotes.
 const classGroupsLink: NavLink = {
   href: "/turmas",
   label: "Turmas",
@@ -176,8 +174,8 @@ const classGroupsLink: NavLink = {
   feature: "class-groups",
 };
 
-// Produtos (screens/produtos.md): só o ADMIN; o grupo fecha os cadastros,
-// junto do outro catálogo do que a clínica vende (Serviços e Pacotes).
+// Produtos (screens/produtos.md): só o ADMIN; fica depois da Anamnese, antes
+// da Área do cliente.
 const productsGroup: NavGroup = {
   label: "Produtos",
   icon: ShoppingBag,
@@ -191,27 +189,41 @@ const productsGroup: NavGroup = {
   ],
 };
 
-// Portal do cliente (screens/portal-do-cliente.md): só o ADMIN; o grupo fica
-// por último, logo antes da Ajuda, depois de Mensagens. "Portal" é a tela das regras do app do cliente;
-// "Avisos no celular" (screens/notificacoes.md) não depende de plano.
+// Área do cliente (screens/portal-do-cliente.md): só o ADMIN; fica depois de
+// Produtos, antes do Financeiro. Os nomes do menu são
+// os da linguagem do usuário; os títulos das páginas continuam os de antes
+// (como em Anamnese). "Permissões do aplicativo" é a tela das regras do app do
+// cliente; "Avisos" (screens/notificacoes.md) não depende de plano.
 const clientPortalGroup: NavGroup = {
-  label: "Portal do cliente",
+  label: "Área do cliente",
   icon: Smartphone,
   children: [
-    { href: "/portal-do-cliente", label: "Portal", feature: "client-portal" },
-    { href: "/avisos-no-celular", label: "Avisos no celular" },
-    // Termos enviados e modelos (screens/termos.md): só no Clinical.
-    { href: "/termos", label: "Termos", feature: "terms" },
+    {
+      href: "/portal-do-cliente",
+      label: "Permissões do aplicativo",
+      feature: "client-portal",
+    },
+    { href: "/avisos-no-celular", label: "Avisos" },
+    // Modelos e termos enviados (screens/termos.md): só no Clinical. Criar
+    // vem antes de assinar, na ordem do uso.
     {
       href: "/termos/modelos",
-      label: "Modelos de termo",
+      label: "Criar documentos",
       feature: "term-templates",
+    },
+    { href: "/termos", label: "Documentos a assinar", feature: "terms" },
+    // A auditoria registra fichas, termos e usuários: mais perto da Área do
+    // cliente do que só das fichas. Endereço e permissão continuam os mesmos.
+    {
+      href: "/anamnese/auditoria",
+      label: "Auditoria",
+      feature: "anamnesis-audit",
     },
   ],
 };
 
-// Mensagens (screens/mensagens.md): só o ADMIN, com Mensagens no plano; abre
-// o bloco de comunicação.
+// Mensagens (screens/mensagens.md): só o ADMIN, com Mensagens no plano; fica
+// depois dos Relatórios, antes da Ajuda.
 const messagesGroup: NavGroup = {
   label: "Mensagens",
   icon: MessageSquareText,
@@ -359,7 +371,8 @@ export function Sidebar({
     <>
       <aside
         className={`hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground motion-safe:transition-[width] md:flex ${
-          collapsed ? "w-16" : "w-60"
+          // 256 px, como no celular: "Fichas de atendimento" cabe numa linha.
+          collapsed ? "w-16" : "w-64"
         }`}
       >
         {collapsed ? (
@@ -512,29 +525,32 @@ function SidebarNav({
       }
     : financeGroup;
 
-  // Ordem por uso: dia a dia, cadastros, dinheiro, acompanhamento e comunicação.
+  // Ordem definida pelo usuário: agenda, cadastros e o atendimento ao cliente
+  // (Anamnese, Produtos, Área do cliente), depois dinheiro, acompanhamento e
+  // comunicação; Ajuda por último.
   const items = filterMenuByAccess(
     [
-      // Dia a dia
+      // Agenda
       appointmentsLink,
       recurrencesLink,
+      // Cadastros
+      peopleGroup,
+      servicesLink,
+      packagesGroup,
       ...(isAdmin ? [classGroupsLink] : []),
+      // Atendimento ao cliente
       ...(isAdmin
         ? [anamnesisGroup]
         : canAccessAnamnesis
           ? [clientRecordsLink]
           : []),
-      // Cadastros
-      peopleGroup,
-      servicesLink,
-      packagesGroup,
-      ...(isAdmin ? [productsGroup] : []),
+      ...(isAdmin ? [productsGroup, clientPortalGroup] : []),
       // Dinheiro
       finance,
       // Acompanhamento
       ...(isAdmin ? [dashboardLink, reportsGroup] : []),
       // Comunicação
-      ...(isAdmin ? [messagesGroup, clientPortalGroup, helpLink] : []),
+      ...(isAdmin ? [messagesGroup, helpLink] : []),
       ...(isSuperAdmin ? superAdminItems : []),
     ],
     access,
@@ -594,7 +610,7 @@ function SidebarLink({
         className={`size-5 shrink-0 ${active ? "text-brand" : ""}`}
         aria-hidden="true"
       />
-      <span className={collapsed ? "sr-only" : undefined}>{label}</span>
+      <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
     </Link>
   );
 
@@ -670,7 +686,8 @@ function SidebarGroup({
     <Collapsible defaultOpen={active}>
       <CollapsibleTrigger className={`group ${itemClass(active)}`}>
         {icon}
-        <span>{label}</span>
+        {/* Nome do menu nunca quebra linha: se não couber, termina em "…". */}
+        <span className="truncate">{label}</span>
         <ChevronDown
           className="ml-auto size-4 shrink-0 group-data-[state=open]:rotate-180 motion-safe:transition-transform"
           aria-hidden="true"
@@ -686,7 +703,7 @@ function SidebarGroup({
                   href={child.href}
                   onClick={onNavigate}
                   aria-current={childActive ? "page" : undefined}
-                  className={`block rounded-control px-3 py-2 text-sm ${
+                  className={`block truncate rounded-control px-3 py-2 text-sm ${
                     childActive
                       ? "bg-sidebar-accent font-medium text-sidebar-foreground"
                       : "text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"

@@ -27,15 +27,17 @@ Os tokens seguem os nomes do **shadcn/ui**, com os valores do Orari (definidos e
 | `muted-foreground`               | texto secundário, ícones inativos                           |
 | `muted` / `accent` / `secondary` | fundos discretos (hover, badges) — **não** são cor de texto |
 | `border` / `input`               | bordas e divisórias / borda de campos                       |
-| `primary` / `primary-foreground` | ação principal (blue-600, texto branco)                     |
+| `primary` / `primary-foreground` | cor das ações (petróleo `#0E7490`, texto branco; no escuro ciano `#22D3EE`, texto escuro) |
+| `primary-gradient`               | fundo do botão principal (petróleo → azul), via `bg-primary-gradient` |
 | `destructive`                    | ações destrutivas e erros                                   |
-| `ring`                           | foco de teclado (blue-400)                                  |
+| `ring`                           | foco de teclado (sky-400)                                   |
 | `brand`                          | marca: logo, item ativo (cyan) — token próprio do Orari     |
 
 A sidebar é escura nos dois temas e tem tokens próprios: `sidebar` (fundo), `sidebar-foreground`, `sidebar-muted` (próprio do Orari), `sidebar-border` e `sidebar-accent` (item ativo e hover). Dentro dela, use só esses tokens.
 
 - `brand` (cyan) é a cor da marca: logo, item ativo da navegação e destaques pontuais (ex.: linha do "agora"). Não usar como decoração nem como fundo de botão — branco sobre o cyan não tem contraste suficiente.
-- `primary` (blue-600) é a ação principal. Uma por tela.
+- `primary` é a cor das ações, da família do logo (decisão de 2026-12-16). O **botão principal** (`Button` padrão) usa o gradiente `primary-gradient` (petróleo `#0E7490` → azul `#1D4ED8`; no escuro, ciano → azul claro); uma ação principal por tela. **O gradiente é só do botão principal:** links, seleção, switch, checkbox e badges usam o `primary` sólido; nunca gradiente em fundos, cartões, badges ou textos.
+- Cor por layout: a plataforma será segmentada por função e cada layout terá a sua cor de ação. O layout troca só `--primary`, `--primary-foreground`, `--ring` e `--primary-gradient` (ex.: o app `/app` usa o ciano da marca, sólido: `--primary-gradient: linear-gradient(<ciano>, <ciano>)`). O `brand` (logo, item ativo do menu) é o mesmo em todos.
 - Foco de teclado é global (`globals.css`): contorno de 1 px no token `ring`, que surge com uma transição curta. **Não adicione classes de foco (`focus-visible:ring-*`, `outline-none`) nos componentes** — ao adicionar um componente do shadcn, remova as dele.
 - Não usar valores soltos (`bg-[#...]`) nem cores da paleta do Tailwind para a interface base. Se faltar uma cor, ela vira um token novo no `globals.css`.
 - Cores dos status da **agenda** (agendado, confirmado…) ainda não foram definidas: pergunte antes de inventar. Os status de cadastro (ativo/inativo) seguem o padrão de badges.

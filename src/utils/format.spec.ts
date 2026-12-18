@@ -115,7 +115,15 @@ describe("rótulos de contato e endereço", () => {
       "MESSAGE",
       "BRANCH",
     ]);
-    expect(addressTypeLabels).toEqual(contactTypeLabels);
+    // Mesmos valores; os nomes do endereço são próprios.
+    expect(Object.keys(addressTypeLabels)).toEqual(
+      Object.keys(contactTypeLabels),
+    );
+    expect(addressTypeLabels).toEqual({
+      MAIN: "Residencial",
+      MESSAGE: "Comercial",
+      BRANCH: "Filial",
+    });
   });
 });
 

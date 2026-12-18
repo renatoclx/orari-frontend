@@ -2,7 +2,7 @@
 
 export type ContactType = "MAIN" | "MESSAGE" | "BRANCH";
 
-/** Mesmos valores do enum do backend; "MAIN" é exibido como "Pessoal". */
+/** Mesmos valores do enum do backend; no endereço, "MAIN" é exibido como "Residencial". */
 export type AddressType = "MAIN" | "MESSAGE" | "BRANCH";
 
 /** Espelha o enum PeopleType do backend. */
@@ -119,8 +119,9 @@ export type AddressRecord = {
 export type UpdatePersonInput = {
   name: string;
   document: string | null;
-  birthDate: string | null;
-  profession: string | null;
+  // Opcionais: o fornecedor não tem esses campos na tela e não os envia.
+  birthDate?: string | null;
+  profession?: string | null;
   /** Só profissional e funcionário; ausente, não muda. */
   professionalRegistration?: string | null;
   note: string | null;

@@ -40,13 +40,13 @@ export const viewport: Viewport = {
  */
 export default function ClientAppLayout({ children }: LayoutProps<"/app">) {
   return (
-    // A cor de destaque do app é a da logo (ciano), no lugar do azul da
-    // clínica. Texto escuro sobre o ciano: o branco ficaria sem contraste
+    // A cor de destaque do app é a da logo (ciano), no lugar da cor das ações
+    // do painel; o botão principal fica sólido (gradiente de um tom só). Texto escuro sobre o ciano: o branco ficaria sem contraste
     // (2,4:1); o escuro dá 6,1:1, e o ciano sobre o fundo escuro, 7,5:1.
     // A fonte vai direto pela variável da Inter: o `@theme inline` grava a
     // Jakarta na classe `font-sans`, então trocar `--font-sans` não teria efeito.
     <div
-      className={`${inter.variable} dark min-h-dvh bg-background pt-[env(safe-area-inset-top)] font-(family-name:--font-inter) text-foreground [color-scheme:dark] [--primary-foreground:#052e36] [--primary:#00b8db] [--ring:#00b8db]`}
+      className={`${inter.variable} dark min-h-dvh bg-background pt-[env(safe-area-inset-top)] font-(family-name:--font-inter) text-foreground [color-scheme:dark] [--primary-foreground:#052e36] [--primary-gradient:linear-gradient(#00b8db,#00b8db)] [--primary:#00b8db] [--ring:#00b8db]`}
     >
       <AppSplash />
       {/* Guarda o evento de instalar do Android assim que o app abre. */}

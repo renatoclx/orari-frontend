@@ -51,10 +51,13 @@ export const contactTypeLabels: Record<ContactType, string> = {
   BRANCH: "Filial",
 };
 
-/** Rótulos dos tipos de endereço (mesmos valores dos contatos). */
+/**
+ * Rótulos dos tipos de endereço: os valores são os mesmos dos contatos, mas
+ * os nomes são de endereço ("endereço de recados" não existe).
+ */
 export const addressTypeLabels: Record<AddressType, string> = {
-  MAIN: "Pessoal",
-  MESSAGE: "Recados",
+  MAIN: "Residencial",
+  MESSAGE: "Comercial",
   BRANCH: "Filial",
 };
 

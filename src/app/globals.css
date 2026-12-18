@@ -13,8 +13,12 @@
   --popover: #ffffff;
   --popover-foreground: #18181b;
   /* Botões: tons escuros o bastante para texto branco (contraste AA). */
-  --primary: #2563eb;
+  /* Cor das ações, da família do logo (petróleo). Sólida em links, seleção e
+     marcações; no botão principal vira o gradiente petróleo → azul. Cada
+     segmento da plataforma poderá ter o seu par de tons (decisão de 2026-12-16). */
+  --primary: #0e7490;
   --primary-foreground: #ffffff;
+  --primary-gradient: linear-gradient(135deg, #0e7490 0%, #1d4ed8 100%);
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
   --muted: #f4f4f5;
@@ -46,7 +50,7 @@
   --border: #e4e4e7;
   --input: #e4e4e7;
   /* Contorno de foco (navegação por teclado). */
-  --ring: #60a5fa;
+  --ring: #38bdf8;
   --radius: 0.625rem;
 
   /* Cor da marca (logo): só para logo, item ativo e destaques pontuais. */
@@ -56,12 +60,12 @@
   --sidebar: #18181b;
   --sidebar-foreground: #f4f4f5;
   --sidebar-muted: #a1a1aa;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #0e7490;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.08);
   --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: rgb(255 255 255 / 0.1);
-  --sidebar-ring: #60a5fa;
+  --sidebar-ring: #38bdf8;
 }
 
 .dark {
@@ -158,6 +162,15 @@
 }
 
 @layer base {
+  /* Ações no escuro: tons claros com texto escuro (contraste ≥ 5,4:1). Fica
+     na camada base para que a cor própria de um layout (ex.: o app, que é
+     escuro e usa o ciano) continue valendo sobre ela. */
+  .dark {
+    --primary: #22d3ee;
+    --primary-foreground: #082f49;
+    --primary-gradient: linear-gradient(135deg, #22d3ee 0%, #60a5fa 100%);
+  }
+
   * {
     @apply border-border;
   }
@@ -241,6 +254,11 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Fundo do botão principal (o gradiente da cor das ações). */
+@utility bg-primary-gradient {
+  background-image: var(--primary-gradient);
 }
 
 /* Períodos sem atendimento na agenda: listras discretas em vez de bloco sólido. */

@@ -84,6 +84,9 @@ export function PersonForm({
 }: PersonFormProps) {
   // Fornecedor pode ser empresa: o documento aceita CPF ou CNPJ.
   const isSupplier = kind.type === "SUPPLIER";
+  // Profissional e funcionário assinam pela empresa: têm "Dados profissionais".
+  const hasProfessionalData =
+    kind.type === "PROFESSIONAL" || kind.type === "EMPLOYEE";
   const [errors, setErrors] = useState<PersonFormErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [personName, setPersonName] = useState("");
@@ -113,13 +116,20 @@ export function PersonForm({
     }
 
     setPersonName(values.name.trim());
-    setWithoutPhone(!phoneDigits(values.phone));
+    const noPhone = !phoneDigits(values.phone);
+    setWithoutPhone(noPhone);
 
     if (editing) {
       save(data, values.name.trim());
       return;
     }
-    setConfirmOpen(true);
+    // Cadastro com celular sai direto; sem celular, a confirmação avisa que
+    // dá para incluir depois (o caso que ela protege).
+    if (noPhone) {
+      setConfirmOpen(true);
+      return;
+    }
+    confirmCreate(values.name.trim());
   }
 
   // Alteração: salva a pessoa, o contato principal e a foto.
@@ -158,7 +168,7 @@ export function PersonForm({
   }
 
   // Envia o formulário inteiro (inclusive as listas e a foto) ao servidor.
-  function confirmCreate() {
+  function confirmCreate(name = personName) {
     const form = formRef.current;
     if (!form) return;
     const data = new FormData(form);
@@ -168,7 +178,7 @@ export function PersonForm({
 
       if (result.ok) {
         toast.success(`${kind.singularTitle} cadastrado.`, {
-          description: personName,
+          description: name,
         });
         if (result.photoFailed) {
           toast.warning("A foto não foi enviada.", {
@@ -238,12 +248,11 @@ export function PersonForm({
                   name="name"
                   defaultValue={editing?.person.name}
                   autoComplete="name"
-                  placeholder="Insira o nome..."
                 />
               </FormField>
 
               <div className="grid grid-cols-[3fr_2fr] gap-3">
-                <FormField id="phone" label="Contato" error={errors.phone}>
+                <FormField id="phone" label="Celular" error={errors.phone}>
                   <MaskedInput
                     id="phone"
                     aria-invalid={errors.phone ? true : undefined}
@@ -305,31 +314,65 @@ export function PersonForm({
                   placeholder="Preferências, cuidados, informações úteis para o atendimento"
                 />
               </FormField>
-
-              {/* Remuneração: só o ADMIN, só no profissional. Quem é o dono e
-                  atende desliga; religar vale dali em diante. */}
-              {canSetCommission && (
-                <div className="space-y-1">
-                  <input type="hidden" name="commissionEnabled" value="1" />
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id="receivesCommission"
-                      name="receivesCommission"
-                      defaultChecked={
-                        editing?.person.receivesCommission ?? true
-                      }
-                      aria-describedby="receivesCommission-hint"
-                    />
-                    <Label htmlFor="receivesCommission">Recebe comissão</Label>
-                  </div>
-                  <p
-                    id="receivesCommission-hint"
-                    className="text-sm text-muted-foreground"
+              {/* Dados profissionais (profissional e funcionário): o registro
+                  vai sob a assinatura nos termos; a comissão é só do ADMIN e
+                  só no profissional. À vista, fora das seções recolhíveis. */}
+              {hasProfessionalData && (
+                <section
+                  aria-labelledby="person-professional"
+                  className="space-y-4 pt-2"
+                >
+                  <h2 id="person-professional" className="font-semibold">
+                    Dados profissionais
+                  </h2>
+                  <FormField
+                    id="professionalRegistration"
+                    label="Registro profissional"
                   >
-                    Desligue para quem não recebe (ex.: o dono que atende).
-                    Religar vale para os atendimentos daí em diante.
-                  </p>
-                </div>
+                    <Input
+                      id="professionalRegistration"
+                      name="professionalRegistration"
+                      maxLength={60}
+                      placeholder="Ex.: Coren 228.054"
+                      aria-describedby="professionalRegistration-help"
+                      defaultValue={
+                        editing?.person.professionalRegistration ?? ""
+                      }
+                    />
+                    <p
+                      id="professionalRegistration-help"
+                      className="text-xs text-muted-foreground"
+                    >
+                      Aparece sob a assinatura nos termos.
+                    </p>
+                  </FormField>
+                  {/* Quem é o dono e atende desliga; religar vale dali em diante. */}
+                  {canSetCommission && (
+                    <div className="space-y-1">
+                      <input type="hidden" name="commissionEnabled" value="1" />
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          id="receivesCommission"
+                          name="receivesCommission"
+                          defaultChecked={
+                            editing?.person.receivesCommission ?? true
+                          }
+                          aria-describedby="receivesCommission-hint"
+                        />
+                        <Label htmlFor="receivesCommission">
+                          Recebe comissão
+                        </Label>
+                      </div>
+                      <p
+                        id="receivesCommission-hint"
+                        className="text-sm text-muted-foreground"
+                      >
+                        Desligue para quem não recebe (ex.: o dono que atende).
+                        Religar vale para os atendimentos daí em diante.
+                      </p>
+                    </div>
+                  )}
+                </section>
               )}
             </section>
 
@@ -339,16 +382,25 @@ export function PersonForm({
               </h2>
 
               <div>
+                {/* Aberta por padrão (screens/pessoas.md): o nascimento alimenta
+                    os parabéns, e escondido ele não é preenchido. */}
                 <FormSection
                   title="Mais informações"
+                  defaultOpen
                   description={
                     isSupplier
-                      ? "Documento, Categorias, Data de nascimento e Profissão"
-                      : "Documento, Data de nascimento e Profissão"
+                      ? "Documento e categoria principal"
+                      : "Documento, data de nascimento e profissão"
                   }
                 >
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
+                    {/* Fornecedor (muitas vezes uma empresa): sem nascimento
+                        nem profissão. */}
+                    <div
+                      className={
+                        isSupplier ? "space-y-4" : "grid grid-cols-2 gap-3"
+                      }
+                    >
                       <FormField
                         id="document"
                         label={isSupplier ? "CPF/CNPJ" : "CPF"}
@@ -370,14 +422,16 @@ export function PersonForm({
                         />
                       </FormField>
 
-                      <FormField id="birthDate" label="Data de nascimento">
-                        <DatePicker
-                          id="birthDate"
-                          name="birthDate"
-                          initialValue={editing?.person.birthDate}
-                          maxDate={new Date()}
-                        />
-                      </FormField>
+                      {!isSupplier && (
+                        <FormField id="birthDate" label="Data de nascimento">
+                          <DatePicker
+                            id="birthDate"
+                            name="birthDate"
+                            initialValue={editing?.person.birthDate}
+                            maxDate={new Date()}
+                          />
+                        </FormField>
+                      )}
                     </div>
 
                     {/* Só o ADMIN vê as categorias: pré-preenche as contas a pagar. */}
@@ -417,37 +471,13 @@ export function PersonForm({
                       </FormField>
                     )}
 
-                    <FormField id="profession" label="Profissão">
-                      <Input
-                        id="profession"
-                        name="profession"
-                        defaultValue={editing?.person.profession ?? ""}
-                      />
-                    </FormField>
-
-                    {/* Vai sob a assinatura nos termos: só quem assina pela empresa. */}
-                    {(kind.type === "PROFESSIONAL" ||
-                      kind.type === "EMPLOYEE") && (
-                      <FormField
-                        id="professionalRegistration"
-                        label="Registro profissional"
-                      >
+                    {!isSupplier && (
+                      <FormField id="profession" label="Profissão">
                         <Input
-                          id="professionalRegistration"
-                          name="professionalRegistration"
-                          maxLength={60}
-                          placeholder="Ex.: Coren 228.054"
-                          aria-describedby="professionalRegistration-help"
-                          defaultValue={
-                            editing?.person.professionalRegistration ?? ""
-                          }
+                          id="profession"
+                          name="profession"
+                          defaultValue={editing?.person.profession ?? ""}
                         />
-                        <p
-                          id="professionalRegistration-help"
-                          className="text-xs text-muted-foreground"
-                        >
-                          Aparece sob a assinatura nos termos.
-                        </p>
                       </FormField>
                     )}
                   </div>
@@ -455,7 +485,13 @@ export function PersonForm({
 
                 <FormSection
                   title="Outros contatos"
-                  description="Telefones adicionais"
+                  // Na alteração, cada contato é salvo ao adicionar ou excluir
+                  // (o Cancelar do formulário não desfaz).
+                  description={
+                    editing
+                      ? "Telefones adicionais · salvos na hora, ao adicionar ou excluir"
+                      : "Telefones adicionais"
+                  }
                 >
                   <ContactsField
                     persisted={
@@ -470,7 +506,11 @@ export function PersonForm({
 
                 <FormSection
                   title="Endereços"
-                  description={`Cadastre endereços do ${kind.singular}`}
+                  description={
+                    editing
+                      ? "Salvos na hora, ao adicionar ou excluir"
+                      : `Cadastre endereços do ${kind.singular}`
+                  }
                 >
                   <AddressesField
                     states={states}
@@ -522,7 +562,7 @@ export function PersonForm({
           icon={Plus}
           pendingLabel="Cadastrando…"
           pending={pending}
-          onConfirm={confirmCreate}
+          onConfirm={() => confirmCreate()}
         />
       )}
     </>

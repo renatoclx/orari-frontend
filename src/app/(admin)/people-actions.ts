@@ -353,8 +353,12 @@ export async function updatePersonAction(
     await updatePerson(id, {
       name: values.name,
       document: values.document ? onlyDigits(values.document) : null,
-      birthDate: formText(data, "birthDate") || null,
-      profession: formText(data, "profession") || null,
+      // Fornecedor não tem nascimento nem profissão na tela: sem o campo, não
+      // envia (um valor antigo não é apagado).
+      ...(type !== "SUPPLIER" && {
+        birthDate: formText(data, "birthDate") || null,
+        profession: formText(data, "profession") || null,
+      }),
       // Só quem tem o campo na tela envia; os demais não mexem nele.
       ...(hasRegistration(type) && {
         professionalRegistration:

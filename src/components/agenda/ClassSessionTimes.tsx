@@ -58,7 +58,7 @@ export function ClassSessionTimes({
           <UsersRound className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
             Este horário pertence à turma{" "}
-            <strong className="text-blue-500">{selected.label}</strong>. O
+            <strong className="text-primary">{selected.label}</strong>. O
             atendimento será realizado em paralelo com o horário da turma.
           </span>
         </p>

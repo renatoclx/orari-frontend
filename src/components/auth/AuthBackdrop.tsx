@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { AuthAgendaSkeleton } from "@/components/auth/AuthAgendaSkeleton";
 import { segmentFromQuery } from "@/components/auth/signup-validation";
 import type { CompanySegment } from "@/types/company-segment";
 
@@ -66,6 +67,7 @@ function Photos({ highlighted }: { highlighted?: CompanySegment }) {
       ))}
       {/* Fade único sobre as quatro: escurece no alto e, mais ainda, embaixo. */}
       <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/65 to-black/95" />
+      <AuthAgendaSkeleton />
     </div>
   );
 }

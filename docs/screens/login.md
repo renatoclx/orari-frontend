@@ -3,6 +3,7 @@
 ## Visual (login, senha e cadastro)
 
 - Fundo com as quatro fotos do portal, cada uma no tom do seu segmento, sob um fade escuro. São só ilustração: o segmento vem da empresa, e o painel abre nas cores dela.
+- Sobre as fotos, uma agenda em skeleton bem leve e parada (`AuthAgendaSkeleton`), só ilustração; no computador, some em volta da logo e do cartão.
 - Símbolo do Orari com a escrita "orari" ao lado, em branco, e o formulário num cartão de vidro escuro no centro, com brilho em volta. O botão principal é branco, também com brilho, sem cor de segmento.
 - A tela é sempre escura, sem o botão de tema; dentro do sistema, o tema continua no menu do usuário.
 - A página não rola: formulário mais alto que a tela rola dentro do cartão.

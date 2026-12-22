@@ -20,9 +20,13 @@ export type SignupValues = {
 
 export type SignupErrors = Partial<Record<keyof SignupValues, string>>;
 
-/** O plano vem da landing (?plano=essencial|plus|clinical); sem ele, o Plus. */
+/**
+ * O plano sai do segmento da landing (?segmento=essential|barber|salon|clinical).
+ * Barber e Salon usam o Plus, que também vale quando o link não traz nada. O
+ * "essencial" é dos links antigos (?plano=essencial|plus|clinical).
+ */
 export function planFromQuery(value: unknown): SubscriptionPlan {
-  if (value === "essencial") return "ESSENTIAL";
+  if (value === "essential" || value === "essencial") return "ESSENTIAL";
   if (value === "clinical") return "CLINICAL";
   return "PLUS";
 }

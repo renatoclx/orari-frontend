@@ -56,7 +56,8 @@ a vencer. É também onde se dá a baixa.
     recorrência quando vier de uma), pacote ("Pacote X · parcela" ou
     "pagamento integral", com o ícone de pacote) ou venda de produtos ("Venda:
     Sérum, Faixa (2)", com o ícone de sacola). O pagamento da venda só se
-    recebe aqui: alterar ou cancelar é pela venda, na comanda;
+    recebe aqui: alterar ou cancelar é pela venda, na comanda. Do clube: "Clube X ·
+    mensalidade" (ou "prazo adiantado") e o período, com o ícone de coroa;
   - Valor;
   - Status: Pendente, Atrasado, Pago ou Cancelado;
   - Pago em: data e método ("--" enquanto não pago);
@@ -158,10 +159,10 @@ anteriores.
   3. **Paga**: nada pendente nem aguardando, e algo foi pago (em atendimento
      de hoje ou em pagamento anterior).
   4. **Incluído no pacote**: só sessões de pacote, sem pendente nem pago.
-  A ação é **Receber** na comanda aberta e também na "Aguardando conclusão" que
-  tem atendimento a receber antes; nas demais, o ícone de olho (só leitura). Um atendimento pago e
-  outro não concluído não deixam a comanda "Paga". Comanda sem nada (não deveria
-  existir) aparece como Aguardando conclusão.
+     A ação é **Receber** na comanda aberta e também na "Aguardando conclusão" que
+     tem atendimento a receber antes; nas demais, o ícone de olho (só leitura). Um atendimento pago e
+     outro não concluído não deixam a comanda "Paga". Comanda sem nada (não deveria
+     existir) aparece como Aguardando conclusão.
 - No celular, lista empilhada.
 
 ### Dialog da comanda

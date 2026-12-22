@@ -280,7 +280,14 @@ Modelos: `src/components/financial-report/`, `rankings/`, `clients-report/`, `da
 - A mesma palavra segue o fluxo todo: botão "Agendar" → toast "Agendado".
 - Vocabulário do produto: a tela de horários se chama **Agendamentos** (menu e título), não "Agenda".
 - Erros explicam o que aconteceu e como resolver, sem pedir desculpas.
-- Tela vazia convida a agir: "Nenhum cliente ainda. Cadastre o primeiro."
+- Tela vazia diz o que falta, sem repetir o botão que já está na tela: "Você ainda não tem clubes."
+- **Escreva como o dono do salão falaria** (leia em voz alta). Regras aprovadas no módulo Clube; as telas antigas mudam aos poucos:
+  - **O título traz a informação**, não o assunto: "O Clube Flex não vale na quinta", não "Este horário não está coberto".
+  - **Botão curto, com o resultado:** "Cobrar R$ 50,00", "Liberar sem cobrar". Até quatro palavras quando der.
+  - **Ajuda só quando evita erro ou envolve dinheiro** ("O Orari não envia o dinheiro: quem devolve é você"). Se só repete a tela, sai.
+  - **Cada informação uma vez só.**
+  - **Palavras do dia a dia:** "ainda tem", não "saldo"; "o que está incluso", não "benefícios"; "suspender após 5 dias de atraso", não "tolerância".
+  - **Nome livre (serviço, clube) nunca é flexionado pelo sistema:** "Corte: João ainda tem 4", não "4 cortes".
 - Evite separar informações com "·" (ex.: "Ana · Corte · 09:00"); organize pelo layout.
 
 ## Acessibilidade

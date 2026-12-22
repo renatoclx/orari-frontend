@@ -26,6 +26,7 @@ diferente. Em caso de conflito, prevalece o arquivo da tela.
 | [recorrencias.md](recorrencias.md)                         | Recorrências                                                         |
 | [configuracoes.md](configuracoes.md)                       | Configurações da empresa                                             |
 | [pacotes.md](pacotes.md)                                   | Planos e contratações                                                |
+| [clube.md](clube.md)                                       | Clube de assinaturas: assinantes, clubes e dialog da agenda (ADMIN)  |
 | [usuarios.md](usuarios.md)                                 | Usuários (acesso ao sistema)                                         |
 | [metodos-pagamento.md](metodos-pagamento.md)               | Métodos de pagamento                                                 |
 | [financeiro.md](financeiro.md)                             | Contas a receber, Comandas e venda de produtos                       |

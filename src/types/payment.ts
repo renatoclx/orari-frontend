@@ -40,6 +40,14 @@ export type PaymentItem = {
   } | null;
   /** Terceira origem: a venda de produtos (protegida; muda só pela venda). */
   productSale: { id: string; createdAt: string; items: SaleItem[] } | null;
+  /** Mensalidade ou prazo adiantado do clube (API antiga: ausente). */
+  clubSubscription?: {
+    id: string;
+    clubName: string;
+    billing: "MONTHLY" | "UPFRONT" | null;
+    from: string | null;
+    to: string | null;
+  } | null;
 };
 
 /** Pagamento de um atendimento de hoje, dentro da comanda (sem origem nem cliente). */
@@ -66,6 +74,8 @@ export type CheckoutAppointment = {
   recurringAppointmentId: string | null;
   /** Preenchido quando a sessão é de um pacote: não tem cobrança própria. */
   clientPlanId: string | null;
+  /** Pelo clube: já está na mensalidade (API antiga: ausente). */
+  clubUsage?: { releasedById: string | null } | null;
   /** Nulo enquanto o pagamento não existe (avulso ainda não concluído) ou no pacote. */
   payment: CheckoutAppointmentPayment | null;
 };

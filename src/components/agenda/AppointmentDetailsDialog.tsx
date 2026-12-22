@@ -5,12 +5,14 @@ import {
   CalendarClock,
   CalendarSync,
   ClipboardList,
+  Crown,
   Clock,
   ListChecks,
   Package,
   Pencil,
   Smartphone,
   StickyNote,
+  Undo2,
   UserRound,
   UserX,
   UsersRound,
@@ -22,6 +24,7 @@ import { useCanAccessAnamnesis } from "@/components/anamnesis/AnamnesisAccessPro
 import {
   cancelAppointmentAction,
   markNoShowAction,
+  returnClubCreditAction,
 } from "@/app/(admin)/appointment-actions";
 import { cancelRecurrenceSessionAction } from "@/app/(admin)/recurrence-actions";
 import {
@@ -32,6 +35,7 @@ import {
   RecurrenceOriginIcon,
   recurrenceLabel,
 } from "@/components/agenda/recurrence-label";
+import { clubUsageText } from "@/components/club/coverage-text";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { PersonAvatar } from "@/components/shared/PersonAvatar";
 import { Button } from "@/components/ui/button";
@@ -190,6 +194,31 @@ function Details({
     });
   }
 
+  // Falta que gastou crédito: o administrador pode devolver (a API confere).
+  const canEditClub = useCan("club", "edit");
+  const returnable =
+    canEditClub &&
+    appointment.status === "NO_SHOW" &&
+    Boolean(appointment.club) &&
+    !appointment.club?.releasedById &&
+    !appointment.club?.returnedAt;
+
+  function returnCredit() {
+    startTransition(async () => {
+      const result = await returnClubCreditAction(appointment.id);
+      if (result.ok) {
+        toast.success("Falta não descontada.", {
+          description: `${appointment.clientName} pode usar de novo.`,
+        });
+        onClose();
+      } else {
+        toast.error("A falta continua descontada.", {
+          description: result.message,
+        });
+      }
+    });
+  }
+
   // Sessão de pacote: a falta pode ser reposta em outra data, então não é "definitiva".
   const isPackage = Boolean(appointment.recurrence?.clientPlanId);
 
@@ -290,6 +319,15 @@ function Details({
             {recurrenceLabel(appointment.recurrence)}
           </li>
         )}
+        {appointment.club && (
+          <li className="flex items-center gap-2">
+            <Crown
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            {clubUsageText(appointment.club)}
+          </li>
+        )}
         {appointment.note && (
           <li className="flex items-start gap-2">
             <StickyNote
@@ -356,6 +394,21 @@ function Details({
         </div>
       )}
 
+      {returnable && (
+        <div className="flex justify-center border-t border-border pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            className="max-sm:w-full"
+            disabled={pending}
+            onClick={returnCredit}
+          >
+            <Undo2 aria-hidden="true" />
+            {pending ? "Salvando…" : "Não descontar do clube"}
+          </Button>
+        </div>
+      )}
+
       <ConfirmDialog
         open={noShowOpen}
         onOpenChange={setNoShowOpen}
@@ -364,7 +417,11 @@ function Details({
           `${appointment.clientName} não compareceu ao atendimento das ${appointment.start} às ${appointment.end}. ` +
           (isPackage
             ? "A sessão poderá ser reposta em outra data, em Ver sessões."
-            : "O pagamento pendente será cancelado e a falta não poderá ser desfeita.")
+            : appointment.club
+              ? appointment.club.releasedById
+                ? "A falta não poderá ser desfeita."
+                : "A falta desconta do clube e não poderá ser desfeita. Se preferir não descontar, dá para mudar depois."
+              : "O pagamento pendente será cancelado e a falta não poderá ser desfeita.")
         }
         confirmLabel="Marcar falta"
         icon={UserX}
@@ -379,7 +436,7 @@ function Details({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Cancelar agendamento?"
-        description={`O agendamento de ${appointment.clientName}, das ${appointment.start} às ${appointment.end}, será cancelado e o horário ficará livre.`}
+        description={`O agendamento de ${appointment.clientName}, das ${appointment.start} às ${appointment.end}, será cancelado e o horário ficará livre.${appointment.club && !appointment.club.releasedById ? " Não desconta do clube." : ""}`}
         confirmLabel="Cancelar agendamento"
         icon={Ban}
         pendingLabel="Cancelando…"

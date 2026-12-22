@@ -3,6 +3,7 @@ import "server-only";
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type { AppointmentItem, AppointmentStatus } from "@/types/appointment";
+import type { ClubBookingChoice, ClubCoverage, ClubMember } from "@/types/club";
 
 // Máximo que a API aceita por página.
 const PAGE_SIZE = 100;
@@ -79,6 +80,8 @@ export type NewAppointmentInput = {
   note?: string;
   /** Autoriza o encaixe: agendar fora do horário de funcionamento. */
   overBooking?: boolean;
+  /** Cliente do clube: usar o crédito, cobrar à parte ou liberar. */
+  club?: ClubBookingChoice;
 };
 
 /**
@@ -132,6 +135,8 @@ export type UpdateAppointmentInput = {
    * agendamento e exige a autorização de novo se ele ficar fora do expediente.
    */
   overBooking?: boolean;
+  /** Cliente do clube: usar o crédito, cobrar à parte ou liberar. */
+  club?: ClubBookingChoice;
 };
 
 /** Altera o agendamento (remarcar, trocar serviço, cliente, profissional ou observação). */
@@ -148,4 +153,38 @@ export function updateAppointment(
 /** Um agendamento pelo id (detalhes a partir do pagamento). */
 export function getAppointment(id: string): Promise<AppointmentItem> {
   return apiFetch<AppointmentItem>(`/appointments/${id}`);
+}
+
+/** O clube do cliente; nulo se não é assinante. */
+export async function getClubMember(
+  clientId: string,
+): Promise<ClubMember | null> {
+  const query = new URLSearchParams({ clientId });
+  const result = await apiFetch<{ member: ClubMember | null }>(
+    `/appointments/club-member?${query}`,
+  );
+  return result.member;
+}
+
+/** O clube cobre o serviço neste horário? Nulo se o cliente não é assinante. */
+export async function getClubCoverage(params: {
+  clientId: string;
+  serviceId: string;
+  startAt: string;
+  /** Na alteração: o crédito deste agendamento não conta como gasto. */
+  appointmentId?: string;
+}): Promise<ClubCoverage | null> {
+  const query = new URLSearchParams(params);
+  const result = await apiFetch<{ coverage: ClubCoverage | null }>(
+    `/appointments/club-coverage?${query}`,
+  );
+  return result.coverage;
+}
+
+/** Devolve ao saldo o crédito gasto numa falta (só o ADMIN). */
+export function returnClubCredit(id: string): Promise<void> {
+  return apiFetch<void>(
+    `/club-subscriptions/appointments/${id}/return-credit`,
+    { method: "POST" },
+  );
 }

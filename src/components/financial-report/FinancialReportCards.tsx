@@ -1,10 +1,12 @@
 import {
   CalendarCheck,
+  Crown,
   Package,
   Receipt,
   ShoppingBag,
   Wallet,
 } from "lucide-react";
+import { showsClubs } from "@/components/financial-report/financial-report-filters";
 import {
   SummaryCardContent as Card,
   summaryCardClass as cardClass,
@@ -28,10 +30,14 @@ export function FinancialReportCards({
   /** Mostra o cartão de Produtos (venda na comanda). */
   products: boolean;
 }) {
+  const clubs = showsClubs(report) ? report.clubs : undefined;
+  const columns = [
+    "lg:grid-cols-4",
+    "lg:grid-cols-5",
+    "lg:grid-cols-3 xl:grid-cols-6",
+  ][Number(products) + Number(Boolean(clubs))];
   return (
-    <div
-      className={`grid grid-cols-2 gap-3 ${products ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
-    >
+    <div className={`grid grid-cols-2 gap-3 ${columns}`}>
       <div className={cardClass}>
         <Card
           icon={Wallet}
@@ -75,6 +81,17 @@ export function FinancialReportCards({
             label="Produtos"
             value={formatPrice(report.products.amount)}
             detail={payments(report.products.count)}
+            tone="neutral"
+          />
+        </div>
+      )}
+      {clubs && (
+        <div className={cardClass}>
+          <Card
+            icon={Crown}
+            label="Clube"
+            value={formatPrice(clubs.amount)}
+            detail={payments(clubs.count)}
             tone="neutral"
           />
         </div>

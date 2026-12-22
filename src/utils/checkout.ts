@@ -6,9 +6,15 @@ import type { CheckoutAppointment, CheckoutItem } from "@/types/payment";
  * - `awaiting`: nada pendente, mas há atendimento avulso sem cobrança ainda
  *   (ela só nasce quando o atendimento é concluído);
  * - `paid`: nada pendente nem aguardando, e algo foi pago;
- * - `package`: só sessões de pacote, que não têm cobrança própria.
+ * - `package`: só sessões de pacote ou do clube, que não têm cobrança própria.
  */
 export type CheckoutState = "open" | "awaiting" | "paid" | "package";
+
+/** Sessão de pacote ou atendimento do clube: não tem cobrança própria. */
+export const hasNoCharge = (
+  appointment: Pick<CheckoutAppointment, "clientPlanId" | "clubUsage">,
+): boolean =>
+  appointment.clientPlanId !== null || Boolean(appointment.clubUsage);
 
 /**
  * Decide a situação da comanda, nesta ordem (a primeira que valer). A ordem
@@ -32,7 +38,7 @@ export function checkoutState(checkout: CheckoutItem): CheckoutState {
       ? true
       : appointments.some(
           (appointment) =>
-            appointment.payment === null && appointment.clientPlanId === null,
+            appointment.payment === null && !hasNoCharge(appointment),
         );
   if (awaiting) return "awaiting";
 
@@ -44,7 +50,7 @@ export function checkoutState(checkout: CheckoutItem): CheckoutState {
     productSales.some((sale) => sale.payment?.status === "PAID");
   if (hasPaid) return "paid";
 
-  // Sobrou só sessão de pacote.
+  // Sobrou só sessão de pacote ou do clube.
   return "package";
 }
 
@@ -55,7 +61,7 @@ export function checkoutState(checkout: CheckoutItem): CheckoutState {
 export function receivableAhead(appointment: CheckoutAppointment): boolean {
   return (
     appointment.payment === null &&
-    appointment.clientPlanId === null &&
+    !hasNoCharge(appointment) &&
     appointment.service.price !== null
   );
 }

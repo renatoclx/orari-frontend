@@ -18,6 +18,8 @@ import {
   availableOverbookingStarts,
   availableStarts,
 } from "@/components/agenda/agenda-availability";
+import { ClubMemberNotice } from "@/components/club/ClubMemberNotice";
+import { useClubChoice } from "@/components/club/useClubChoice";
 import { useCan } from "@/components/layout/Access";
 import { FormField } from "@/components/shared/FormField";
 import { Combobox } from "@/components/shared/Combobox";
@@ -40,6 +42,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { AgendaAppointment, AgendaProfessional } from "@/types/agenda";
+import type { ClubBookingChoice } from "@/types/club";
 import type { ProfessionalClassSession } from "@/types/class-group";
 import { formatDuration } from "@/utils/format";
 import { minutesToTime, timeToMinutes } from "@/utils/time";
@@ -126,6 +129,7 @@ function NewAppointmentForm({
     time?: string;
   }>({});
   const [pending, startTransition] = useTransition();
+  const { ask: askClub, dialog: clubDialog } = useClubChoice();
 
   // O serviço do agendamento continua na lista mesmo que tenha sido inativado.
   const serviceOptions = [...services];
@@ -326,6 +330,36 @@ function NewAppointmentForm({
     }
 
     startTransition(async () => {
+      // Assinante do clube: a decisão vem antes de salvar. Na alteração, só se
+      // mudou algo que a cobertura olha e o atendimento ainda não foi pago.
+      const asksClub = editing
+        ? !editing.paid &&
+          !editing.recurrence &&
+          !editing.classSession &&
+          (clientId !== editing.clientId || serviceChanged || moved)
+        : true;
+      let club: ClubBookingChoice | undefined;
+      if (asksClub) {
+        const decision = await askClub({
+          clientId,
+          serviceId,
+          date: day,
+          time: currentTime,
+          appointmentId: editing?.id,
+          clientName: pickedClient?.name ?? "",
+          serviceName: service?.name ?? "",
+        });
+        if (!decision.ok) {
+          if (decision.message) {
+            toast.error("O clube do cliente não carregou.", {
+              description: decision.message,
+            });
+          }
+          return;
+        }
+        club = decision.club;
+      }
+
       // Alteração: envia só o que mudou (o encaixe reenvia a autorização).
       if (editing) {
         const updated = await updateAppointmentAction({
@@ -339,6 +373,7 @@ function NewAppointmentForm({
           }),
           ...(noteChanged && { note }),
           ...(overbooking && { overBooking: true }),
+          club,
         });
 
         if (updated.ok) {
@@ -365,6 +400,7 @@ function NewAppointmentForm({
         time: currentTime,
         note,
         overBooking: overbooking,
+        club,
       });
 
       if (result.ok) {
@@ -411,231 +447,239 @@ function NewAppointmentForm({
   })();
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <DialogHeader>
-        <DialogTitle>
-          {editing
-            ? "Alterar Agendamento"
-            : overbooking
-              ? "Encaixar horário"
-              : "Novo Agendamento"}
-        </DialogTitle>
-        <DialogDescription>
-          {editing
-            ? "Informe os dados a serem alterados."
-            : "Preencha as informações para realizar o agendamento."}
-        </DialogDescription>
-      </DialogHeader>
+    <>
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <DialogHeader>
+          <DialogTitle>
+            {editing
+              ? "Alterar Agendamento"
+              : overbooking
+                ? "Encaixar horário"
+                : "Novo Agendamento"}
+          </DialogTitle>
+          <DialogDescription>
+            {editing
+              ? "Informe os dados a serem alterados."
+              : "Preencha as informações para realizar o agendamento."}
+          </DialogDescription>
+        </DialogHeader>
 
-      {overbooking && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
-        >
-          <TriangleAlert
-            className="mt-0.5 size-4 shrink-0"
-            aria-hidden="true"
-          />
-          <p>
-            {editing ? "Este agendamento é um encaixe" : "Você está agendando"}{" "}
-            {chosenClass ? (
-              <>
-                <strong className="text-primary">
-                  no horário da turma {chosenClass.label}
-                </strong>
-                , junto com os alunos dela.
-              </>
-            ) : (
-              <>
-                <strong className="text-primary">
-                  fora do horário de funcionamento
-                </strong>
-                {mayBeClass && (
-                  <>
-                    {" "}
-                    ou{" "}
-                    <strong className="text-primary">
-                      no horário de uma turma
-                    </strong>
-                  </>
-                )}
-                .
-              </>
-            )}
-          </p>
-        </div>
-      )}
-
-      <FormField
-        id="appointment-client"
-        label="Cliente"
-        required
-        error={errors.client}
-      >
-        <Combobox
-          id="appointment-client"
-          options={clientList.map((client) => ({
-            value: client.id,
-            label: client.name,
-          }))}
-          value={clientId}
-          onValueChange={(next) => {
-            setClientId(next);
-            setPickedClient(clientList.find((client) => client.id === next));
-            setErrors((current) => ({ ...current, client: undefined }));
-          }}
-          placeholder="Selecione o cliente..."
-          searchPlaceholder="Buscar cliente…"
-          emptyMessage="Nenhum cliente encontrado."
-          loading={clientsLoading}
-          onSearchChange={searchClients}
-        />
-      </FormField>
-
-      <FormField
-        id="appointment-service"
-        label="Serviço"
-        required
-        error={errors.service}
-      >
-        <Combobox
-          id="appointment-service"
-          options={serviceOptions.map((item) => ({
-            value: item.id,
-            label: `${item.name} · ${formatDuration(item.duration)}`,
-          }))}
-          value={serviceId}
-          onValueChange={(next) => {
-            setServiceId(next);
-            setErrors((current) => ({ ...current, service: undefined }));
-          }}
-          placeholder="Selecione o serviço..."
-          searchPlaceholder="Buscar serviço…"
-          emptyMessage="Nenhum serviço encontrado."
-        />
-      </FormField>
-
-      <FormField
-        id="appointment-professional"
-        label="Profissional"
-        required
-        error={errors.professional}
-      >
-        <Select
-          value={professionalId || undefined}
-          onValueChange={(next) => {
-            setProfessionalId(next);
-            setErrors((current) => ({ ...current, professional: undefined }));
-            // Os horários dependem do profissional (o horário some se deixar de valer).
-          }}
-        >
-          <SelectTrigger id="appointment-professional" className="w-full">
-            <SelectValue placeholder="Selecione o profissional..." />
-          </SelectTrigger>
-          <SelectContent>
-            {professionals.map((item) => (
-              <SelectItem key={item.id} value={item.id}>
-                {item.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FormField>
-
-      <FormField id="appointment-date" label="Data" required>
-        <DatePicker
-          id="appointment-date"
-          name="date"
-          initialValue={day}
-          minDate={parseDay(today)}
-          onValueChange={(next) => next && setDay(next)}
-        />
-      </FormField>
-
-      <FormField
-        id="appointment-time"
-        label="Horário"
-        required
-        error={errors.time}
-      >
-        {timesHint ? (
-          <p
-            role="status"
-            className="rounded-control border border-dashed border-border px-3 py-2 text-sm text-muted-foreground"
+        {overbooking && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-control border border-border bg-muted px-3 py-2 text-sm"
           >
-            {timesHint}
-          </p>
-        ) : (
-          <AvailableTimes
-            id="appointment-time"
-            starts={starts}
-            value={currentTime}
-            onChange={(next) => {
-              setTime(next);
-              setTouched(true);
-              setErrors((current) => ({ ...current, time: undefined }));
-            }}
-            invalid={Boolean(errors.time)}
-          />
+            <TriangleAlert
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>
+              {editing
+                ? "Este agendamento é um encaixe"
+                : "Você está agendando"}{" "}
+              {chosenClass ? (
+                <>
+                  <strong className="text-primary">
+                    no horário da turma {chosenClass.label}
+                  </strong>
+                  , junto com os alunos dela.
+                </>
+              ) : (
+                <>
+                  <strong className="text-primary">
+                    fora do horário de funcionamento
+                  </strong>
+                  {mayBeClass && (
+                    <>
+                      {" "}
+                      ou{" "}
+                      <strong className="text-primary">
+                        no horário de uma turma
+                      </strong>
+                    </>
+                  )}
+                  .
+                </>
+              )}
+            </p>
+          </div>
         )}
-      </FormField>
 
-      {overbooking && classSessions.length > 0 && (
-        <FormField id="appointment-class-time" label="Horários de turma">
-          <ClassSessionTimes
-            sessions={classSessions}
-            value={currentTime}
-            onChange={(next) => {
-              setTime(next);
-              setTouched(true);
-              setErrors((current) => ({ ...current, time: undefined }));
+        <FormField
+          id="appointment-client"
+          label="Cliente"
+          required
+          error={errors.client}
+        >
+          <Combobox
+            id="appointment-client"
+            options={clientList.map((client) => ({
+              value: client.id,
+              label: client.name,
+            }))}
+            value={clientId}
+            onValueChange={(next) => {
+              setClientId(next);
+              setPickedClient(clientList.find((client) => client.id === next));
+              setErrors((current) => ({ ...current, client: undefined }));
             }}
+            placeholder="Selecione o cliente..."
+            searchPlaceholder="Buscar cliente…"
+            emptyMessage="Nenhum cliente encontrado."
+            loading={clientsLoading}
+            onSearchChange={searchClients}
           />
         </FormField>
-      )}
 
-      {endsAt && (
-        <p className="text-sm text-muted-foreground">
-          Término previsto: <span className="tabular-nums">{endsAt}</span>
-        </p>
-      )}
+        <ClubMemberNotice clientId={clientId} />
 
-      <FormField id="appointment-note" label="Observações">
-        <Textarea
-          id="appointment-note"
-          rows={3}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          placeholder="Preferências, cuidados, informações úteis para o atendimento"
-        />
-      </FormField>
-
-      <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => onOpenChange(false)}
+        <FormField
+          id="appointment-service"
+          label="Serviço"
+          required
+          error={errors.service}
         >
-          <X aria-hidden="true" />
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={pending || !changed}>
-          {editing ? (
-            <Save aria-hidden="true" />
+          <Combobox
+            id="appointment-service"
+            options={serviceOptions.map((item) => ({
+              value: item.id,
+              label: `${item.name} · ${formatDuration(item.duration)}`,
+            }))}
+            value={serviceId}
+            onValueChange={(next) => {
+              setServiceId(next);
+              setErrors((current) => ({ ...current, service: undefined }));
+            }}
+            placeholder="Selecione o serviço..."
+            searchPlaceholder="Buscar serviço…"
+            emptyMessage="Nenhum serviço encontrado."
+          />
+        </FormField>
+
+        <FormField
+          id="appointment-professional"
+          label="Profissional"
+          required
+          error={errors.professional}
+        >
+          <Select
+            value={professionalId || undefined}
+            onValueChange={(next) => {
+              setProfessionalId(next);
+              setErrors((current) => ({ ...current, professional: undefined }));
+              // Os horários dependem do profissional (o horário some se deixar de valer).
+            }}
+          >
+            <SelectTrigger id="appointment-professional" className="w-full">
+              <SelectValue placeholder="Selecione o profissional..." />
+            </SelectTrigger>
+            <SelectContent>
+              {professionals.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormField>
+
+        <FormField id="appointment-date" label="Data" required>
+          <DatePicker
+            id="appointment-date"
+            name="date"
+            initialValue={day}
+            minDate={parseDay(today)}
+            onValueChange={(next) => next && setDay(next)}
+          />
+        </FormField>
+
+        <FormField
+          id="appointment-time"
+          label="Horário"
+          required
+          error={errors.time}
+        >
+          {timesHint ? (
+            <p
+              role="status"
+              className="rounded-control border border-dashed border-border px-3 py-2 text-sm text-muted-foreground"
+            >
+              {timesHint}
+            </p>
           ) : (
-            <CalendarPlus aria-hidden="true" />
+            <AvailableTimes
+              id="appointment-time"
+              starts={starts}
+              value={currentTime}
+              onChange={(next) => {
+                setTime(next);
+                setTouched(true);
+                setErrors((current) => ({ ...current, time: undefined }));
+              }}
+              invalid={Boolean(errors.time)}
+            />
           )}
-          {editing
-            ? pending
-              ? "Salvando…"
-              : "Salvar alterações"
-            : pending
-              ? "Agendando…"
-              : "Agendar"}
-        </Button>
-      </DialogFooter>
-    </form>
+        </FormField>
+
+        {overbooking && classSessions.length > 0 && (
+          <FormField id="appointment-class-time" label="Horários de turma">
+            <ClassSessionTimes
+              sessions={classSessions}
+              value={currentTime}
+              onChange={(next) => {
+                setTime(next);
+                setTouched(true);
+                setErrors((current) => ({ ...current, time: undefined }));
+              }}
+            />
+          </FormField>
+        )}
+
+        {endsAt && (
+          <p className="text-sm text-muted-foreground">
+            Término previsto: <span className="tabular-nums">{endsAt}</span>
+          </p>
+        )}
+
+        <FormField id="appointment-note" label="Observações">
+          <Textarea
+            id="appointment-note"
+            rows={3}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="Preferências, cuidados, informações úteis para o atendimento"
+          />
+        </FormField>
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => onOpenChange(false)}
+          >
+            <X aria-hidden="true" />
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={pending || !changed}>
+            {editing ? (
+              <Save aria-hidden="true" />
+            ) : (
+              <CalendarPlus aria-hidden="true" />
+            )}
+            {editing
+              ? pending
+                ? "Salvando…"
+                : "Salvar alterações"
+              : pending
+                ? "Agendando…"
+                : "Agendar"}
+          </Button>
+        </DialogFooter>
+      </form>
+      {/* Fora do form: os cliques do dialog subiriam até ele. */}
+      {clubDialog}
+    </>
   );
 }
 

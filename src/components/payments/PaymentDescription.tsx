@@ -1,14 +1,15 @@
-import { Package, Repeat, ShoppingBag } from "lucide-react";
+import { Crown, Package, Repeat, ShoppingBag } from "lucide-react";
 import type { PaymentItem } from "@/types/payment";
+import { clubTitle } from "@/components/club/club-text";
 import { formatDateOnly } from "@/utils/format";
 import { saleDescription } from "@/utils/sale";
 import { toDateString, toTimeString } from "@/utils/time";
 
 // O que a descrição lê da origem (a venda é opcional para quem monta à mão).
 type PaymentOrigin = Pick<PaymentItem, "appointment" | "clientPlan"> &
-  Partial<Pick<PaymentItem, "productSale">>;
+  Partial<Pick<PaymentItem, "productSale" | "clubSubscription">>;
 
-/** Descrição pela origem: o atendimento (serviço, dia e hora), o pacote ou a venda. */
+/** Descrição pela origem: o atendimento (serviço, dia e hora), o pacote, a venda ou o clube. */
 export function describePayment(
   payment: PaymentOrigin,
   timeZone: string,
@@ -25,6 +26,14 @@ export function describePayment(
   if (payment.productSale) {
     return `Venda: ${saleDescription(payment.productSale.items)}`;
   }
+  if (payment.clubSubscription) {
+    const { clubName, billing, from, to } = payment.clubSubscription;
+    const what = billing === "UPFRONT" ? "prazo adiantado" : "mensalidade";
+    // O adiantado só ganha datas quando é pago.
+    const period =
+      from && to ? `, ${formatDateOnly(from)} a ${formatDateOnly(to)}` : "";
+    return `${clubTitle(clubName)} · ${what}${period}`;
+  }
   return "Pagamento";
 }
 
@@ -36,18 +45,22 @@ export function PaymentDescription({
   payment: PaymentOrigin;
   timeZone: string;
 }) {
-  const Icon = payment.clientPlan
-    ? Package
-    : payment.productSale
-      ? ShoppingBag
-      : payment.appointment?.recurringAppointmentId
-        ? Repeat
-        : null;
-  const iconLabel = payment.clientPlan
-    ? "Pacote"
-    : payment.productSale
-      ? "Venda de produtos"
-      : "Recorrência";
+  const Icon = payment.clubSubscription
+    ? Crown
+    : payment.clientPlan
+      ? Package
+      : payment.productSale
+        ? ShoppingBag
+        : payment.appointment?.recurringAppointmentId
+          ? Repeat
+          : null;
+  const iconLabel = payment.clubSubscription
+    ? "Clube"
+    : payment.clientPlan
+      ? "Pacote"
+      : payment.productSale
+        ? "Venda de produtos"
+        : "Recorrência";
 
   return (
     <span className="inline-flex items-center gap-1.5">

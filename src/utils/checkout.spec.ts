@@ -119,6 +119,12 @@ describe("checkoutState", () => {
     ).toBe("awaiting");
   });
 
+  it("atendimento do clube não aguarda cobrança nem dá para receber", () => {
+    const visit = { ...appointment(null), clubUsage: { releasedById: null } };
+    expect(checkoutState(checkout([visit]))).toBe("package");
+    expect(receivableAhead(visit)).toBe(false);
+  });
+
   it("um pago e outro pendente é aberta", () => {
     expect(
       checkoutState(

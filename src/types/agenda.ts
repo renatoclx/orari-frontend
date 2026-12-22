@@ -1,4 +1,5 @@
 import type {
+  AppointmentClub,
   AppointmentCancelReason,
   AppointmentClassSession,
   AppointmentStatus,
@@ -46,6 +47,8 @@ export type AgendaAppointment = {
   recurrence: { id: string; clientPlanId: string | null } | null;
   /** O pagamento já foi recebido: a falta não se marca (não há reembolso). */
   paid: boolean;
+  /** Atendimento pelo clube (ausente ou nulo nos demais). */
+  club?: AppointmentClub | null;
   /** Sessão de turma: os agendamentos dela aparecem num bloco só. */
   classSession: AppointmentClassSession | null;
   /** Aula cancelada pela clínica na turma (sessão cancelada ou saída). */

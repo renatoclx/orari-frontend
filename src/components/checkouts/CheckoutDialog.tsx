@@ -6,6 +6,7 @@ import {
   Ban,
   Check,
   ChevronDown,
+  Crown,
   Package,
   Plus,
   Repeat,
@@ -43,7 +44,7 @@ import type {
   CheckoutProductSale,
 } from "@/types/payment";
 import type { PaymentMethodItem } from "@/types/payment-method";
-import { checkoutState, receivableAhead } from "@/utils/checkout";
+import { checkoutState, hasNoCharge, receivableAhead } from "@/utils/checkout";
 import { formatDateOnly, formatPrice } from "@/utils/format";
 import { saleDescription } from "@/utils/sale";
 import { toDateString, toTimeString } from "@/utils/time";
@@ -125,9 +126,11 @@ function VisitState({ appointment }: { appointment: CheckoutAppointment }) {
   if (!payment) {
     return (
       <Badge variant="secondary">
-        {appointment.clientPlanId
-          ? "Incluído no pacote"
-          : "Aguardando conclusão"}
+        {appointment.clubUsage
+          ? "Clube"
+          : appointment.clientPlanId
+            ? "Incluído no pacote"
+            : "Aguardando conclusão"}
       </Badge>
     );
   }
@@ -307,17 +310,19 @@ function CheckoutForm({
   // Linhas reaproveitadas nas seções em aberto e no bloco "Recebidos".
   const appointmentRow = (appointment: CheckoutAppointment) => {
     const { payment } = appointment;
-    const Icon = appointment.clientPlanId
-      ? Package
-      : appointment.recurringAppointmentId
-        ? Repeat
-        : null;
+    const Icon = appointment.clubUsage
+      ? Crown
+      : appointment.clientPlanId
+        ? Package
+        : appointment.recurringAppointmentId
+          ? Repeat
+          : null;
     const when = `${appointment.service.name} às ${toTimeString(appointment.startAt, timeZone)}`;
     const canAhead = receivableAhead(appointment);
     // Avulso sem preço: o valor só nasce na conclusão (lançado depois).
     const noPrice =
       !payment &&
-      !appointment.clientPlanId &&
+      !hasNoCharge(appointment) &&
       appointment.service.price === null;
     return (
       <li key={appointment.id} className={row}>

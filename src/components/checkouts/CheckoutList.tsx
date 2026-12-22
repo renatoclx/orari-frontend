@@ -37,7 +37,13 @@ function CheckoutBadge({ checkout }: { checkout: CheckoutItem }) {
     case "paid":
       return <Badge variant="success">Paga</Badge>;
     case "package":
-      return <Badge variant="secondary">Incluído no pacote</Badge>;
+      return (
+        <Badge variant="secondary">
+          {checkout.appointments.some((item) => item.clubUsage)
+            ? "Clube"
+            : "Incluído no pacote"}
+        </Badge>
+      );
     case "awaiting":
       return <Badge variant="secondary">Aguardando conclusão</Badge>;
   }

@@ -60,8 +60,17 @@ export type AppointmentItem = {
     status: "PENDING" | "PAID" | "CANCELLED";
     deletedAt: string | null;
   } | null;
+  /** Pelo clube: não gera cobrança (API antiga: ausente). */
+  clubUsage?: AppointmentClub | null;
   /** Sessão de turma a que o agendamento pertence (nulo fora de turma). */
   classSession: AppointmentClassSession | null;
+};
+
+export type AppointmentClub = {
+  /** Quem liberou fora da regra; nulo quando gastou crédito. */
+  releasedById: string | null;
+  /** Crédito da falta já devolvido. */
+  returnedAt: string | null;
 };
 
 /** A sessão de turma, como vem no agendamento. */

@@ -4,7 +4,7 @@
  */
 export function pdfErrorMessage(status: number, apiMessage?: string): string {
   if (status === 401) return "Sua sessão expirou. Entre novamente.";
-  if (status === 403) return "Você não tem acesso às fichas de anamnese.";
+  if (status === 403) return "Você não tem acesso às fichas de atendimento.";
   if (status === 404) return "Ficha não encontrada.";
   return apiMessage || "Não foi possível gerar o PDF. Tente novamente.";
 }

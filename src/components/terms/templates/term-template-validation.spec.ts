@@ -46,7 +46,7 @@ describe("validateTermTemplateForm", () => {
 
   it("pede o título do termo", () => {
     expect(validateTermTemplateForm({ ...valid(), title: "" }).title).toBe(
-      "Informe o título do termo",
+      "Informe o título do documento",
     );
   });
 
@@ -56,7 +56,7 @@ describe("validateTermTemplateForm", () => {
       body: emptyTermDoc(),
       fields: [],
     });
-    expect(errors.body).toBe("Escreva o texto do termo");
+    expect(errors.body).toBe("Escreva o texto do documento");
   });
 
   it("pede o nome de cada campo", () => {

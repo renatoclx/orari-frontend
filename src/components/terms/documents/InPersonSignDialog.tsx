@@ -142,14 +142,14 @@ export function InPersonSignDialog({
           <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
             <Check className="size-12 text-success" aria-hidden="true" />
             <DialogTitle className="text-2xl">
-              Termo assinado. Obrigado!
+              Documento assinado. Obrigado!
             </DialogTitle>
             <DialogDescription className="sr-only">
               A assinatura foi registrada.
             </DialogDescription>
             <Button onClick={() => handleOpenChange(false)}>
               <ArrowLeft aria-hidden="true" />
-              Voltar ao termo
+              Voltar ao documento
             </Button>
           </div>
         ) : (
@@ -169,7 +169,7 @@ export function InPersonSignDialog({
                 <DialogTitle className="text-xl">{term.title}</DialogTitle>
                 <DialogDescription>
                   {step === "read"
-                    ? "Leia com atenção. Ao assinar, você concorda com este termo."
+                    ? "Leia com atenção. Ao assinar, você concorda com este documento."
                     : "Confirme seus dados"}
                 </DialogDescription>
               </DialogHeader>

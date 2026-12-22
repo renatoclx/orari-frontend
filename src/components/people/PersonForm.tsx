@@ -315,7 +315,7 @@ export function PersonForm({
                 />
               </FormField>
               {/* Dados profissionais (profissional e funcionário): o registro
-                  vai sob a assinatura nos termos; a comissão é só do ADMIN e
+                  vai sob a assinatura nos documentos; a comissão é só do ADMIN e
                   só no profissional. À vista, fora das seções recolhíveis. */}
               {hasProfessionalData && (
                 <section
@@ -343,7 +343,7 @@ export function PersonForm({
                       id="professionalRegistration-help"
                       className="text-xs text-muted-foreground"
                     >
-                      Aparece sob a assinatura nos termos.
+                      Aparece sob a assinatura nos documentos.
                     </p>
                   </FormField>
                   {/* Quem é o dono e atende desliga; religar vale dali em diante. */}

@@ -276,7 +276,7 @@ export function SendTermsForm({
         setWarning(result);
         return;
       }
-      toast.success("Termos enviados.");
+      toast.success("Documentos enviados.");
       router.push(
         result.documents.length === 1
           ? `/termos/${result.documents[0].id}`
@@ -371,8 +371,8 @@ export function SendTermsForm({
                   aria-hidden="true"
                 />
                 <p>
-                  Este cliente ainda não usa o app. O termo fica esperando até
-                  ele entrar.{" "}
+                  Este cliente ainda não usa o app. O documento fica esperando
+                  até ele entrar.{" "}
                   {canEditClients && (
                     <Link
                       href={appAccessHref}
@@ -445,7 +445,7 @@ export function SendTermsForm({
             <div className="space-y-2">
               <Label id="send-templates-label">
                 <span>
-                  Termos
+                  Documentos
                   <span className="ml-0.5 text-destructive" aria-hidden="true">
                     *
                   </span>
@@ -453,12 +453,12 @@ export function SendTermsForm({
               </Label>
               {templates.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Não há modelo de termo ativo.{" "}
+                  Não há modelo de documento ativo.{" "}
                   <Link
                     href="/termos/modelos"
                     className="font-medium text-primary hover:underline"
                   >
-                    Ver modelos de termo
+                    Ver modelos de documento
                   </Link>
                 </p>
               ) : (
@@ -474,7 +474,7 @@ export function SendTermsForm({
                         <TableHead className="w-10">
                           <span className="sr-only">Escolher</span>
                         </TableHead>
-                        <TableHead>Termo</TableHead>
+                        <TableHead>Documento</TableHead>
                         <TableHead className="w-40">Situação</TableHead>
                         <TableHead className="w-36">Ações</TableHead>
                       </TableRow>

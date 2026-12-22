@@ -36,11 +36,11 @@ describe("GET /termos/[id]/revocation", () => {
   });
 
   it("repassa o 409 em JSON", async () => {
-    getPdf.mockRejectedValue(new ApiError(409, "Este termo não foi revogado"));
+    getPdf.mockRejectedValue(new ApiError(409, "Este documento não foi revogado"));
     const response = await call(ID);
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({
-      message: "Este termo não foi revogado",
+      message: "Este documento não foi revogado",
     });
   });
 

@@ -141,11 +141,11 @@ describe("revokeAppTermAction", () => {
 
   it("repassa o 409", async () => {
     m.revoke.mockRejectedValue(
-      new ApiError(409, "Só um termo assinado pode ser revogado"),
+      new ApiError(409, "Só um documento assinado pode ser revogado"),
     );
     expect(await revokeAppTermAction(ID)).toEqual({
       ok: false,
-      message: "Só um termo assinado pode ser revogado",
+      message: "Só um documento assinado pode ser revogado",
     });
   });
 

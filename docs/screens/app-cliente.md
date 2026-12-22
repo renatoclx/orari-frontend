@@ -45,7 +45,7 @@ Barra de navegação embaixo, do app inteiro: **Início**, **Buscar** (marcada t
 - **Busca**, logo abaixo da saudação: "Encontre um estabelecimento", com cara de campo; leva à aba Buscar.
 - **Card do agendamento** (logo do local, nome, serviço, "Qui, 12/11 às 08:00, com profissional" no relógio da clínica): o **Próximo agendamento** (o mais próximo de todos os estabelecimentos; a seta leva a Agendamentos); sem nenhum marcado, o **Último agendamento** (sem os cancelados; tocar abre a página do local), com **Agendar de novo** numa linha própria. Sem agendamento nenhum, o card não aparece.
 - **Convite para os avisos** (com os avisos ligados no servidor), enquanto não estão ativados neste aparelho: "Receba lembretes dos seus horários", "Ative os avisos e saiba antes de cada agendamento." e **Ativar avisos** (ativado: "Avisos ativados. Você vai receber os lembretes dos seus horários."). No iPhone pelo Safari: "No iPhone, os avisos chegam pelo app instalado na tela de início." e **Ver como instalar** (leva a Avisos). O **X** fecha o convite neste aparelho; com os avisos bloqueados, não aparece.
-- Card **"Você tem N termos para assinar"** enquanto houver termos pendentes.
+- Card **"Você tem N documentos para assinar"** enquanto houver documentos pendentes.
 - Depois de agendar (`?agendado=1`): "Agendamento confirmado. Fique de olho nas notificações!"
 - **Dicas do app** (carrossel): quatro banners do Orari, sem fotos (gradiente na cor do app e um ícone), cada um levando à tela dele: Buscar, Avisos, Pacotes e Recorrências. Troca pelo arrasto ou pelos pontos, sem passar sozinho. Baixas o bastante para o Início caber numa tela do iPhone.
 - **Últimos acessos**: os locais da conta em linha, com o logo (ou as iniciais) num anel ciano e o nome embaixo. Primeiro os locais com agendamento marcado (o mais próximo antes), depois os demais, do último atendimento para o mais antigo; os sem agendamento no fim (cancelados não contam). Sempre aparecem três locais e meio, a pista de que a lista rola; tocar abre a página do estabelecimento. Sem nenhum: "Você ainda não tem estabelecimentos. Encontre um em Buscar ou peça o link de acesso ao seu estabelecimento."
@@ -82,7 +82,7 @@ Barra de navegação embaixo, do app inteiro: **Início**, **Buscar** (marcada t
   - **Meus dados** · Altere as informações do seu perfil → `/app/menu/dados`.
   - **Pacotes** · Acompanhe seus pacotes → `/app/menu/pacotes`.
   - **Recorrências** · Seus horários fixos e turmas → `/app/menu/recorrencias`.
-  - **Termos** · Documentos para assinar → `/app/menu/termos`, com o número de pendentes.
+  - **Documentos** · Documentos para assinar → `/app/menu/termos`, com o número de pendentes.
   - **Segurança** · Altere sua senha de acesso → `/app/menu/senha` (Senha atual, Senha nova e Confirmar; senha atual errada no campo; trocada: "Senha trocada. Os outros aparelhos saíram da sua conta.").
   - **Sair** · Só deste aparelho.
 - Telas abertas pelo Menu têm "‹ Menu" no topo.
@@ -120,10 +120,10 @@ Barra de navegação embaixo, do app inteiro: **Início**, **Buscar** (marcada t
 
 - Só para ver ("Para mudar, fale com o estabelecimento."). Cada uma: serviço, selo (**Turma**, **Pacote** ou **Horário fixo**), os dias e horários juntando os iguais ("Ter e Qui às 09:00"), profissional · estabelecimento e o período ("De … a …" ou "Desde …").
 
-### Termos (`/app/menu/termos`)
+### Documentos (`/app/menu/termos`)
 
 - Duas partes: **Para assinar** e **Assinados** (inclui os revogados). Os cancelados não aparecem.
-- Os termos continuam aqui mesmo que o estabelecimento feche o portal.
+- Os documentos continuam aqui mesmo que o estabelecimento feche o portal.
 - **Sua assinatura guardada**: a imagem e o botão **Apagar assinatura**, com confirmação. Só aparece quando existe uma assinatura guardada.
 - **Detalhe** (`/app/menu/termos/<id>`):
   - O texto completo e os itens de marcar, que vêm desmarcados.
@@ -131,10 +131,10 @@ Barra de navegação embaixo, do app inteiro: **Início**, **Buscar** (marcada t
   - Com assinatura guardada, aparece **Usar a mesma assinatura** ou **Assinar de novo**.
   - Depois de assinar:
     - "Gerando documento…", que se atualiza sozinho.
-    - Em seguida, **Baixar documento** e **Revogar**. Revogar não pede motivo: a confirmação diz "A empresa verá que você revogou e o termo deixa de valer."
-  - Termo revogado: "Revogado por você em …", com Baixar documento e **Baixar comprovante de revogação**.
-  - Termo cancelado: "Este termo foi cancelado pela empresa.", sem ações.
-- O aviso "Novo termo para assinar" chega na caixa de Avisos e abre o termo.
+    - Em seguida, **Baixar documento** e **Revogar**. Revogar não pede motivo: a confirmação diz "A empresa verá que você revogou e o documento deixa de valer."
+  - Documento revogado: "Revogado por você em …", com Baixar documento e **Baixar comprovante de revogação**.
+  - Documento cancelado: "Este documento foi cancelado pela empresa.", sem ações.
+- O aviso "Novo documento para assinar" chega na caixa de Avisos e abre o documento.
 
 ### Agendar (`/app/local/<subdomínio>/agendar`)
 

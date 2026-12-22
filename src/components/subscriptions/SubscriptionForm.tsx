@@ -265,7 +265,7 @@ export function SubscriptionForm({
               }`}
             >
               <span>
-                Adicional de anamnese
+                Adicional de fichas de atendimento
                 <span className="block text-xs text-muted-foreground">
                   {clinical
                     ? "Já incluída no Clinical."
@@ -276,7 +276,7 @@ export function SubscriptionForm({
                 checked={values.anamnesisAddon}
                 disabled={clinical}
                 onCheckedChange={(checked) => set("anamnesisAddon", checked)}
-                aria-label="Adicional de anamnese"
+                aria-label="Adicional de fichas de atendimento"
               />
             </label>
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-muted px-3 py-2 text-sm">

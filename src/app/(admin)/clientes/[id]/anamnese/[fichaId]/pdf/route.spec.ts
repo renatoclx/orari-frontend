@@ -37,7 +37,7 @@ describe("GET /clientes/[id]/anamnese/[fichaId]/pdf", () => {
     expect(response.headers.get("content-type")).toBe("application/pdf");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("content-disposition")).toBe(
-      'inline; filename="ficha-anamnese.pdf"',
+      'inline; filename="ficha-atendimento.pdf"',
     );
     expect(await response.text()).toBe("%PDF-1.7");
   });

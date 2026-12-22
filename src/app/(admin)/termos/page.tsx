@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TermsListPage } from "@/components/terms/documents/TermsListPage";
 
 export const metadata: Metadata = {
-  title: "Termos enviados | Orari",
+  title: "Documentos a assinar | Orari",
 };
 
 export default async function TermsPage({

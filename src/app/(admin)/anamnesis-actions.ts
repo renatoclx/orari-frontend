@@ -37,7 +37,7 @@ export async function createEntryAction(
   if (!anamnesisAccess(user).canAccess) {
     return {
       ok: false,
-      message: "Você não tem acesso às fichas de anamnese.",
+      message: "Você não tem acesso às fichas de atendimento.",
     };
   }
   // Ids vêm do navegador: fora do formato, nem chegam à API nem ao revalidatePath.
@@ -75,7 +75,7 @@ export async function createAnamnesisAction(
   if (!anamnesisAccess(user).canAccess) {
     return {
       ok: false,
-      message: "Você não tem acesso às fichas de anamnese.",
+      message: "Você não tem acesso às fichas de atendimento.",
     };
   }
 
@@ -106,7 +106,7 @@ export async function listClientAnamnesesAction(
   if (!anamnesisAccess(user).canAccess) {
     return {
       ok: false,
-      message: "Você não tem acesso às fichas de anamnese.",
+      message: "Você não tem acesso às fichas de atendimento.",
     };
   }
 
@@ -133,7 +133,7 @@ export async function uploadAnamnesisImageAction(
   if (!anamnesisAccess(user).canAccess) {
     return {
       ok: false,
-      message: "Você não tem acesso às fichas de anamnese.",
+      message: "Você não tem acesso às fichas de atendimento.",
     };
   }
 

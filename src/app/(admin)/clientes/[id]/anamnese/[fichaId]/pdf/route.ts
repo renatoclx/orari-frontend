@@ -35,7 +35,7 @@ export async function GET(
       headers: {
         "Content-Type": contentType,
         // Nome genérico: cabeçalhos e logs não levam dado pessoal.
-        "Content-Disposition": 'inline; filename="ficha-anamnese.pdf"',
+        "Content-Disposition": 'inline; filename="ficha-atendimento.pdf"',
         ...NO_STORE,
       },
     });

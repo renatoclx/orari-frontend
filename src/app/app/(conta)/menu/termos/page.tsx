@@ -9,7 +9,7 @@ import {
   listClientTerms,
 } from "@/services/app-term.service";
 
-export const metadata: Metadata = { title: "Termos" };
+export const metadata: Metadata = { title: "Documentos" };
 
 /** Menu → Termos (screens/app-cliente.md): os termos dos locais, a assinar e assinados. */
 export default async function AppTermsPage() {
@@ -23,7 +23,7 @@ export default async function AppTermsPage() {
   return (
     <>
       <MenuSubpageHeader
-        title="Termos"
+        title="Documentos"
         description="Os documentos que os estabelecimentos enviaram para você."
       />
       <AppTermList terms={terms} />

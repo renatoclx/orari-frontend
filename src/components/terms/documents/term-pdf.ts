@@ -10,7 +10,7 @@ const downloading = new Set<string>();
  * ainda está sendo gerado, a API responde 409 e a mensagem vai para o aviso.
  */
 export const downloadTermPdf = (termId: string) =>
-  download(termId, "pdf", "termo.pdf");
+  download(termId, "pdf", "documento.pdf");
 
 /** Comprovante de revogação: o mesmo mecanismo, outro Route Handler. */
 export const downloadTermRevocationPdf = (termId: string) =>

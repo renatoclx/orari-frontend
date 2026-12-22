@@ -92,10 +92,10 @@ export function TermDetailActions({
     startTransition(async () => {
       const result = await signAsProfessionalAction(term.id);
       if (result.ok) {
-        toast.success("Termo assinado.");
+        toast.success("Documento assinado.");
         router.refresh();
       } else {
-        toast.error("Não foi possível assinar o termo.", {
+        toast.error("Não foi possível assinar o documento.", {
           description: result.message,
         });
       }
@@ -160,7 +160,7 @@ export function TermDetailActions({
       {canRemove && canCancelTerm(term.status) && (
         <Button variant="outline" onClick={() => setReason("cancel")}>
           <Ban aria-hidden="true" />
-          Cancelar termo
+          Cancelar documento
         </Button>
       )}
       {canRemove && canRevokeTerm(term.status) && (

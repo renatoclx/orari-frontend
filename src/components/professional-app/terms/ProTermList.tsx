@@ -11,7 +11,7 @@ export function ProTermList({ items }: { items: AppTermItem[] }) {
   if (items.length === 0) {
     return (
       <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
-        Nenhum termo para assinar.
+        Nenhum documento para assinar.
       </p>
     );
   }

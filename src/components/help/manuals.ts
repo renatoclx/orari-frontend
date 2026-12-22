@@ -18,7 +18,7 @@ export const MANUALS: Manual[] = [
     file: "/manuais/manual-administrador.pdf",
   },
   {
-    title: "Manual da Anamnese",
+    title: "Manual das Fichas de atendimento",
     description:
       "Modelos de ficha, primeira ficha, acompanhamentos, impressão e auditoria.",
     file: "/manuais/manual-anamnese.pdf",

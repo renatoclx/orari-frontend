@@ -12,7 +12,7 @@ describe("isMissingSignatureMessage", () => {
   });
 
   it("outros erros não abrem o cadastro da assinatura", () => {
-    expect(isMissingSignatureMessage("Este termo foi cancelado")).toBe(false);
+    expect(isMissingSignatureMessage("Este documento foi cancelado")).toBe(false);
     expect(isMissingSignatureMessage("")).toBe(false);
   });
 });

@@ -87,14 +87,14 @@ describe("caixa da seção", () => {
   });
 
   it("marca só as colunas aplicáveis e não mexe nas outras seções", () => {
-    const next = toggleGroup(emptyMatrix(), group("Anamnese"), true);
+    const next = toggleGroup(emptyMatrix(), group("Fichas de atendimento"), true);
     expect(next["anamnesis-audit"]).toEqual({
       view: true,
       edit: false,
       create: false,
       remove: false,
     });
-    expect(groupState(next, group("Anamnese"))).toBe("all");
+    expect(groupState(next, group("Fichas de atendimento"))).toBe("all");
     expect(next.clients.view).toBe(false);
   });
 
@@ -203,7 +203,7 @@ describe("modelos de plano", () => {
     expect(template("plus").matrix["term-templates"]).toEqual(NONE);
     expect(template("essential").matrix["term-templates"]).toEqual(NONE);
     expect(
-      ACCESS_GROUPS.find((group) => group.label === "Termos")?.features.map(
+      ACCESS_GROUPS.find((group) => group.label === "Documentos")?.features.map(
         (feature) => feature.key,
       ),
     ).toEqual(["term-templates", "terms"]);

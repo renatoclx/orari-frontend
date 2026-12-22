@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
     body: [
       "- Do cadastro: nome do negócio, CPF ou CNPJ, nome, e-mail, celular e senha (guardada só como hash, nunca em texto).",
       "- Do uso: registros de acesso (data, hora e IP), exigidos pelo Marco Civil da Internet, e registros de auditoria de ações sensíveis.",
-      "- Dados que o negócio cadastra: clientes, agendamentos, pagamentos e, quando o negócio usa, fichas de anamnese (dados de saúde, sensíveis pela LGPD).",
+      "- Dados que o negócio cadastra: clientes, agendamentos, pagamentos e, quando o negócio usa, fichas de atendimento (dados de saúde, sensíveis pela LGPD).",
       "- Do app do cliente: nome, celular e o que o cliente informa ao agendar.",
     ],
   },
@@ -54,7 +54,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Segurança",
     body: [
-      "Conexão protegida (HTTPS), senhas com hash, acesso aos dados limitado por empresa e por perfil, fichas de anamnese criptografadas, registro de quem acessa dados de saúde e cópias de segurança diárias.",
+      "Conexão protegida (HTTPS), senhas com hash, acesso aos dados limitado por empresa e por perfil, fichas de atendimento criptografadas, registro de quem acessa dados de saúde e cópias de segurança diárias.",
     ],
   },
   {

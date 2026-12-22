@@ -9,7 +9,7 @@ import { getAppSessionKind } from "@/services/app-session";
 import { canAccess } from "@/utils/access";
 import type { AppTermDetail } from "@/types/app-term";
 
-export const metadata: Metadata = { title: "Termo" };
+export const metadata: Metadata = { title: "Documento" };
 
 /** Termo do profissional no app: ler e assinar. */
 export default async function AppProTermPage({

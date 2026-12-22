@@ -181,7 +181,7 @@ export function CompanySettingsForm({
           <div>
             <h2 className="font-semibold">Endereço</h2>
             <p className="text-sm text-muted-foreground">
-              Aparece nos termos e no rodapé dos documentos.
+              Aparece nos documentos para assinar e no rodapé dos PDFs.
             </p>
           </div>
           {editingAddress ? (

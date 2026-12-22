@@ -99,11 +99,13 @@ export async function ProfessionalMenu({
             <Link href="/app/termos" className={rowClass}>
               <FileSignature className="size-6 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 space-y-0.5">
-                <span className="block font-medium">Termos para assinar</span>
+                <span className="block font-medium">
+                  Documentos para assinar
+                </span>
                 <span className="block text-sm text-muted-foreground">
                   {pendingTerms > 0
                     ? `${termsCount(pendingTerms)} esperando você`
-                    : "Nenhum termo esperando"}
+                    : "Nenhum documento esperando"}
                 </span>
               </span>
               {pendingTerms > 0 && (

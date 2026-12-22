@@ -50,12 +50,12 @@ export function ProTermDetail({
     return (
       <>
         <MenuSubpageHeader
-          title="Termo"
+          title="Documento"
           backHref="/app/termos"
-          backLabel="Termos"
+          backLabel="Documentos"
         />
         <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
-          Este termo foi cancelado pela empresa.
+          Este documento foi cancelado pela empresa.
         </p>
       </>
     );
@@ -65,7 +65,7 @@ export function ProTermDetail({
     startTransition(async () => {
       const result = await signProTermAction(term.id);
       if (result.ok) {
-        toast.success("Termo assinado.");
+        toast.success("Documento assinado.");
         // O termo assinado sai da lista de pendentes: volta a ela.
         router.replace("/app/termos");
         return;
@@ -98,7 +98,7 @@ export function ProTermDetail({
         title={term.title}
         description={term.clientName}
         backHref="/app/termos"
-        backLabel="Termos"
+        backLabel="Documentos"
       />
       <div>
         <Badge variant={badge.variant}>{badge.label}</Badge>

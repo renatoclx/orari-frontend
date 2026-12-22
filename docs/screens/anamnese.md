@@ -1,4 +1,6 @@
-# Anamnese
+# Fichas de atendimento
+
+> **Nome na tela:** "Fichas de atendimento" (antes "Anamnese"). No código, nas rotas (`/anamnese`) e na API (`anamnesis`), o nome técnico continua.
 
 > Ficha de saúde do cliente. É dado **sensível** (LGPD): o acesso é restrito, o backend criptografa as respostas e audita toda ação. Módulo implementado (etapas A a E: menu, modelos, fichas do cliente, PDF e auditoria). Plano original: `prompts/anamnese-frontend.md`.
 
@@ -11,9 +13,9 @@
 
 ## Menu (etapa A)
 
-- Grupo **Anamnese** na barra lateral, depois de Financeiro, para o **ADMIN**: **Fichas preenchidas** (`/anamnese/fichas`), **Modelos de ficha** (`/anamnese/modelos`) e **Auditoria** (`/anamnese/auditoria`).
+- Grupo **Fichas de atendimento** na barra lateral, depois de Financeiro, para o **ADMIN**: **Fichas preenchidas** (`/anamnese/fichas`), **Modelos de ficha** (`/anamnese/modelos`) e **Auditoria** (`/anamnese/auditoria`).
 - O **profissional vinculado** (que acessa fichas, mas não modelos nem auditoria) vê só o item **Fichas preenchidas**, direto no menu, sem grupo.
-- As fichas de um cliente também ficam na aba "Anamnese" da página dele.
+- As fichas de um cliente também ficam na aba "Fichas de atendimento" da página dele.
 
 ## Modelos de ficha (etapa B, só ADMIN)
 
@@ -62,11 +64,11 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 - **Validação:** o estado aberto/fechado fica no `TemplateForm` (só em memória). Ao enviar com erro, as perguntas com erro abrem sozinhas e o foco vai ao primeiro campo inválido; recolhida, a linha mostra "Revise esta pergunta".
 - Os campos de uma pergunta recolhida saem do DOM, mas os valores continuam no estado do formulário, então nada se perde ao recolher.
 
-## Fichas do cliente (aba "Anamnese")
+## Fichas do cliente (aba "Fichas de atendimento")
 
 > Etapa C entregue: **lista**, **ficha completa**, **acompanhamento** e **nova ficha**.
 
-- A aba **Anamnese** fica na página do cliente (`/clientes/[id]?aba=anamnese`), depois de Pagamentos. Só aparece para quem tem acesso (ADMIN ou usuário vinculado a profissional, `anamnesisAccess`); sem acesso, `?aba=anamnese` cai em Agendamentos e a ficha nem é buscada.
+- A aba **Fichas de atendimento** fica na página do cliente (`/clientes/[id]?aba=anamnese`), depois de Pagamentos. Só aparece para quem tem acesso (ADMIN ou usuário vinculado a profissional, `anamnesisAccess`); sem acesso, `?aba=anamnese` cai em Agendamentos e a ficha nem é buscada.
 - Lista (`GET /anamnesis?clientId=`): Modelo, Versão em que a ficha nasceu, Acompanhamentos e Última consulta. "Acompanhamentos" é `entriesCount - 1`, porque a API conta também o registro inicial.
 - **Datas de consulta** chegam como data pura (`…T00:00:00.000Z`) e são exibidas em **UTC** (`formatDateOnly`); no fuso local apareceria o dia anterior.
 
@@ -82,7 +84,7 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 - **Agendamento vinculado:** cada acompanhamento mostra qual agendamento é ("Massagem · 21/01/2027 às 14:30 · com Carol"). A API devolve só o `appointmentId`, então a página busca cada agendamento (`getAppointment`, sem repetir ids). Se um não puder ser lido, aparece "Agendamento indisponível", sem quebrar a página.
 - Sem botões de editar ou excluir: a ficha e os acompanhamentos são imutáveis.
 - **Atualizar ficha:** quando o modelo tem versão mais nova que a da ficha (modelo ativo, cliente ativo e sem ficha dessa versão), um aviso abaixo do cabeçalho diz "Há uma versão mais nova deste modelo (versão N)" e traz o botão **Atualizar ficha** (`RefreshCw`). Ele abre a Nova ficha com o cliente, o modelo e as respostas preenchidos (`?de={fichaId}`); a ficha antiga fica guardada, com o histórico.
-- **Ficha substituída** (atualizada para uma versão nova): aviso "Esta ficha foi atualizada para a versão N e fica só para consulta…" com **Abrir ficha atual** (`ArrowRight`); somem Novo acompanhamento e Atualizar ficha, e a página de acompanhamento dela é 404. A ficha atual mostra "Versão anterior: versão N" abaixo do título, com link. As listas do cliente (aba Anamnese e dialog) mostram só as fichas atuais: o corte vem da API (`replacedBy` e `previous` na ficha).
+- **Ficha substituída** (atualizada para uma versão nova): aviso "Esta ficha foi atualizada para a versão N e fica só para consulta…" com **Abrir ficha atual** (`ArrowRight`); somem Novo acompanhamento e Atualizar ficha, e a página de acompanhamento dela é 404. A ficha atual mostra "Versão anterior: versão N" abaixo do título, com link. As listas do cliente (aba Fichas de atendimento e dialog) mostram só as fichas atuais: o corte vem da API (`replacedBy` e `previous` na ficha).
 
 ### Mapa de aplicação
 
@@ -109,13 +111,13 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 
 ### Fichas preenchidas (`/anamnese/fichas`)
 
-- Tela de entrada das fichas, no menu **Anamnese** (o ADMIN a vê no grupo; o **profissional vinculado**, que só tem esse item, o vê direto). Lista os **clientes que já têm ficha**: Cliente, quantidade de **Fichas**, **Status** (ativo ou inativo, que continua legível) e a ação de ver as fichas. Tem busca por nome (sem acento nem maiúscula) e paginação; o botão **Nova ficha** fica no topo.
+- Tela de entrada das fichas, no menu **Fichas de atendimento** (o ADMIN a vê no grupo; o **profissional vinculado**, que só tem esse item, o vê direto). Lista os **clientes que já têm ficha**: Cliente, quantidade de **Fichas**, **Status** (ativo ou inativo, que continua legível) e a ação de ver as fichas. Tem busca por nome (sem acento nem maiúscula) e paginação; o botão **Nova ficha** fica no topo.
 - **Destaque técnico:** a API não tem listagem geral de fichas (`GET /anamnesis` exige o cliente). A tabela usa `GET /anamnesis/clients`, que devolve nome e contagem numa chamada só e grava **uma** auditoria; contar cliente a cliente geraria uma auditoria por linha só de abrir a tela.
 - **Dialog "Fichas de {cliente}":** abre pela ação da linha e busca as fichas do cliente só nesse momento (Server Action). Mostra modelo, versão, acompanhamentos e última consulta, com **Abrir** em cada uma (é na ficha aberta que se usa **Novo acompanhamento**; a ficha preenchida não é editada). O botão **Nova ficha** (cliente ativo) leva ao formulário com o cliente já escolhido.
 
 ### Nova ficha (`/anamnese/fichas/nova`)
 
-- **Duas entradas, uma tela:** o botão **Nova ficha** da tela **Fichas preenchidas** (e do dialog dela), em que se escolhe o cliente, e o botão **Nova ficha** da aba Anamnese do cliente (some com cliente inativo), que chega com o cliente já escolhido (`?clienteId=`, só o id na URL). Assim ninguém precisa abrir o cliente, a aba e só então lançar a ficha.
+- **Duas entradas, uma tela:** o botão **Nova ficha** da tela **Fichas preenchidas** (e do dialog dela), em que se escolhe o cliente, e o botão **Nova ficha** da aba Fichas de atendimento do cliente (some com cliente inativo), que chega com o cliente já escolhido (`?clienteId=`, só o id na URL). Assim ninguém precisa abrir o cliente, a aba e só então lançar a ficha.
 - **Cliente:** seletor com busca no servidor (`useClientSearch`, os mesmos clientes ativos do agendamento). Escolher leva à mesma página com o cliente na URL; `?clienteId=` inválido é 404 e cliente inativo mostra o aviso.
 - **Modelo:** só os modelos **ativos** cuja **versão atual** o cliente ainda não tem (uma ficha por cliente e por versão do modelo). Com um só, já vem escolhido. Sem nenhum disponível, a tela explica o motivo: **o cliente já tem ficha da versão atual de todos os modelos ativos** (com o caminho para abrir a ficha e usar Novo acompanhamento e o botão "Ver fichas do cliente") ou **não há modelo ativo** na empresa (o ADMIN ganha o link para os Modelos). **Trocar o modelo descarta as respostas digitadas**, porque as perguntas mudam.
 - **Data da consulta:** hoje no fuso da empresa; pode ser passada, nunca futura (`validateConsultationDate`, compartilhada com o acompanhamento).
@@ -133,7 +135,7 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 
 ### Atalho a partir do agendamento
 
-- **Atalho:** o dialog de detalhes do agendamento (agenda, histórico do cliente e financeiro) tem o botão **Anamnese**, que abre a aba de fichas do cliente. Só aparece para quem tem acesso; o acesso chega por um contexto (`AnamnesisAccessProvider`, no `AdminShell`), sem repassar prop pelas três telas.
+- **Atalho:** o dialog de detalhes do agendamento (agenda, histórico do cliente e financeiro) tem o botão **Fichas de atendimento**, que abre a aba de fichas do cliente. Só aparece para quem tem acesso; o acesso chega por um contexto (`AnamnesisAccessProvider`, no `AdminShell`), sem repassar prop pelas três telas.
 
 ## Auditoria (`/anamnese/auditoria`, só ADMIN)
 
@@ -148,7 +150,7 @@ Rotas: `/anamnese/modelos` (lista), `/anamnese/modelos/novo` e `/anamnese/modelo
 > Destaque técnico: estas regras protegem o dado de saúde e não podem ser quebradas por conveniência.
 
 - **Nada de dado de saúde** em `localStorage`, `sessionStorage`, cookies, URL (query ou caminho), logs ou mensagens de erro. Ids de ficha e de cliente na URL são aceitáveis; respostas e evolução, não.
-- **Sem cache:** as chamadas de anamnese usam `cache: "no-store"` (o `apiFetch` já faz isso) e as páginas são dinâmicas; nada de `"use cache"` nem ISR nessas rotas.
+- **Sem cache:** as chamadas de fichas de atendimento usam `cache: "no-store"` (o `apiFetch` já faz isso) e as páginas são dinâmicas; nada de `"use cache"` nem ISR nessas rotas.
 - **Rascunho só em memória:** ao sair da tela, o que foi digitado é descartado.
 - **Erros:** mostram o texto da API (já em português), nunca o conteúdo da ficha.
 - **Ids de fora não entram crus na API:** os ids da URL e das Server Actions são conferidos como UUID (`lib/uuid.ts`, `isUuid`) antes de qualquer chamada: nas páginas, fora do formato é 404 (e não erro do servidor); nas actions, "Pedido inválido."; nos services, o id também passa por `encodeURIComponent`. Assim um caminho forjado (`..%2F..%2Fusers`) não vira outra rota da API nem outro `revalidatePath`.

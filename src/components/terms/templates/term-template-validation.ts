@@ -72,8 +72,8 @@ export function validateTermTemplateForm(
 ): TermTemplateFormErrors {
   const errors: TermTemplateFormErrors = {};
   if (!values.name.trim()) errors.name = "Informe o nome do modelo";
-  if (!values.title.trim()) errors.title = "Informe o título do termo";
-  if (!hasContent(values.body)) errors.body = "Escreva o texto do termo";
+  if (!values.title.trim()) errors.title = "Informe o título do documento";
+  if (!hasContent(values.body)) errors.body = "Escreva o texto do documento";
   const fields = fieldsError(values.fields, values.body);
   if (fields) errors.fields = fields;
   if (values.checkItems.some((item) => !item.label.trim())) {

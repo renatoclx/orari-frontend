@@ -40,7 +40,7 @@ export async function TermDetailPage({ id }: { id: string }) {
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
-          Termos enviados
+          Documentos a assinar
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{term.title}</h1>

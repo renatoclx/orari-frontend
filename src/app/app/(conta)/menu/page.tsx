@@ -60,7 +60,7 @@ const ITEMS: {
   {
     href: "/app/menu/termos",
     icon: ScrollText,
-    title: "Termos",
+    title: "Documentos",
     detail: "Ler e assinar os documentos dos locais",
   },
   {

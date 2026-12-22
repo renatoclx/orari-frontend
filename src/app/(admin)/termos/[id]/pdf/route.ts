@@ -18,7 +18,7 @@ export async function GET(
   const { id } = await params;
   if (!isUuid(id)) {
     return Response.json(
-      { message: "Termo não encontrado." },
+      { message: "Documento não encontrado." },
       { status: 404, headers: NO_STORE },
     );
   }
@@ -29,7 +29,7 @@ export async function GET(
       headers: {
         "Content-Type": contentType,
         // Nome genérico: cabeçalhos e logs não levam dado pessoal.
-        "Content-Disposition": 'inline; filename="termo.pdf"',
+        "Content-Disposition": 'inline; filename="documento.pdf"',
         ...NO_STORE,
       },
     });

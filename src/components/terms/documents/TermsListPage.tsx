@@ -48,7 +48,7 @@ export async function TermsListPage({ searchParams }: TermsListPageProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Termos enviados</h1>
+      <h1 className="text-2xl font-semibold">Documentos a assinar</h1>
       <TermsToolbar
         filters={filters}
         initialClients={initialClients.items.map((item) => ({

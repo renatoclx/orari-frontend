@@ -79,7 +79,9 @@ export async function applyPlanAccessAction(
   if (!template) return { ok: false, message: "Plano sem modelo de acesso." };
 
   const { matrix, limits } = applyTemplate(template);
-  const anamnesis = ACCESS_GROUPS.find((group) => group.label === "Anamnese");
+  const anamnesis = ACCESS_GROUPS.find(
+    (group) => group.label === "Fichas de atendimento",
+  );
   const finalMatrix =
     anamnesisAddon && anamnesis
       ? toggleGroup(matrix, anamnesis.features, true)

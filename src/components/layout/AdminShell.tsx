@@ -7,6 +7,7 @@ import { ActionBar } from "@/components/layout/ActionBar";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { WelcomeToast } from "@/components/layout/WelcomeToast";
+import { panelSegment } from "@/components/layout/panel-segment";
 import { SIDEBAR_COOKIE } from "@/components/layout/sidebar-cookie";
 import { SubscriptionBanner } from "@/components/layout/SubscriptionBanner";
 import type { SubscriptionNotice } from "@/components/layout/subscription-notice";
@@ -43,6 +44,8 @@ export function AdminShell({
   const canAccessRecords =
     anamnesisAccess(user).canAccess && canAccess(user.access, "anamnesis");
 
+  const segment = panelSegment(user.company.segment);
+
   return (
     <AccessProvider access={user.access}>
       <AnamnesisAccessProvider canAccess={canAccessRecords}>
@@ -53,12 +56,17 @@ export function AdminShell({
         >
           Pular para o conteúdo
         </a>
-        <div className="flex h-dvh overflow-hidden bg-background text-foreground">
+        {/* data-segment: as cores do painel (segments.css), já no HTML do servidor. */}
+        <div
+          data-segment={segment}
+          className="flex h-dvh overflow-hidden bg-background text-foreground"
+        >
           <Sidebar
             isSuperAdmin={user.type === "SUPER_ADMIN"}
             isAdmin={anamnesisAccess(user).isAdmin}
             canAccessAnamnesis={canAccessRecords}
             access={user.access}
+            segment={segment}
             collapsed={collapsed}
             onToggleCollapsed={toggleCollapsed}
             mobileOpen={mobileOpen}
@@ -66,7 +74,11 @@ export function AdminShell({
           />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <Header user={user} onOpenMobile={() => setMobileOpen(true)} />
+            <Header
+              user={user}
+              segment={segment}
+              onOpenMobile={() => setMobileOpen(true)}
+            />
             {notice && <SubscriptionBanner notice={notice} />}
             {/* A página não rola: cada componente cuida da própria rolagem. */}
             <main

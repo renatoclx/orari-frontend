@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AttentionPanel } from "@/components/platform-dashboard/AttentionPanel";
 import { MonthlyBarsChart } from "@/components/platform-dashboard/MonthlyBarsChart";
 import { PlatformKpis } from "@/components/platform-dashboard/PlatformKpis";
-import { RevenueByPlan } from "@/components/platform-dashboard/RevenueByPlan";
+import { RevenueBySegment } from "@/components/platform-dashboard/RevenueBySegment";
 import { StatusBreakdown } from "@/components/platform-dashboard/StatusBreakdown";
 import { UsageTable } from "@/components/platform-dashboard/UsageTable";
 import { getCurrentUser } from "@/services/auth.service";
@@ -74,7 +74,7 @@ export async function PlatformDashboardPage() {
               unit="money"
             />
           </div>
-          <RevenueByPlan data={data} />
+          <RevenueBySegment data={data} />
           <StatusBreakdown data={data} />
         </div>
       </Group>

@@ -12,7 +12,7 @@ import {
 import { FormField } from "@/components/shared/FormField";
 import { Hint } from "@/components/shared/Hint";
 import { MaskedInput } from "@/components/shared/MaskedInput";
-import { PLANS } from "@/components/subscriptions/subscription-catalog";
+import { SEGMENTS } from "@/components/subscriptions/subscription-catalog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -23,25 +23,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SubscriptionPlan } from "@/types/subscription";
+import type { CompanySegment } from "@/types/company-segment";
 import { formatPrice } from "@/utils/format";
 import { maskCpfOrCnpj, maskPhone } from "@/utils/masks";
 
-// Uma linha sobre cada plano: os profissionais inclusos e a frase da landing
-// (PLANOS e LINHAS do landing-page/index.html). Mudou lá, muda aqui.
-const PLAN_SUMMARY: Record<SubscriptionPlan, string> = {
-  ESSENTIAL: "2 profissionais. Para autônomos e pequenos negócios.",
-  PLUS: "5 profissionais. Para equipes em crescimento, como salões e barbearias.",
-  CLINICAL:
-    "7 profissionais. Para clínicas, estúdios de Pilates e atendimentos recorrentes.",
+// Uma linha sobre cada segmento: a equipe inclusa e para quem é (os cartões de
+// preço da landing). Mudou lá, muda aqui.
+const SEGMENT_SUMMARY: Record<CompanySegment, string> = {
+  ESSENTIAL: "1 profissional. Para quem trabalha por conta própria.",
+  BARBER: "5 profissionais. Para barbearias com equipe.",
+  SALON: "5 profissionais. Para salões de beleza com equipe.",
+  CLINICAL: "7 profissionais. Para clínicas, estética e estúdios.",
 };
 
 /**
- * Cadastro sozinho (screens/cadastro.md): o negócio, quem administra, o plano
- * do teste e o aceite dos termos. Valida na tela e de novo no servidor; com
+ * Cadastro sozinho (screens/cadastro.md): o negócio, quem administra, o
+ * segmento e o aceite dos termos. Valida na tela e de novo no servidor; com
  * sucesso, a Server Action entra no sistema.
  */
-export function SignupForm({ initialPlan }: { initialPlan: SubscriptionPlan }) {
+export function SignupForm({
+  initialSegment,
+}: {
+  initialSegment: CompanySegment | "";
+}) {
   const [values, setValues] = useState<SignupValues>({
     companyName: "",
     document: "",
@@ -50,7 +54,7 @@ export function SignupForm({ initialPlan }: { initialPlan: SubscriptionPlan }) {
     phone: "",
     password: "",
     passwordConfirmation: "",
-    plan: initialPlan,
+    segment: initialSegment,
     acceptTerms: false,
   });
   const [errors, setErrors] = useState<SignupErrors>({});
@@ -95,28 +99,39 @@ export function SignupForm({ initialPlan }: { initialPlan: SubscriptionPlan }) {
         </p>
       )}
 
-      {/* Plano num select (nome e preço) para o formulário não crescer; o
+      {/* Segmento num select (nome e preço) para o formulário não crescer; o
           resumo do escolhido fica embaixo. Vem da landing pelo ?segmento=. */}
-      <FormField id="signup-plan" label="Plano do teste" required>
+      <FormField
+        id="signup-segment"
+        label="Segmento"
+        required
+        error={errors.segment}
+      >
         <Select
-          value={values.plan}
-          onValueChange={(plan) => set("plan", plan as SubscriptionPlan)}
+          value={values.segment}
+          onValueChange={(segment) => set("segment", segment as CompanySegment)}
         >
-          <SelectTrigger id="signup-plan" className="w-full">
-            <SelectValue />
+          <SelectTrigger
+            id="signup-segment"
+            className="w-full"
+            aria-invalid={errors.segment ? true : undefined}
+          >
+            <SelectValue placeholder="Escolha o seu segmento" />
           </SelectTrigger>
           <SelectContent>
-            {PLANS.map((plan) => (
-              <SelectItem key={plan.key} value={plan.key}>
-                {plan.label} · {formatPrice(plan.monthly)}/mês
+            {SEGMENTS.map((segment) => (
+              <SelectItem key={segment.key} value={segment.key}>
+                {segment.label} · {formatPrice(segment.monthly)}/mês
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </FormField>
-      <p className="-mt-2 text-xs text-muted-foreground">
-        {PLAN_SUMMARY[values.plan]}
-      </p>
+      {values.segment && (
+        <p className="-mt-2 text-xs text-muted-foreground">
+          {SEGMENT_SUMMARY[values.segment]}
+        </p>
+      )}
 
       {/* Campos curtos em pares (no celular, um embaixo do outro): o formulário
           cabe na tela sem rolar em monitores comuns. */}

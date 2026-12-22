@@ -1,13 +1,12 @@
+import type { CompanySegment } from "@/types/company-segment";
 import type {
   BillingCycle,
   Subscription,
   SubscriptionInput,
-  SubscriptionPlan,
 } from "@/types/subscription";
 
 /** O que o formulário guarda: texto como digitado; o valor em centavos (dígitos). */
 export type SubscriptionFormValues = {
-  plan: SubscriptionPlan;
   cycle: BillingCycle;
   extraProfessionals: string;
   anamnesisAddon: boolean;
@@ -39,21 +38,21 @@ function isoInDays(days: number, from = new Date()): string {
 }
 
 /**
- * Valores iniciais: os da assinatura ou, sem ela, o Essencial mensal em teste
+ * Valores iniciais: os da assinatura ou, sem ela, o mensal do segmento em teste
  * de 20 dias contando hoje (o último dia é hoje + 19).
  */
 export function initialSubscriptionValues(
   subscription: Subscription | null,
-  suggestedCents: (plan: SubscriptionPlan, cycle: BillingCycle) => number,
+  segment: CompanySegment,
+  suggestedCents: (cycle: BillingCycle) => number,
   today = new Date(),
 ): SubscriptionFormValues {
   if (!subscription) {
     return {
-      plan: "ESSENTIAL",
       cycle: "MONTHLY",
       extraProfessionals: "0",
       anamnesisAddon: false,
-      priceCents: String(suggestedCents("ESSENTIAL", "MONTHLY")),
+      priceCents: String(suggestedCents("MONTHLY")),
       discountPercent: "",
       discountUntil: "",
       trialEndsAt: isoInDays(TRIAL_DAYS - 1, today),
@@ -62,10 +61,10 @@ export function initialSubscriptionValues(
     };
   }
   return {
-    plan: subscription.plan,
     cycle: subscription.cycle,
     extraProfessionals: String(subscription.extraProfessionals),
-    anamnesisAddon: subscription.anamnesisAddon,
+    // O Clinical já inclui as fichas: o adicional não se aplica.
+    anamnesisAddon: segment !== "CLINICAL" && subscription.anamnesisAddon,
     priceCents: String(Math.round(subscription.price * 100)),
     discountPercent:
       subscription.discountPercent === null
@@ -118,7 +117,6 @@ export function toSubscriptionInput(
 ): SubscriptionInput {
   const hasDiscount = values.discountPercent.trim() !== "";
   return {
-    plan: values.plan,
     cycle: values.cycle,
     extraProfessionals: Number(values.extraProfessionals),
     anamnesisAddon: values.anamnesisAddon,

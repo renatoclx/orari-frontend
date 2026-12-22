@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/auth/SignupForm";
-import { planFromQuery } from "@/components/auth/signup-validation";
+import { segmentFromQuery } from "@/components/auth/signup-validation";
 
 export const metadata: Metadata = {
   title: "Teste grátis | Orari",
 };
 
 /**
- * Cadastro sozinho (screens/cadastro.md): o plano sai do segmento da landing
- * (?segmento=essential|barber|salon|clinical; sem ele, o Plus). O ?plano= é dos
- * links antigos, que continuam valendo.
+ * Cadastro sozinho (screens/cadastro.md): o segmento vem da landing
+ * (?segmento=essential|barber|salon|clinical; sem ele, a pessoa escolhe). O
+ * ?plano= é dos links antigos.
  */
 export default async function SignupPage({
   searchParams,
@@ -23,7 +23,7 @@ export default async function SignupPage({
           Crie a conta do seu negócio e comece a agendar agora mesmo.
         </p>
       </div>
-      <SignupForm initialPlan={planFromQuery(segmento ?? plano)} />
+      <SignupForm initialSegment={segmentFromQuery(segmento ?? plano)} />
     </div>
   );
 }

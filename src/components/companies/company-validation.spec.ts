@@ -21,6 +21,7 @@ const valid = (
   foundationDate: "2020-05-10",
   subdomain: "clinica-sol",
   timezone: DEFAULT_TIMEZONE,
+  segment: "BARBER",
   ...overrides,
 });
 
@@ -149,6 +150,7 @@ describe("validateCompanyForm", () => {
       foundationDate: "x",
       subdomain: "",
       timezone: "",
+      segment: "",
     });
 
     expect(Object.keys(errors)).toEqual(companyFieldOrder);

@@ -23,6 +23,8 @@ export function CompanyLogo({ name, logoUrl }: CompanyLogoProps) {
       width={120}
       height={40}
       unoptimized
+      // Placa clara nos segmentos de cabeçalho escuro (segments.css).
+      data-company-logo
       onError={() => setFailed(true)}
       className="h-8 w-auto max-w-32 object-contain"
     />

@@ -1,5 +1,6 @@
 import { isValidCnpj, isValidCpf, normalizeDocument } from "@/utils/document";
 import { isDateString } from "@/utils/time";
+import type { CompanySegment } from "@/types/company-segment";
 
 /** Campos do formulário de empresa (validados na tela e de novo no servidor). */
 export type CompanyFormValues = {
@@ -11,6 +12,8 @@ export type CompanyFormValues = {
   foundationDate: string;
   subdomain: string;
   timezone: string;
+  /** Vazio até escolher: não há segmento padrão. */
+  segment: CompanySegment | "";
 };
 
 export type CompanyFormErrors = Partial<
@@ -19,6 +22,7 @@ export type CompanyFormErrors = Partial<
 
 // Ordem em que os campos aparecem: o foco vai para o primeiro inválido.
 export const companyFieldOrder: (keyof CompanyFormValues)[] = [
+  "segment",
   "corporateReason",
   "fantasyName",
   "document",
@@ -46,6 +50,10 @@ export function validateCompanyForm(
   values: CompanyFormValues,
 ): CompanyFormErrors {
   const errors: CompanyFormErrors = {};
+
+  if (!values.segment) {
+    errors.segment = "Escolha o segmento.";
+  }
 
   if (!values.corporateReason.trim()) {
     errors.corporateReason =

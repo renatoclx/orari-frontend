@@ -8,19 +8,26 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { CompanyLogo } from "@/components/layout/CompanyLogo";
 import { UserMenu } from "@/components/layout/UserMenu";
 import type { CurrentUser } from "@/types/auth";
+import type { CompanySegment } from "@/types/company-segment";
 import { formatUserType } from "@/utils/format";
 
 type HeaderProps = {
   user: CurrentUser;
+  /** Segmento da empresa: a cor da logo. */
+  segment: CompanySegment;
   onOpenMobile: () => void;
 };
 
 /** Cabeçalho: menu no celular, nome e logo da empresa, atalhos e usuário (o tema fica no menu do usuário). */
-export function Header({ user, onOpenMobile }: HeaderProps) {
+export function Header({ user, segment, onOpenMobile }: HeaderProps) {
   // O SUPER_ADMIN só administra as empresas: sem atalhos da agenda nem sino.
   const usesApp = user.type !== "SUPER_ADMIN";
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:px-8">
+    // data-panel-header: as cores do cabeçalho por segmento (segments.css).
+    <header
+      data-panel-header
+      className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:px-8"
+    >
       <Hint label="Abrir o menu de navegação" side="bottom">
         <button
           type="button"
@@ -32,7 +39,7 @@ export function Header({ user, onOpenMobile }: HeaderProps) {
         </button>
       </Hint>
       <div className="md:hidden">
-        <Logo variant="icon" />
+        <Logo variant="icon" segment={segment} />
       </div>
       {/* Nome fantasia da empresa, só do tablet em diante: no celular o espaço
           fica para o menu, a logo e os atalhos. */}

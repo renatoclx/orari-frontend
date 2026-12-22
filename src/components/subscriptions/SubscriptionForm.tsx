@@ -10,15 +10,14 @@ import {
   Plus,
   RotateCcw,
   Save,
-  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  applyPlanAccessAction,
   saveSubscriptionAction,
   setSubscriptionCanceledAction,
 } from "@/app/(admin)/subscription-actions";
+import { ApplySegmentAccessDialog } from "@/components/companies/ApplySegmentAccessDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
@@ -28,7 +27,8 @@ import { SubscriptionStatusBadge } from "@/components/subscriptions/Subscription
 import {
   CYCLES,
   LAUNCH_OFFER,
-  PLANS,
+  SEGMENTS,
+  companySegmentLabel,
   suggestedPrice,
 } from "@/components/subscriptions/subscription-catalog";
 import {
@@ -50,11 +50,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type {
-  BillingCycle,
-  Subscription,
-  SubscriptionPlan,
-} from "@/types/subscription";
+import type { CompanySegment } from "@/types/company-segment";
+import type { BillingCycle, Subscription } from "@/types/subscription";
 import { formatDateOnly, formatPrice } from "@/utils/format";
 import { maskCurrency } from "@/utils/masks";
 
@@ -65,20 +62,22 @@ const CALENDAR_START = new Date(2026, 0, 1);
 type SubscriptionFormProps = {
   companyId: string;
   companyName: string;
+  /** Define o preço sugerido e os acessos. */
+  segment: CompanySegment;
   /** Nula: a empresa ainda não tem assinatura (cadastro). */
   subscription: Subscription | null;
 };
 
 // Valor sugerido em centavos, para o campo com máscara.
 function suggestedCents(values: {
-  plan: SubscriptionPlan;
+  segment: CompanySegment;
   cycle: BillingCycle;
   extraProfessionals: string;
   anamnesisAddon: boolean;
 }): number {
   return Math.round(
     suggestedPrice({
-      plan: values.plan,
+      segment: values.segment,
       cycle: values.cycle,
       extraProfessionals: Number(values.extraProfessionals) || 0,
       anamnesisAddon: values.anamnesisAddon,
@@ -87,20 +86,21 @@ function suggestedCents(values: {
 }
 
 /**
- * Cadastro e alteração da assinatura (página). Ao salvar com plano, extras ou
- * anamnese diferentes, oferece aplicar os acessos e limites do plano.
+ * Cadastro e alteração da assinatura (página). Ao salvar com extras ou
+ * fichas de atendimento diferentes, oferece aplicar os acessos do segmento.
  */
 export function SubscriptionForm({
   companyId,
   companyName,
+  segment,
   subscription,
 }: SubscriptionFormProps) {
   const router = useRouter();
   const editing = subscription !== null;
   const [values, setValues] = useState(() =>
-    initialSubscriptionValues(subscription, (plan, cycle) =>
+    initialSubscriptionValues(subscription, segment, (cycle) =>
       suggestedCents({
-        plan,
+        segment,
         cycle,
         extraProfessionals: "0",
         anamnesisAddon: false,
@@ -110,11 +110,11 @@ export function SubscriptionForm({
   const [errors, setErrors] = useState<SubscriptionFormErrors>({});
   const [pending, startTransition] = useTransition();
   const [askApply, setAskApply] = useState(false);
-  const [applying, startApply] = useTransition();
 
-  const suggested = suggestedCents(values);
+  const suggested = suggestedCents({ ...values, segment });
+  const monthly = SEGMENTS.find((item) => item.key === segment)?.monthly ?? 0;
   // O Clinical já inclui a anamnese: o adicional fica desligado e travado.
-  const clinical = values.plan === "CLINICAL";
+  const clinical = segment === "CLINICAL";
 
   function set<K extends keyof SubscriptionFormValues>(
     key: K,
@@ -124,10 +124,9 @@ export function SubscriptionForm({
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
 
-  // O que muda os acessos: o plano, os extras (limite) e a anamnese (matriz).
+  // O que muda os acessos: os extras (limite) e a anamnese (matriz).
   const accessChanged =
     !subscription ||
-    subscription.plan !== values.plan ||
     String(subscription.extraProfessionals) !==
       values.extraProfessionals.trim() ||
     subscription.anamnesisAddon !== values.anamnesisAddon;
@@ -161,27 +160,6 @@ export function SubscriptionForm({
     });
   }
 
-  function applyAccess() {
-    startApply(async () => {
-      const result = await applyPlanAccessAction(
-        companyId,
-        values.plan,
-        Number(values.extraProfessionals),
-        values.anamnesisAddon,
-      );
-      if (!result.ok) {
-        toast.error("Não foi possível aplicar os acessos do plano.", {
-          description: result.message,
-        });
-        return;
-      }
-      toast.success("Acessos e limites do plano aplicados.", {
-        description: companyName,
-      });
-      router.push(BASE_PATH);
-    });
-  }
-
   return (
     <form
       noValidate
@@ -201,28 +179,18 @@ export function SubscriptionForm({
         )}
         <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
           <section className="space-y-4">
-            <h2 className="font-semibold">Plano e valor</h2>
+            <h2 className="font-semibold">Segmento e valor</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="subscription-plan" label="Plano" required>
-                <Select
-                  value={values.plan}
-                  onValueChange={(plan) => {
-                    set("plan", plan as SubscriptionPlan);
-                    // O Clinical já inclui a anamnese: o adicional não se aplica.
-                    if (plan === "CLINICAL") set("anamnesisAddon", false);
-                  }}
-                >
-                  <SelectTrigger id="subscription-plan" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PLANS.map((plan) => (
-                      <SelectItem key={plan.key} value={plan.key}>
-                        {plan.label} ({formatPrice(plan.monthly)}/mês)
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Só leitura: o segmento é da empresa e muda em Empresas. */}
+              <FormField id="subscription-segment" label="Segmento">
+                <Input
+                  id="subscription-segment"
+                  value={`${companySegmentLabel(segment)} (${formatPrice(monthly)}/mês)`}
+                  readOnly
+                />
+                <p className="text-xs text-muted-foreground">
+                  Para trocar, altere a empresa em Empresas.
+                </p>
               </FormField>
               <FormField id="subscription-cycle" label="Cobrança" required>
                 <Select
@@ -382,20 +350,11 @@ export function SubscriptionForm({
         </Button>
       </FormFooter>
 
-      <ConfirmDialog
+      {/* Fechar sem aplicar: a assinatura já está salva; volta à lista. */}
+      <ApplySegmentAccessDialog
         open={askApply}
-        // Fechar sem aplicar: a assinatura já está salva; volta à lista.
-        onOpenChange={(open) => {
-          if (!open && !applying) router.push(BASE_PATH);
-        }}
-        title="Aplicar os acessos do plano?"
-        description={`${companyName} passa a ter o que o plano inclui (telas e número de profissionais). Ajustes feitos à mão para essa empresa serão desfeitos.`}
-        confirmLabel="Aplicar"
-        pendingLabel="Aplicando…"
-        cancelLabel="Agora não"
-        pending={applying}
-        icon={SlidersHorizontal}
-        onConfirm={applyAccess}
+        onClose={() => router.push(BASE_PATH)}
+        company={{ id: companyId, name: companyName, segment }}
       />
     </form>
   );

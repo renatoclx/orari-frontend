@@ -1,28 +1,48 @@
-import type {
-  BillingCycle,
-  SubscriptionPlan,
-  SubscriptionStatus,
-} from "@/types/subscription";
+import type { CompanySegment } from "@/types/company-segment";
+import type { BillingCycle, SubscriptionStatus } from "@/types/subscription";
 
 // Tabela de preços do Orari (docs/decisions.md, "Planos"). Duplicada da landing
 // por decisão (2026-11-17): mudou lá, muda aqui. Serve só para o valor sugerido;
 // o valor gravado na assinatura é o que vale.
 
-export const PLANS: {
-  key: SubscriptionPlan;
+export const SEGMENTS: {
+  key: CompanySegment;
   label: string;
+  /** Para quem é, como na landing. */
+  audience: string;
   /** Chave do modelo de acesso (`ACCESS_TEMPLATES`) com a mesma matriz. */
   template: string;
   monthly: number;
 }[] = [
   {
     key: "ESSENTIAL",
-    label: "Essencial",
+    label: "Essential",
+    audience: "Por conta própria",
     template: "essential",
     monthly: 44.9,
   },
-  { key: "PLUS", label: "Plus", template: "plus", monthly: 89.9 },
-  { key: "CLINICAL", label: "Clinical", template: "clinical", monthly: 129.9 },
+  // Barber e Salon: a mesma oferta; muda só o visual.
+  {
+    key: "BARBER",
+    label: "Barber",
+    audience: "Barbearias",
+    template: "plus",
+    monthly: 89.9,
+  },
+  {
+    key: "SALON",
+    label: "Salon",
+    audience: "Salões de beleza",
+    template: "plus",
+    monthly: 89.9,
+  },
+  {
+    key: "CLINICAL",
+    label: "Clinical",
+    audience: "Clínicas, estética e estúdios",
+    template: "clinical",
+    monthly: 129.9,
+  },
 ];
 
 export const CYCLES: {
@@ -37,16 +57,21 @@ export const CYCLES: {
   { key: "ANNUAL", label: "Anual", months: 12, discount: 0.3 },
 ];
 
-/** Profissional além dos incluídos no plano, por mês. */
+/** Profissional além dos incluídos no segmento, por mês. */
 export const EXTRA_PROFESSIONAL_MONTHLY = 16.9;
 /** Oferta de lançamento: o desconto e por quantos meses de pagamento ele vale. */
 export const LAUNCH_OFFER = { percent: 50, months: 3 };
 
-/** Adicional de anamnese (Essencial e Plus), por mês. */
+/** Adicional de fichas de atendimento (todos menos o Clinical), por mês. */
 export const ANAMNESIS_ADDON_MONTHLY = 24.9;
 
-export const planLabel = (plan: SubscriptionPlan) =>
-  PLANS.find((item) => item.key === plan)?.label ?? plan;
+export const companySegmentLabel = (segment: CompanySegment) =>
+  SEGMENTS.find((item) => item.key === segment)?.label ?? segment;
+
+/** Os dois segmentos têm os mesmos acessos e preço? (Barber e Salon têm.) */
+export const sameOffer = (a: CompanySegment, b: CompanySegment) =>
+  SEGMENTS.find((item) => item.key === a)?.template ===
+  SEGMENTS.find((item) => item.key === b)?.template;
 
 export const cycleLabel = (cycle: BillingCycle) =>
   CYCLES.find((item) => item.key === cycle)?.label ?? cycle;
@@ -57,24 +82,24 @@ function toNinety(value: number): number {
 }
 
 /**
- * Valor sugerido do ciclo: mensal do plano + extras + anamnese; nos ciclos
+ * Valor sugerido do ciclo: mensal do segmento + extras + anamnese; nos ciclos
  * longos, a parcela mensal com desconto arredondada para ,90 (como na
  * landing), vezes os meses. Em reais, com duas casas.
  */
 export function suggestedPrice(input: {
-  plan: SubscriptionPlan;
+  segment: CompanySegment;
   cycle: BillingCycle;
   extraProfessionals: number;
   anamnesisAddon: boolean;
 }): number {
-  const plan = PLANS.find((item) => item.key === input.plan);
+  const segment = SEGMENTS.find((item) => item.key === input.segment);
   const cycle = CYCLES.find((item) => item.key === input.cycle);
-  if (!plan || !cycle) return 0;
+  if (!segment || !cycle) return 0;
   const monthly =
-    plan.monthly +
+    segment.monthly +
     input.extraProfessionals * EXTRA_PROFESSIONAL_MONTHLY +
     // O adicional de anamnese não existe no Clinical (já vem incluída).
-    (input.anamnesisAddon && input.plan !== "CLINICAL"
+    (input.anamnesisAddon && input.segment !== "CLINICAL"
       ? ANAMNESIS_ADDON_MONTHLY
       : 0);
   const installment =

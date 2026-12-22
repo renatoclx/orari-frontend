@@ -1,0 +1,127 @@
+/* Cores do painel por segmento da empresa (docs/screens/layout.md). O AdminShell
+   põe `data-segment` na moldura; o `:has` leva os tokens ao <html> para valerem
+   também nas janelas e menus, que o Radix desenha direto no <body>.
+   CLINICAL não aparece aqui: é o visual padrão do globals.css.
+   Só mudam a moldura e as ações: o conteúdo, os estados (sucesso, erro) e os
+   gráficos têm significado próprio e ficam iguais em todos.
+   No claro, `primary` e `brand` também são texto sobre branco, por isso o tom
+   mais fechado; o botão principal tem o seu par de cores (primary-gradient). */
+
+:root:has([data-segment="ESSENTIAL"]) {
+  --primary: #3e5c86;
+  --primary-foreground: #ffffff;
+  --primary-gradient: linear-gradient(#3e5c86, #3e5c86);
+  --primary-gradient-foreground: #ffffff;
+  --brand: #3e5c86;
+  /* Visível no conteúdo claro e na moldura escura (≥ 3:1 nos dois). */
+  --ring: #6484b3;
+
+  --sidebar: #0f172a;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-muted: #bfcad8;
+  --sidebar-accent: rgb(169 193 224 / 0.16);
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: rgb(241 245 249 / 0.12);
+  --sidebar-brand: #a9c1e0;
+  --sidebar-primary: #a9c1e0;
+  --sidebar-primary-foreground: #0f172a;
+  --sidebar-ring: #6484b3;
+  --header: #1e293b;
+}
+
+.dark:has([data-segment="ESSENTIAL"]) {
+  --primary: #a9c1e0;
+  --primary-foreground: #0f172a;
+  --primary-gradient: linear-gradient(#a9c1e0, #a9c1e0);
+  --primary-gradient-foreground: #0f172a;
+  --brand: #a9c1e0;
+  --sidebar: #0a101e;
+  --header: #131c2e;
+}
+
+:root:has([data-segment="BARBER"]) {
+  --primary: #85570c;
+  --primary-foreground: #ffffff;
+  /* O bronze claro só passa com texto escuro. */
+  --primary-gradient: linear-gradient(#d9a23a, #d9a23a);
+  --primary-gradient-foreground: #1a120b;
+  --brand: #85570c;
+  --ring: #b07a1e;
+
+  --sidebar: #1a120b;
+  --sidebar-foreground: #f2e8da;
+  --sidebar-muted: #d1c6b6;
+  --sidebar-accent: rgb(217 162 58 / 0.16);
+  --sidebar-accent-foreground: #f2e8da;
+  --sidebar-border: rgb(242 232 218 / 0.12);
+  --sidebar-brand: #d9a23a;
+  --sidebar-primary: #d9a23a;
+  --sidebar-primary-foreground: #1a120b;
+  --sidebar-ring: #b07a1e;
+  --header: #22180f;
+}
+
+.dark:has([data-segment="BARBER"]) {
+  --primary: #d9a23a;
+  --primary-foreground: #1a120b;
+  --brand: #d9a23a;
+  --sidebar: #100b06;
+  --header: #1a120b;
+}
+
+:root:has([data-segment="SALON"]) {
+  --primary: #b23a66;
+  --primary-foreground: #ffffff;
+  --primary-gradient: linear-gradient(#b23a66, #b23a66);
+  --primary-gradient-foreground: #ffffff;
+  --brand: #b23a66;
+  --ring: #d05c86;
+
+  --sidebar: #2a0f1b;
+  --sidebar-foreground: #fbeff3;
+  --sidebar-muted: #e0c5d0;
+  --sidebar-accent: rgb(231 163 189 / 0.16);
+  --sidebar-accent-foreground: #fbeff3;
+  --sidebar-border: rgb(251 239 243 / 0.12);
+  --sidebar-brand: #e7a3bd;
+  --sidebar-primary: #e7a3bd;
+  --sidebar-primary-foreground: #3b1424;
+  --sidebar-ring: #d05c86;
+  --header: #3b1424;
+}
+
+.dark:has([data-segment="SALON"]) {
+  --primary: #e7a3bd;
+  --primary-foreground: #3b1424;
+  --primary-gradient: linear-gradient(#e7a3bd, #e7a3bd);
+  --primary-gradient-foreground: #3b1424;
+  --brand: #e7a3bd;
+  --sidebar: #1a0911;
+  --header: #2a0f1b;
+}
+
+/* O cabeçalho segue a barra lateral (escuro também no tema claro): os tokens
+   neutros trocam só dentro dele. Menus e janelas abertos por ele são
+   desenhados no <body> e continuam com as cores do conteúdo. */
+[data-segment]:not([data-segment="CLINICAL"]) [data-panel-header] {
+  --background: var(--sidebar);
+  --foreground: var(--sidebar-foreground);
+  --card: var(--header);
+  --card-foreground: var(--sidebar-foreground);
+  --muted: color-mix(in srgb, var(--header) 85%, var(--sidebar-foreground));
+  --muted-foreground: var(--sidebar-muted);
+  --primary: var(--sidebar-primary);
+  --primary-foreground: var(--sidebar-primary-foreground);
+  --border: var(--sidebar-border);
+  /* O vermelho do tema escuro, legível com o texto escuro da contagem do sino. */
+  --destructive: #f87171;
+  color: var(--foreground);
+}
+
+/* As logos das empresas foram feitas para o cabeçalho branco: a placa clara
+   evita que uma logo escura suma no cabeçalho do segmento. */
+[data-segment]:not([data-segment="CLINICAL"]) [data-company-logo] {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-control);
+  background: #ffffff;
+}

@@ -1,3 +1,5 @@
+import type { CompanySegment } from "@/types/company-segment";
+
 // Espelha a resposta de /companies do backend (só o que a tela usa).
 
 export type Company = {
@@ -15,6 +17,8 @@ export type Company = {
   subdomain: string;
   /** Fuso IANA (ex.: "America/Sao_Paulo"). */
   timezone: string;
+  /** Define o visual e a oferta (acessos, limites e preço). */
+  segment: CompanySegment;
   logoUrl: string | null;
   /** Empresa inativa: só o SUPER_ADMIN a vê (para reativá-la). */
   isActive: boolean;
@@ -68,6 +72,7 @@ export type CreateCompanyInput = {
   foundationDate?: string;
   subdomain: string;
   timezone: string;
+  segment: CompanySegment;
 };
 
 /** Corpo do PATCH /companies/:id: só o que mudar; `null` remove o campo opcional. */

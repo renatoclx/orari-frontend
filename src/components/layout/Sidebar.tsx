@@ -31,6 +31,7 @@ import { filterMenuByAccess } from "@/components/layout/menu-access";
 import { Hint } from "@/components/shared/Hint";
 import { APP_VERSION } from "@/lib/app-version";
 import type { CurrentUser } from "@/types/auth";
+import type { CompanySegment } from "@/types/company-segment";
 import {
   Collapsible,
   CollapsibleContent,
@@ -350,6 +351,8 @@ type SidebarProps = {
   canAccessAnamnesis: boolean;
   /** O que a empresa tem liberado: some do menu o que ela não pode usar. */
   access: CurrentUser["access"];
+  /** Segmento da empresa: a cor da logo. */
+  segment: CompanySegment;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   mobileOpen: boolean;
@@ -362,6 +365,7 @@ export function Sidebar({
   isAdmin,
   canAccessAnamnesis,
   access,
+  segment,
   collapsed,
   onToggleCollapsed,
   mobileOpen,
@@ -386,7 +390,7 @@ export function Sidebar({
                 className="group grid size-9 place-items-center rounded-control hover:bg-sidebar-accent"
               >
                 <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">
-                  <Logo variant="icon" />
+                  <Logo variant="icon" segment={segment} />
                 </span>
                 <PanelLeftOpen
                   className="invisible col-start-1 row-start-1 size-5 text-sidebar-foreground group-hover:visible group-focus-visible:visible"
@@ -397,7 +401,7 @@ export function Sidebar({
           </div>
         ) : (
           <div className="flex h-16 items-center justify-between px-4">
-            <Logo variant="full" />
+            <Logo variant="full" segment={segment} />
             <Hint label="Recolher o menu lateral" side="bottom">
               <button
                 type="button"
@@ -433,7 +437,7 @@ export function Sidebar({
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex h-16 items-center justify-between px-4">
-            <Logo variant="full" />
+            <Logo variant="full" segment={segment} />
             <Hint label="Fechar o menu" side="bottom">
               <SheetClose aria-label="Fechar menu" className={iconButtonClass}>
                 <X className="size-5" aria-hidden="true" />
@@ -607,7 +611,7 @@ function SidebarLink({
       className={itemClass(active)}
     >
       <Icon
-        className={`size-5 shrink-0 ${active ? "text-brand" : ""}`}
+        className={`size-5 shrink-0 ${active ? "text-sidebar-brand" : ""}`}
         aria-hidden="true"
       />
       <span className={collapsed ? "sr-only" : "truncate"}>{label}</span>
@@ -645,7 +649,7 @@ function SidebarGroup({
   const active = current !== undefined;
   const icon = (
     <Icon
-      className={`size-5 shrink-0 ${active ? "text-brand" : ""}`}
+      className={`size-5 shrink-0 ${active ? "text-sidebar-brand" : ""}`}
       aria-hidden="true"
     />
   );

@@ -1,6 +1,6 @@
 import { isValidCnpj, isValidCpf, normalizeDocument } from "@/utils/document";
 import { phoneDigits } from "@/utils/masks";
-import type { SubscriptionPlan } from "@/types/subscription";
+import type { CompanySegment } from "@/types/company-segment";
 
 // Cadastro sozinho (screens/cadastro.md): as mesmas regras do backend
 // (SignupDto), para a tela avisar antes de enviar. Quem decide é a API.
@@ -14,27 +14,39 @@ export type SignupValues = {
   password: string;
   /** Só na tela: confere a senha digitada; não vai para a API. */
   passwordConfirmation: string;
-  plan: SubscriptionPlan;
+  /** Vazio até escolher (sem segmento no link). */
+  segment: CompanySegment | "";
   acceptTerms: boolean;
 };
 
 export type SignupErrors = Partial<Record<keyof SignupValues, string>>;
 
 /**
- * O plano sai do segmento da landing (?segmento=essential|barber|salon|clinical).
- * Barber e Salon usam o Plus, que também vale quando o link não traz nada. O
- * "essencial" é dos links antigos (?plano=essencial|plus|clinical).
+ * O segmento vem da landing (?segmento=essential|barber|salon|clinical). Sem
+ * ele, a pessoa escolhe. Os links antigos (?plano=essencial|plus|clinical)
+ * ainda valem, menos o "plus", que não diz se é Barber ou Salon.
  */
-export function planFromQuery(value: unknown): SubscriptionPlan {
-  if (value === "essential" || value === "essencial") return "ESSENTIAL";
-  if (value === "clinical") return "CLINICAL";
-  return "PLUS";
+export function segmentFromQuery(value: unknown): CompanySegment | "" {
+  switch (value) {
+    case "essential":
+    case "essencial":
+      return "ESSENTIAL";
+    case "barber":
+      return "BARBER";
+    case "salon":
+      return "SALON";
+    case "clinical":
+      return "CLINICAL";
+    default:
+      return "";
+  }
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateSignup(values: SignupValues): SignupErrors {
   const errors: SignupErrors = {};
+  if (!values.segment) errors.segment = "Escolha o segmento.";
   if (values.companyName.trim().length < 2) {
     errors.companyName = "Informe o nome do seu negócio.";
   }
@@ -78,7 +90,7 @@ export function toSignupInput(values: SignupValues) {
     email: values.email.trim().toLowerCase(),
     phone: phoneDigits(values.phone),
     password: values.password,
-    plan: values.plan,
+    segment: values.segment,
     acceptTerms: values.acceptTerms,
   };
 }

@@ -1,13 +1,13 @@
+import type { CompanySegment } from "@/types/company-segment";
+
 // Assinatura da empresa (GET /subscriptions e /companies/:id/subscription; só
 // o SUPER_ADMIN). Ver screens/assinaturas.md.
 
-export type SubscriptionPlan = "ESSENTIAL" | "PLUS" | "CLINICAL";
 export type BillingCycle = "MONTHLY" | "SEMIANNUAL" | "ANNUAL";
 export type SubscriptionStatus =
   "TRIAL" | "ACTIVE" | "OVERDUE" | "READ_ONLY" | "CANCELED";
 
 export type Subscription = {
-  plan: SubscriptionPlan;
   cycle: BillingCycle;
   extraProfessionals: number;
   anamnesisAddon: boolean;
@@ -30,11 +30,11 @@ export type CompanySubscriptionItem = {
   companyId: string;
   companyName: string;
   isActive: boolean;
+  segment: CompanySegment;
   subscription: Subscription | null;
 };
 
 export type SubscriptionInput = {
-  plan: SubscriptionPlan;
   cycle: BillingCycle;
   extraProfessionals: number;
   anamnesisAddon: boolean;

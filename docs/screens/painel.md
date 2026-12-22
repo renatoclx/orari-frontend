@@ -19,11 +19,11 @@ Como vai o Orari, **só para o SUPER_ADMIN**: receita, empresas, crescimento e u
   - **Testes acabando** (próximos 7 dias), **Pagamentos vencidos** (o dia em que bloqueia), **Renovações chegando** (vencem em 14 dias) e **Empresas paradas** (sem agendamento criado há 14 dias, menos as bloqueadas; quem nunca usou primeiro). Prazo por extenso: "hoje", "amanhã", "em 3 dias".
 - **Receita e empresas**:
   - **Dinheiro recebido** (largura toda): colunas dos 12 meses com a soma dos pagamentos registrados em Cobranças, pela data do pagamento.
-  - **Quanto entra por plano**: uma barra por plano (a maior ocupa a largura), com o MRR, a participação e o número de empresas; embaixo, os ciclos das pagantes (Mensal, Semestral, Anual).
+  - **Quanto entra por segmento**: uma barra por segmento (a maior ocupa a largura), com o MRR, a participação e o número de empresas; embaixo, os ciclos das pagantes (Mensal, Semestral, Anual).
   - **Situação das empresas**: barra empilhada (Em teste, Ativas, Em atraso, Só consulta, Canceladas, Sem assinatura) e a legenda com o número de cada uma.
 - **Crescimento**: dois gráficos de colunas dos últimos 12 meses, com o número do mês atual e o total no canto e o mês por extenso na dica: **Novas empresas** (cadastradas por mês) e **Agendamentos na plataforma** (criados por mês, somando todas as empresas).
-- **Uso por empresa**: tabela (cartões no celular) com Empresa (atalho para a assinatura), Situação, Plano, Agendamentos criados nos últimos 30 dias (com uma barra fina proporcional ao maior), Clientes e Profissionais ativos e a Última atividade ("hoje", "ontem", "há 5 dias", "nunca"). Quem mais usa primeiro.
+- **Uso por empresa**: tabela (cartões no celular) com Empresa (atalho para a assinatura), Situação, Segmento, Agendamentos criados nos últimos 30 dias (com uma barra fina proporcional ao maior), Clientes e Profissionais ativos e a Última atividade ("hoje", "ontem", "há 5 dias", "nunca"). Quem mais usa primeiro.
 
 ## Cores
 
-- Tokens de gráfico do `globals.css`: planos em `chart-cat-1` a `3` (ordem fixa); situação em `chart-info` (teste), `chart-positive` (ativas), `chart-aging-1` (atraso), `chart-negative` (somente leitura), `chart-aging-4` (canceladas) e `muted-foreground` (sem assinatura). A cor nunca vem sozinha: o nome e o número estão escritos ao lado.
+- Tokens de gráfico do `globals.css`: segmentos em `chart-cat-1` a `4` (ordem fixa); situação em `chart-info` (teste), `chart-positive` (ativas), `chart-aging-1` (atraso), `chart-negative` (somente leitura), `chart-aging-4` (canceladas) e `muted-foreground` (sem assinatura). A cor nunca vem sozinha: o nome e o número estão escritos ao lado.

@@ -138,6 +138,7 @@ const clubGroup: NavGroup = {
   icon: Crown,
   isNew: isClubNew,
   children: [
+    { href: "/clube", label: "Visão geral", feature: "club" },
     { href: "/clube/assinantes", label: "Assinantes", feature: "club" },
     { href: "/clube/clubes", label: "Clubes", feature: "club" },
   ],

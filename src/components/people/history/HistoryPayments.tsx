@@ -1,4 +1,5 @@
 import { PaymentBadge } from "@/components/client-plans/ClientPlanParts";
+import { describePayment } from "@/components/payments/PaymentDescription";
 import { EmptyValue } from "@/components/shared/EmptyValue";
 import { ListCard } from "@/components/shared/ListCard";
 import type { PaymentItem } from "@/types/payment";
@@ -11,13 +12,14 @@ type HistoryPaymentsProps = {
   footer: React.ReactNode;
 };
 
-// Descrição pela origem: o atendimento (serviço, data e hora) ou a parcela do pacote.
+// Descrição pela origem: o atendimento (serviço, data e hora), a parcela do pacote ou o clube.
 function describe(payment: PaymentItem, timeZone: string): string | null {
   if (payment.appointment) {
     const { startAt, service } = payment.appointment;
     const date = toDateString(new Date(startAt), timeZone);
     return `${service.name} · ${formatDateOnly(`${date}T00:00:00Z`)} às ${toTimeString(startAt, timeZone)}`;
   }
+  if (payment.clubSubscription) return describePayment(payment, timeZone);
   if (payment.clientPlan) return `Pacote ${payment.clientPlan.plan.name}`;
   return null;
 }

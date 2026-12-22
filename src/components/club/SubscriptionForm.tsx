@@ -31,6 +31,8 @@ const BASE_PATH = "/clube/assinantes";
 type SubscriptionFormProps = {
   /** Primeiros clientes ativos; o campo busca o restante. */
   clients: ClientOption[];
+  /** Cliente que já vem escolhido (quem abre pelo histórico dele). */
+  initialClient?: ClientOption;
   /** Clubes ativos. */
   clubs: Club[];
   timeZone: string;
@@ -49,13 +51,14 @@ type Errors = { client?: string; club?: string; price?: string; date?: string };
 /** Inscrição do cliente no clube, com os horários já marcados que ele cobre. */
 export function SubscriptionForm({
   clients,
+  initialClient,
   clubs,
   timeZone,
   today,
 }: SubscriptionFormProps) {
   const router = useRouter();
   const [values, setValues] = useState<Values>({
-    clientId: "",
+    clientId: initialClient?.id ?? "",
     clubId: "",
     priceId: "",
     startDate: today,
@@ -69,7 +72,7 @@ export function SubscriptionForm({
   const [chosen, setChosen] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
   const request = useRef(0);
-  const clientSearch = useClientSearch(clients, values.clientId);
+  const clientSearch = useClientSearch(clients, values.clientId, initialClient);
 
   const club = clubs.find((item) => item.id === values.clubId);
   const price = club?.prices.find((item) => item.id === values.priceId);

@@ -243,7 +243,8 @@
 3. **Pacotes** — `GET /client-plans?clientId=`
    - Colunas como na lista de contratações (plano, período, modalidade, total, status).
    - Ação: **Ver contratação** (dialog da contratação).
-4. **Pagamentos** — `GET /payments?clientId=` (avulsos e parcelas de pacote)
+4. **Clube** — só o ADMIN com a funcionalidade liberada; ver [clube.md](clube.md).
+5. **Pagamentos** — `GET /payments?clientId=` (avulsos, parcelas de pacote e mensalidades do clube)
    - Colunas: vencimento, descrição (atendimento: data e serviço; parcela: nome do plano), valor e situação (Pendente, Atrasado, Pago, Cancelado).
    - Só leitura por enquanto; a baixa entra com o Financeiro e passa a valer aqui também.
 

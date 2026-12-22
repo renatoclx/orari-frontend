@@ -1,7 +1,9 @@
+import type { AppointmentStatus } from "@/types/appointment";
 import type { WeekDay } from "@/types/business-hour";
+import type { PaymentStatus } from "@/types/payment";
 
-// Espelha as respostas de /clubs, /club-subscriptions e /club-settings do
-// backend. Os valores em dinheiro chegam como texto (Decimal, ex.: "150.00") e
+// Espelha as respostas de /clubs, /club-subscriptions, /club-overview e
+// /club-settings do backend. Os valores em dinheiro chegam como texto (Decimal, ex.: "150.00") e
 // as datas sem horário, como "aaaa-mm-dd".
 
 /** Mensal sem prazo, ou N meses pagos de uma vez. */
@@ -200,4 +202,107 @@ export type ClubCoverage = {
   balance: ClubBenefitBalance | null;
   /** Preço do serviço para cobrar à parte; nulo = serviço sem preço. */
   price: string | null;
+};
+
+type CountAndAmount = { count: number; amount: string };
+
+/** Os números do Clube (GET /club-overview). */
+export type ClubOverview = {
+  period: {
+    /** Começaram a usar no período. */
+    newSubscribers: number;
+    cancelled: number;
+    /** Mensalidades e adiantados recebidos. */
+    received: string;
+    visits: number;
+    /** Nulo sem assinante no período. */
+    visitsPerSubscriber: number | null;
+  };
+  /** A situação de agora, qualquer que seja o período. */
+  today: {
+    subscribers: Record<Exclude<ClubSubscriptionStatus, "ENDED">, number>;
+    /** Em aberto e ainda não vencido. */
+    receivable: CountAndAmount;
+    overdue: CountAndAmount;
+    /** Total de GET /club-overview/away. */
+    away: number;
+  };
+  /** Sempre os últimos 30 dias. Maior uso primeiro. */
+  usage: { from: string; to: string; clubs: ClubUsageByClub[] };
+};
+
+export type ClubUsageByClub = {
+  clubId: string;
+  clubName: string;
+  subscribers: number;
+  /** Um mês de cada assinante com o mês pago (no adiantado, o valor de um mês). */
+  paid: string;
+  visits: number;
+  /** As visitas pelo preço normal de hoje. */
+  regularValue: string;
+  /** De serviço sem preço: ficam fora de `regularValue`. */
+  visitsWithoutPrice: number;
+  commissions: string;
+  commissionsAbovePaid: boolean;
+};
+
+/** Assinante sem vir há 30 dias ou mais (GET /club-overview/away). */
+export type ClubAwayMember = {
+  subscriptionId: string;
+  client: {
+    id: string;
+    name: string;
+    photoUrl: string | null;
+    phone: string | null;
+  };
+  clubName: string;
+  /** Nulo = nunca veio. */
+  lastVisitAt: string | null;
+  /** Desde a última visita, ou desde a entrada. */
+  daysAway: number;
+};
+
+/** O clube no histórico do cliente (GET /club-subscriptions/client/:id). */
+export type ClientClub = {
+  /** A mais recente, aberta ou encerrada; nulo = nunca assinou. */
+  subscription: ClubSubscription | null;
+  /** Soma todas as assinaturas que o cliente já teve. */
+  attendance: {
+    visits: number;
+    noShows: number;
+    /** Liberados sem cobrar. */
+    released: number;
+    /** Entre visitas em dias diferentes; nulo com menos de duas. */
+    averageIntervalDays: number | null;
+    lastVisitAt: string | null;
+    /** Os últimos 6 meses ("aaaa-mm"), do mais antigo ao atual. */
+    byMonth: { month: string; visits: number }[];
+  };
+};
+
+/** Atendimento marcado pelo clube (os cancelados não vêm). */
+export type ClientClubVisit = {
+  appointmentId: string;
+  startAt: string;
+  status: Exclude<AppointmentStatus, "CANCELLED">;
+  service: { id: string; name: string };
+  professional: { id: string; name: string };
+  /** Quem liberou sem cobrar. */
+  releasedBy: { id: string; name: string } | null;
+  /** Falta que o administrador escolheu não descontar. */
+  returnedAt: string | null;
+};
+
+export type ClientClubPayment = {
+  id: string;
+  clubName: string;
+  billing: ClubBilling;
+  months: number;
+  amount: string;
+  status: PaymentStatus;
+  dueDate: string | null;
+  paidAt: string | null;
+  /** Mês ou prazo coberto; nulo no adiantado que ainda não começou. */
+  periodStart: string | null;
+  periodEnd: string | null;
 };

@@ -17,6 +17,7 @@ export const ROUTES = [
   "/pacotes/planos/novo",
   "/pacotes/contratacoes",
   "/pacotes/contratacoes/nova",
+  "/clube",
   "/clube/assinantes",
   "/clube/assinantes/nova",
   "/clube/clubes",

@@ -5,6 +5,7 @@ export const HISTORY_TABS = [
   { id: "agendamentos", label: "Agendamentos" },
   { id: "recorrencias", label: "Recorrências" },
   { id: "pacotes", label: "Pacotes" },
+  { id: "clube", label: "Clube" },
   { id: "pagamentos", label: "Pagamentos" },
   { id: "anamnese", label: "Fichas de atendimento" },
   { id: "termos", label: "Documentos" },
@@ -12,15 +13,20 @@ export const HISTORY_TABS = [
 
 export type HistoryTab = (typeof HISTORY_TABS)[number]["id"];
 
-/** O que o usuário pode ver: Anamnese e Termos dependem da funcionalidade liberada. */
-export type HistoryTabAccess = { anamnesis: boolean; terms: boolean };
+/** O que o usuário pode ver: estas abas dependem da funcionalidade liberada. */
+export type HistoryTabAccess = {
+  anamnesis: boolean;
+  terms: boolean;
+  club: boolean;
+};
 
 /** Abas que o usuário enxerga, na ordem de exibição. */
 export function visibleHistoryTabs(access: HistoryTabAccess) {
   return HISTORY_TABS.filter(
     (tab) =>
       (tab.id !== "anamnese" || access.anamnesis) &&
-      (tab.id !== "termos" || access.terms),
+      (tab.id !== "termos" || access.terms) &&
+      (tab.id !== "clube" || access.club),
   );
 }
 

@@ -73,6 +73,7 @@ export const ORIGIN_LABELS = {
   appointment: "Atendimento",
   package: "Pacote",
   product: "Venda",
+  club: "Clube",
 } as const;
 
 /**
@@ -83,6 +84,10 @@ export const showsProducts = (
   report: { products: { count: number } },
   canSell: boolean,
 ) => canSell || report.products.count > 0;
+
+/** Mostra o Clube (cartão e série) só quando houve mensalidade no período. */
+export const showsClubs = (report: { clubs?: { count: number } }) =>
+  (report.clubs?.count ?? 0) > 0;
 
 /** Linha do pagamento sem método. */
 export const NO_METHOD_LABEL = "Sem método";

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Building2,
   CreditCard,
+  Crown,
   HandCoins,
   CalendarDays,
   ChartColumn,
@@ -26,6 +27,7 @@ import {
   type LucideIcon,
   LayoutDashboard,
 } from "lucide-react";
+import { isClubNew } from "@/components/club/club-launch";
 import { Logo } from "@/components/layout/Logo";
 import { SegmentLogo } from "@/components/layout/SegmentLogo";
 import { filterMenuByAccess } from "@/components/layout/menu-access";
@@ -68,6 +70,8 @@ type NavLink = {
 type NavGroup = {
   label: string;
   icon: LucideIcon;
+  /** Mostra o selo "NOVO" ao lado do nome. */
+  isNew?: () => boolean;
   children: { href: string; label: string; feature?: string }[];
 };
 
@@ -125,6 +129,17 @@ const packagesGroup: NavGroup = {
       label: "Contratações",
       feature: "contracts",
     },
+  ],
+};
+// Clube (screens/clube.md): só o ADMIN; fica depois de Pacotes, o outro jeito de
+// vender atendimentos com desconto.
+const clubGroup: NavGroup = {
+  label: "Clube",
+  icon: Crown,
+  isNew: isClubNew,
+  children: [
+    { href: "/clube/assinantes", label: "Assinantes", feature: "club" },
+    { href: "/clube/clubes", label: "Clubes", feature: "club" },
   ],
 };
 const financeGroup: NavGroup = {
@@ -557,7 +572,7 @@ function SidebarNav({
       peopleGroup,
       servicesLink,
       packagesGroup,
-      ...(isAdmin ? [classGroupsLink] : []),
+      ...(isAdmin ? [clubGroup, classGroupsLink] : []),
       // Atendimento ao cliente
       ...(isAdmin
         ? [anamnesisGroup]
@@ -660,7 +675,7 @@ function SidebarGroup({
   pathname,
   onNavigate,
 }: SidebarGroupProps) {
-  const { label, icon: Icon, children } = group;
+  const { label, icon: Icon, isNew, children } = group;
   const current = activeChildHref(pathname, children);
   const active = current !== undefined;
   const icon = (
@@ -683,7 +698,9 @@ function SidebarGroup({
               <span className="sr-only">{label}</span>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <TooltipContent side="right">{label}</TooltipContent>
+          <TooltipContent side="right">
+            {isNew?.() ? `${label} (novo)` : label}
+          </TooltipContent>
         </Tooltip>
         <DropdownMenuContent side="right" align="start" className="w-48">
           <DropdownMenuLabel>{label}</DropdownMenuLabel>
@@ -708,6 +725,11 @@ function SidebarGroup({
         {icon}
         {/* Nome do menu nunca quebra linha: se não couber, termina em "…". */}
         <span className="truncate">{label}</span>
+        {isNew?.() && (
+          <span className="shrink-0 rounded-full border border-sidebar-brand px-1.5 text-[0.625rem] font-bold tracking-wide text-sidebar-brand">
+            NOVO
+          </span>
+        )}
         <ChevronDown
           className="ml-auto size-4 shrink-0 group-data-[state=open]:rotate-180 motion-safe:transition-transform"
           aria-hidden="true"

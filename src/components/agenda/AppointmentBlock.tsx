@@ -3,7 +3,14 @@ import {
   recurrenceLabel,
   recurrenceShortLabel,
 } from "@/components/agenda/recurrence-label";
-import { CalendarClock, Clock, StickyNote, UserRound } from "lucide-react";
+import {
+  CalendarClock,
+  Clock,
+  Crown,
+  StickyNote,
+  UserRound,
+} from "lucide-react";
+import { clubUsageText } from "@/components/club/coverage-text";
 import { APPOINTMENT_STATUS } from "@/components/agenda/appointment-status";
 import { PersonAvatar } from "@/components/shared/PersonAvatar";
 import {
@@ -64,7 +71,7 @@ export function AppointmentBlock({
               onSelect?.(appointment);
             }
           }}
-          aria-label={`${appointment.start} ${appointment.clientName} ${appointment.serviceName}. Das ${appointment.start} às ${appointment.end}, com ${appointment.professionalName}. ${statusLabel}${appointment.overbooking ? ". Encaixe fora do horário de funcionamento" : ""}${appointment.recurrence ? `. ${recurrenceLabel(appointment.recurrence)}` : ""}`}
+          aria-label={`${appointment.start} ${appointment.clientName} ${appointment.serviceName}. Das ${appointment.start} às ${appointment.end}, com ${appointment.professionalName}. ${statusLabel}${appointment.overbooking ? ". Encaixe fora do horário de funcionamento" : ""}${appointment.recurrence ? `. ${recurrenceLabel(appointment.recurrence)}` : ""}${appointment.club ? ". Pelo clube" : ""}`}
           className={`absolute z-1 cursor-pointer overflow-hidden rounded-control border-l-[3px] py-1 pr-3 pl-2 ${
             faded ? "text-muted-foreground" : ""
           }`}
@@ -137,6 +144,15 @@ export function AppointmentBlock({
                   <span aria-hidden="true">-</span>
                 </span>
               )}
+              {appointment.club && (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex items-center gap-1 font-medium">
+                    <Crown className="size-4 shrink-0" aria-hidden="true" />
+                    Clube
+                  </span>
+                  <span aria-hidden="true">-</span>
+                </span>
+              )}
               <span className="truncate">{appointment.serviceName}</span>
             </p>
           )}
@@ -194,6 +210,12 @@ export function AppointmentBlock({
                 className="size-4 shrink-0"
               />
               {recurrenceLabel(appointment.recurrence)}
+            </li>
+          )}
+          {appointment.club && (
+            <li className="flex items-center gap-2">
+              <Crown className="size-4 shrink-0" aria-hidden="true" />
+              {clubUsageText(appointment.club)}
             </li>
           )}
           {appointment.note && (

@@ -1,7 +1,7 @@
 // Relatório financeiro: o que entrou no caixa (screens/relatorio-financeiro.md).
 
-/** Origem do pagamento: atendimento, contratação de pacote ou venda de produtos. */
-export type ReceivedOrigin = "appointment" | "package" | "product";
+/** Origem do pagamento: atendimento, pacote, venda de produtos ou clube. */
+export type ReceivedOrigin = "appointment" | "package" | "product" | "club";
 
 /** Valores em texto com duas casas. */
 export type ReceivedTotal = { count: number; amount: string };
@@ -12,6 +12,8 @@ export type FinancialReportPoint = {
   appointments: string;
   packages: string;
   products: string;
+  /** Mensalidades do clube (API antiga: ausente). */
+  clubs?: string;
 };
 
 export type FinancialReportMethod = ReceivedTotal & {
@@ -27,6 +29,7 @@ export type FinancialReport = {
   appointments: ReceivedTotal;
   packages: ReceivedTotal;
   products: ReceivedTotal;
+  clubs?: ReceivedTotal;
   series: { unit: "day" | "week"; points: FinancialReportPoint[] };
   byMethod: FinancialReportMethod[];
 };

@@ -132,6 +132,15 @@ describe("modelos de plano", () => {
     }
   });
 
+  it("Clube de assinaturas entra completo nos três, num grupo próprio", () => {
+    for (const key of keys) expect(template(key).matrix.club).toEqual(ALL);
+    expect(
+      ACCESS_GROUPS.find((group) => group.label === "Clube")?.features.map(
+        (feature) => feature.key,
+      ),
+    ).toEqual(["club"]);
+  });
+
   it("Essential: agenda, cadastros, pacotes, receber (comanda) e o Dashboard; sem gestão financeira, produtos, fichas e turmas", () => {
     const { matrix } = template("essential");
     for (const key of [

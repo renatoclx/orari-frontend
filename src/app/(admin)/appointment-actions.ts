@@ -14,8 +14,11 @@ import {
   markAppointmentNoShow,
   createAppointment,
   getAppointment,
+  getClubCoverage,
+  getClubMember,
   listAppointments,
   listClientAppointments,
+  returnClubCredit,
   updateAppointment,
 } from "@/services/appointment.service";
 import { getCurrentUser } from "@/services/auth.service";
@@ -26,6 +29,7 @@ import {
 import { listPeople } from "@/services/people.service";
 import type { AgendaAppointment, TimeRange } from "@/types/agenda";
 import type { WeekDay } from "@/types/business-hour";
+import type { ClubBookingChoice, ClubCoverage, ClubMember } from "@/types/club";
 import {
   dayBounds,
   formatLongDate,
@@ -262,6 +266,8 @@ export type CreateAppointmentInput = {
   note: string;
   /** Encaixe: fora do horário de funcionamento (a API exige a autorização). */
   overBooking?: boolean;
+  /** Cliente do clube: o que se decidiu no dialog. */
+  club?: ClubBookingChoice;
 };
 
 export type CreateAppointmentResult =
@@ -305,6 +311,7 @@ export async function createAppointmentAction(
       startAt: startAt.toISOString(),
       ...(input.note.trim() && { note: input.note.trim() }),
       ...(input.overBooking && { overBooking: true }),
+      ...(input.club && { club: input.club }),
     });
 
     revalidatePath("/");
@@ -366,6 +373,8 @@ export type UpdateAppointmentActionInput = {
   /** Texto vazio remove a observação. */
   note?: string;
   overBooking?: boolean;
+  /** Cliente do clube: o que se decidiu no dialog. */
+  club?: ClubBookingChoice;
 };
 
 export type UpdateAppointmentResult =
@@ -404,6 +413,7 @@ export async function updateAppointmentAction(
       }),
       ...(input.note !== undefined && { note: input.note.trim() || null }),
       ...(input.overBooking && { overBooking: true }),
+      ...(input.club && { club: input.club }),
     });
 
     revalidatePath("/");
@@ -512,4 +522,80 @@ export async function listClientAgendaAction(
   } catch (error) {
     return failureFrom(error);
   }
+}
+
+/** O clube do cliente. Sem resposta, a faixa só não aparece. */
+export async function getClubMemberAction(
+  clientId: string,
+): Promise<ClubMember | null> {
+  if (!isUuid(clientId)) return null;
+  try {
+    return await getClubMember(clientId);
+  } catch {
+    return null;
+  }
+}
+
+export type ClubCoverageInput = {
+  clientId: string;
+  serviceId: string;
+  /** Dia, "aaaa-mm-dd", e horário, "HH:mm", no fuso da empresa. */
+  date: string;
+  time: string;
+  /** Na alteração, o agendamento que está sendo mudado. */
+  appointmentId?: string;
+};
+
+export type ClubCoverageResult =
+  | { ok: true; coverage: ClubCoverage | null; canRelease: boolean }
+  | ActionFailure;
+
+/** O clube do cliente cobre este horário? É a pergunta antes de salvar. */
+export async function getClubCoverageAction({
+  date,
+  time,
+  ...query
+}: ClubCoverageInput): Promise<ClubCoverageResult> {
+  if (
+    !isUuid(query.clientId) ||
+    !isUuid(query.serviceId) ||
+    !isDateString(date) ||
+    !/^\d{2}:\d{2}$/.test(time)
+  ) {
+    return { ok: false, message: "Preencha todos os campos obrigatórios." };
+  }
+  try {
+    const { company, type } = await getCurrentUser();
+    const startAt = new Date(
+      dayBounds(date, company.timezone).from.getTime() +
+        timeToMinutes(time) * 60_000,
+    ).toISOString();
+    return {
+      ok: true,
+      coverage: await getClubCoverage({
+        clientId: query.clientId,
+        serviceId: query.serviceId,
+        startAt,
+        ...(query.appointmentId && { appointmentId: query.appointmentId }),
+      }),
+      canRelease: type === "ADMIN",
+    };
+  } catch (error) {
+    return failureFrom(error);
+  }
+}
+
+/** Devolve ao saldo o crédito de uma falta. */
+export async function returnClubCreditAction(
+  id: string,
+): Promise<{ ok: true } | ActionFailure> {
+  if (!isUuid(id)) return { ok: false, message: "Pedido inválido." };
+  try {
+    await returnClubCredit(id);
+  } catch (error) {
+    return failureFrom(error);
+  }
+  revalidatePath("/");
+  revalidatePath("/clube", "layout");
+  return { ok: true };
 }

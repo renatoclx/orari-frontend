@@ -161,6 +161,7 @@ function AppointmentRow({
   const details = [
     appointment.serviceName,
     appointment.overbooking ? "Encaixe" : null,
+    appointment.club ? "Clube" : null,
   ]
     .filter(Boolean)
     .join(" · ");

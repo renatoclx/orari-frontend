@@ -16,12 +16,14 @@ const config = {
   appointments: { label: "Atendimentos", color: "var(--chart-info)" },
   packages: { label: "Pacotes", color: "var(--chart-positive)" },
   products: { label: "Produtos", color: "var(--chart-cat-2)" },
+  clubs: { label: "Clube", color: "var(--chart-cat-5)" },
 } satisfies ChartConfig;
 type Key = keyof typeof config;
-// Com Produtos, o índigo fica no meio da pilha: no escuro, verde e laranja
+// Com Produtos ou Clube, o índigo fica no meio da pilha: no escuro, verde e laranja
 // lado a lado se confundem para quem tem deuteranopia (ΔE 4,5).
 const BASE_KEYS: Key[] = ["appointments", "packages"];
-const WITH_PRODUCTS: Key[] = ["packages", "appointments", "products"];
+// O rosa do Clube fica no topo, longe do verde, pelo mesmo motivo.
+const EXTRA_BASE: Key[] = ["packages", "appointments"];
 
 // O Recharts precisa de números; a API manda texto com duas casas.
 type Row = {
@@ -29,8 +31,10 @@ type Row = {
   appointments: number;
   packages: number;
   products: number;
+  clubs: number;
 };
-const rowTotal = (row: Row) => row.appointments + row.packages + row.products;
+const rowTotal = (row: Row) =>
+  row.appointments + row.packages + row.products + row.clubs;
 
 // "05/11" a partir de "2026-11-05".
 const shortDate = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
@@ -90,7 +94,7 @@ function TooltipBody({
 
 /**
  * Recebido por dia (ou semana, em período longo), com atendimentos, pacotes e
- * (quando a empresa vende) produtos empilhados.
+ * (quando há) produtos e clube empilhados.
  */
 export function FinancialPeriodChart({
   series,
@@ -103,13 +107,18 @@ export function FinancialPeriodChart({
   /** Versão de impressão: sem animação (a folha sai com as barras inteiras). */
   print?: boolean;
 }) {
-  const keys = products ? WITH_PRODUCTS : BASE_KEYS;
   const rows: Row[] = series.points.map((point) => ({
     date: point.date,
     appointments: Number(point.appointments),
     packages: Number(point.packages),
     products: Number(point.products ?? 0),
+    clubs: Number(point.clubs ?? 0),
   }));
+  // O Clube só entra quando houve mensalidade: não ocupa a legenda à toa.
+  const extras: Key[] = [];
+  if (products) extras.push("products");
+  if (rows.some((row) => row.clubs > 0)) extras.push("clubs");
+  const keys = extras.length > 0 ? [...EXTRA_BASE, ...extras] : BASE_KEYS;
   const empty = rows.every((row) => rowTotal(row) === 0);
 
   return (

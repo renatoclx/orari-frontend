@@ -47,6 +47,7 @@ export function toAgendaAppointment(
     status: item.status,
     recurrence: item.recurringAppointment,
     paid: item.payment?.status === "PAID" && item.payment.deletedAt === null,
+    club: item.clubUsage ?? null,
     classSession: item.classSession,
     cancelReason: item.cancelReason,
   };

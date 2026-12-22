@@ -49,7 +49,11 @@ type RescheduleSessionDialogProps = {
   onSubmit: (
     date: string,
     time: string,
-  ) => Promise<{ ok: true } | { ok: false; message: string }>;
+  ) => Promise<
+    | { ok: true }
+    // `backed`: a pessoa voltou para escolher outro horário (não é erro).
+    | { ok: false; message: string; backed?: boolean }
+  >;
   onOpenChange: (open: boolean) => void;
 };
 
@@ -153,6 +157,7 @@ function RescheduleForm({
         onOpenChange(false);
         return;
       }
+      if ("backed" in result && result.backed) return;
       setError(result.message);
       toast.error(
         replacement

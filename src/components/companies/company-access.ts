@@ -52,6 +52,14 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
     ],
   },
   {
+    // Clube de assinaturas (só o ADMIN): Exclui/Inativa = inativar o clube e
+    // cancelar a assinatura. A API exige ver Clientes, Serviços e Agendamentos.
+    label: "Clube",
+    features: [
+      { key: "club", label: "Clube de assinaturas", actions: ALL_ACTIONS },
+    ],
+  },
+  {
     label: "Financeiro",
     features: [
       { key: "tabs", label: "Comandas", actions: ALL_ACTIONS },
@@ -320,7 +328,7 @@ export function toggleGroup(
 // as mensagens entram em todos; o WhatsApp, quando vier, será adicional pago.
 
 // Essential (nail designer, designer de sobrancelhas): a agenda, os cadastros,
-// o app do cliente e do profissional, os pacotes, e receber o cliente (comanda,
+// o app do cliente e do profissional, os pacotes, o clube, e receber o cliente (comanda,
 // que também baixa as parcelas de pacote, e métodos de pagamento), com o
 // Dashboard e os relatórios da agenda.
 const ESSENTIAL_KEYS = [
@@ -337,6 +345,7 @@ const ESSENTIAL_KEYS = [
   "professional-app",
   "plans",
   "contracts",
+  "club",
   "tabs",
   "payment-methods",
   "payments",

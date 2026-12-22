@@ -4,6 +4,7 @@ import {
   financialReportParams,
   financialReportQuery,
   readFinancialReportFilters,
+  showsClubs,
 } from "@/components/financial-report/financial-report-filters";
 
 const month = { from: "2026-11-01", to: "2026-11-30" };
@@ -53,5 +54,14 @@ describe("financialReportParams", () => {
     expect(
       financialReportParams({ method: ALL_METHODS, from: "", to: "" }),
     ).toEqual({ from: undefined, to: undefined, paymentMethodId: undefined });
+  });
+});
+
+describe("showsClubs", () => {
+  it("só quando houve mensalidade no período", () => {
+    expect(showsClubs({ clubs: { count: 1 } })).toBe(true);
+    expect(showsClubs({ clubs: { count: 0 } })).toBe(false);
+    // API antiga, sem o campo.
+    expect(showsClubs({})).toBe(false);
   });
 });

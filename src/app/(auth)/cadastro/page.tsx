@@ -7,13 +7,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * Cadastro sozinho (screens/cadastro.md): o plano chega da landing
- * (?plano=essencial|plus|clinical; sem ele, o Plus).
+ * Cadastro sozinho (screens/cadastro.md): o plano sai do segmento da landing
+ * (?segmento=essential|barber|salon|clinical; sem ele, o Plus). O ?plano= é dos
+ * links antigos, que continuam valendo.
  */
 export default async function SignupPage({
   searchParams,
 }: PageProps<"/cadastro">) {
-  const { plano } = await searchParams;
+  const { segmento, plano } = await searchParams;
   return (
     <div className="w-full max-w-md">
       <div className="mb-6 space-y-2">
@@ -22,7 +23,7 @@ export default async function SignupPage({
           Crie a conta do seu negócio e comece a agendar agora mesmo.
         </p>
       </div>
-      <SignupForm initialPlan={planFromQuery(plano)} />
+      <SignupForm initialPlan={planFromQuery(segmento ?? plano)} />
     </div>
   );
 }

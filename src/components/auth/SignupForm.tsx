@@ -96,7 +96,7 @@ export function SignupForm({ initialPlan }: { initialPlan: SubscriptionPlan }) {
       )}
 
       {/* Plano num select (nome e preço) para o formulário não crescer; o
-          resumo do escolhido fica embaixo. Vem da landing pelo ?plano=. */}
+          resumo do escolhido fica embaixo. Vem da landing pelo ?segmento=. */}
       <FormField id="signup-plan" label="Plano do teste" required>
         <Select
           value={values.plan}

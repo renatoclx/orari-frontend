@@ -5,7 +5,7 @@ A empresa cria a própria conta pela landing e começa um **teste grátis de 20 
 ## Acesso
 
 - Rota pública `/cadastro` (mesmo layout do login: formulário à esquerda, painel da marca à direita). Com sessão, vai para o sistema, como o login.
-- O plano chega da landing: `/cadastro?plano=essencial`, `?plano=plus` ou `?plano=clinical` (sem ele, o Plus).
+- O segmento chega da landing: `/cadastro?segmento=essential|barber|salon|clinical`. Barber e Salon usam o Plus (também o padrão). Os links antigos com `?plano=` continuam valendo.
 - No login, abaixo do botão: "Ainda não usa o Orari? **Teste grátis por 20 dias**".
 
 ## Formulário
@@ -29,4 +29,4 @@ A empresa cria a própria conta pela landing e começa um **teste grátis de 20 
 ## Pendências
 
 - Confirmação do e-mail e "esqueci a senha" dependem de um serviço de envio de e-mail (decidido em 2026-11-17: lançar sem).
-- Os botões da landing devem apontar para `https://app.orariapp.com.br/cadastro?plano=<plano>`.
+- Os botões da landing devem apontar para `https://app.orariapp.com.br/cadastro?segmento=<segmento>`.

@@ -19,7 +19,14 @@ const valid: SignupValues = {
 };
 
 describe("cadastro sozinho", () => {
-  it("plano da landing; sem ele, o Plus", () => {
+  it("segmento da landing: cada um abre no seu plano", () => {
+    expect(planFromQuery("essential")).toBe("ESSENTIAL");
+    expect(planFromQuery("barber")).toBe("PLUS");
+    expect(planFromQuery("salon")).toBe("PLUS");
+    expect(planFromQuery("clinical")).toBe("CLINICAL");
+  });
+
+  it("links antigos por plano; sem nada, o Plus", () => {
     expect(planFromQuery("essencial")).toBe("ESSENTIAL");
     expect(planFromQuery("clinical")).toBe("CLINICAL");
     expect(planFromQuery(undefined)).toBe("PLUS");

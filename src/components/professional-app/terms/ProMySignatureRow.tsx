@@ -32,7 +32,7 @@ export function ProMySignatureRow({
         <span className="min-w-0 flex-1 space-y-0.5">
           <span className="block font-medium">Minha assinatura</span>
           <span className="block text-sm text-muted-foreground">
-            Usada quando você assina um termo
+            Usada quando você assina um documento
           </span>
         </span>
         <ChevronRight

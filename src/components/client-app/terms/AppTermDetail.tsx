@@ -60,12 +60,12 @@ export function AppTermDetail({
     return (
       <>
         <MenuSubpageHeader
-          title="Termo"
+          title="Documento"
           backHref="/app/menu/termos"
-          backLabel="Termos"
+          backLabel="Documentos"
         />
         <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
-          Este termo foi cancelado pela empresa.
+          Este documento foi cancelado pela empresa.
         </p>
       </>
     );
@@ -87,7 +87,7 @@ export function AppTermDetail({
     startTransition(async () => {
       const result = await revokeAppTermAction(term.id);
       if (result.ok) {
-        toast.success("Termo revogado.");
+        toast.success("Documento revogado.");
         setConfirmRevoke(false);
       } else toast.error(result.message);
     });
@@ -103,7 +103,7 @@ export function AppTermDetail({
         title={term.title}
         description={term.subtitle ?? term.placeName}
         backHref="/app/menu/termos"
-        backLabel="Termos"
+        backLabel="Documentos"
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={badge.variant}>{badge.label}</Badge>
@@ -163,7 +163,10 @@ export function AppTermDetail({
         {actions.revocationReceipt && (
           <a
             href={`/app/menu/termos/${term.id}/revocation`}
-            className={cn(buttonVariants({ variant: "outline" }), "h-12 w-full")}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-12 w-full",
+            )}
           >
             <FileX2 aria-hidden="true" />
             Baixar comprovante de revogação
@@ -190,8 +193,8 @@ export function AppTermDetail({
       <ConfirmDialog
         open={confirmRevoke}
         onOpenChange={setConfirmRevoke}
-        title="Revogar este termo?"
-        description="A empresa verá que você revogou e o termo deixa de valer."
+        title="Revogar este documento?"
+        description="A empresa verá que você revogou e o documento deixa de valer."
         confirmLabel="Revogar"
         pendingLabel="Revogando…"
         pending={pending}

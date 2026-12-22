@@ -158,7 +158,7 @@ export function TermTemplateForm({
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               Mudar o título, o texto, os campos ou os itens cria a versão{" "}
               {template.currentVersion.version + 1} do modelo e vale para os
-              próximos envios; os termos já enviados não mudam.
+              próximos envios; os documentos já enviados não mudam.
             </p>
           )}
 
@@ -193,7 +193,7 @@ export function TermTemplateForm({
             </FormField>
             <FormField
               id="term-title"
-              label="Título do termo"
+              label="Título do documento"
               required
               error={errors.title}
             >
@@ -212,7 +212,7 @@ export function TermTemplateForm({
                 value={values.subtitle}
                 maxLength={SUBTITLE_MAX}
                 onChange={(event) => set("subtitle", event.target.value)}
-                placeholder="Ex.: Ficha de anamnese e exame físico: aplicação TBA"
+                placeholder="Ex.: Ficha de atendimento e exame físico: aplicação TBA"
                 aria-describedby="term-subtitle-help"
               />
               <p
@@ -253,7 +253,7 @@ export function TermTemplateForm({
           <div id="term-body" className="space-y-2">
             <Label id="term-body-label">
               <span>
-                Texto do termo
+                Texto do documento
                 <span className="ml-0.5 text-destructive" aria-hidden="true">
                   *
                 </span>

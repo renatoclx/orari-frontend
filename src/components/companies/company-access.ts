@@ -103,7 +103,7 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
     ],
   },
   {
-    label: "Anamnese",
+    label: "Fichas de atendimento",
     features: [
       { key: "anamnesis", label: "Fichas", actions: ALL_ACTIONS },
       {
@@ -115,16 +115,16 @@ export const ACCESS_GROUPS: { label: string; features: AccessFeature[] }[] = [
     ],
   },
   {
-    label: "Termos",
+    label: "Documentos",
     features: [
       {
         key: "term-templates",
-        label: "Modelos de termo",
+        label: "Modelos de documento",
         actions: ALL_ACTIONS,
       },
       // Só o ADMIN. Visualiza = listar, ver e baixar; Cria = enviar; Edita =
       // assinar; Exclui/Inativa = cancelar e registrar revogação.
-      { key: "terms", label: "Termos enviados", actions: ALL_ACTIONS },
+      { key: "terms", label: "Documentos a assinar", actions: ALL_ACTIONS },
     ],
   },
   {

@@ -19,7 +19,7 @@ export function PendingTermsCard({
         href={href}
         className="flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
-        Ver termos
+        Ver documentos
       </Link>
     </section>
   );

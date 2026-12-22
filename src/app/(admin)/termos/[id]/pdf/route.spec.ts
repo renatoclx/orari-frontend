@@ -29,7 +29,7 @@ describe("GET /termos/[id]/pdf", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("content-disposition")).toBe(
-      'inline; filename="termo.pdf"',
+      'inline; filename="documento.pdf"',
     );
   });
 

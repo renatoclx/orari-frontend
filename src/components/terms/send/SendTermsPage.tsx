@@ -47,12 +47,12 @@ export async function SendTermsPage({ clientId }: SendTermsPageProps) {
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
-          Termos enviados
+          Documentos a assinar
         </Link>
-        <h1 className="text-2xl font-semibold">Enviar termos</h1>
+        <h1 className="text-2xl font-semibold">Enviar documentos</h1>
         <p className="text-sm text-muted-foreground">
-          Escolha o cliente, o profissional e os termos. O texto é preenchido e
-          guardado no envio.
+          Escolha o cliente, o profissional e os documentos. O texto é
+          preenchido e guardado no envio.
         </p>
       </div>
 

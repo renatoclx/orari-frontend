@@ -145,7 +145,7 @@ export function TermsToolbar({
         <Button asChild className="w-full sm:ml-auto sm:w-auto">
           <Link href={`${BASE_PATH}/enviar`}>
             <Send aria-hidden="true" />
-            Enviar termos
+            Enviar documentos
           </Link>
         </Button>
       )}

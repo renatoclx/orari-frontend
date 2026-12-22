@@ -24,15 +24,15 @@ describe("termBadge", () => {
 
 describe("termsCount", () => {
   it("concorda com o número", () => {
-    expect(termsCount(1)).toBe("1 termo");
-    expect(termsCount(2)).toBe("2 termos");
+    expect(termsCount(1)).toBe("1 documento");
+    expect(termsCount(2)).toBe("2 documentos");
   });
 });
 
 describe("homeTermsText", () => {
   it("monta o texto do card do Início", () => {
-    expect(homeTermsText(1)).toBe("Você tem 1 termo para assinar");
-    expect(homeTermsText(3)).toBe("Você tem 3 termos para assinar");
+    expect(homeTermsText(1)).toBe("Você tem 1 documento para assinar");
+    expect(homeTermsText(3)).toBe("Você tem 3 documentos para assinar");
   });
 });
 

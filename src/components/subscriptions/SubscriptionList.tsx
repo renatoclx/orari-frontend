@@ -36,7 +36,7 @@ function planText(subscription: Subscription): string {
     planLabel(subscription.plan),
     extras > 0 &&
       `+ ${extras} ${extras === 1 ? "profissional" : "profissionais"}`,
-    subscription.anamnesisAddon && "+ anamnese",
+    subscription.anamnesisAddon && "+ fichas de atendimento",
   ]
     .filter(Boolean)
     .join(" ");

@@ -31,16 +31,22 @@ export function HistoryTerms({
           <Button asChild className="max-sm:w-full">
             <Link href={`/termos/enviar?cliente=${clientId}`}>
               <Send aria-hidden="true" />
-              Enviar termos
+              Enviar documentos
             </Link>
           </Button>
         </div>
       )}
       <ListCard
-        columns={["Termo", "Profissional", "Enviado em", "Situação", "Ações"]}
+        columns={[
+          "Documento",
+          "Profissional",
+          "Enviado em",
+          "Situação",
+          "Ações",
+        ]}
         emptyMessage={
           terms.length === 0
-            ? "Nenhum termo enviado a este cliente."
+            ? "Nenhum documento enviado a este cliente."
             : undefined
         }
         cards={terms.map((term) => (

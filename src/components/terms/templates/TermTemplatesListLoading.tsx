@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function TermTemplatesListLoading() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Modelos de termo</h1>
+      <h1 className="text-2xl font-semibold">Modelos de documento</h1>
       <div className="flex items-center justify-between gap-3">
         <Skeleton className="h-10 w-72" />
       </div>

@@ -21,7 +21,7 @@ export function validateSendForm(
   if (!values.clientId) errors.client = "Escolha o cliente";
   if (!values.professionalId) errors.professional = "Escolha o profissional";
   if (values.templateIds.length === 0) {
-    errors.templates = "Escolha ao menos um termo";
+    errors.templates = "Escolha ao menos um documento";
   }
 
   // Rótulos na ordem em que os campos aparecem na tela.

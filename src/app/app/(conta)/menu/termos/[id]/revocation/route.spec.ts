@@ -36,7 +36,7 @@ describe("GET /app/menu/termos/[id]/revocation", () => {
   });
 
   it("erro da API: volta para a página do termo, sem arquivo", async () => {
-    getPdf.mockRejectedValue(new ApiError(409, "Este termo não foi revogado"));
+    getPdf.mockRejectedValue(new ApiError(409, "Este documento não foi revogado"));
     const response = await call(ID);
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe(

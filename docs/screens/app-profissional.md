@@ -21,7 +21,7 @@ Mesmo PWA do cliente (`/app`); muda o que aparece conforme quem entrou. Só cons
   3. **Mês**: Concluídos (com "+N que no mês anterior", só quando o mês anterior teve concluídos), Clientes atendidos, Faltas e Cancelados.
   4. **Comissão** (só se a clínica usa comissões e ele recebe): comissão do mês e a receber; leva a Comissões. Se a chamada falhar, o Início abre sem ele.
   5. **Próximos agendamentos**: os 3 seguintes depois de hoje, cada um com o dia, a hora e o cliente ou a turma; leva à Agenda do dia.
-  6. **Termos para assinar**: aparece quando há termos pendentes e leva à lista.
+  6. **Documentos para assinar**: aparece quando há documentos pendentes e leva à lista.
 - Conta como na Agenda: a turma é um atendimento por sessão e o cancelado não entra. **Faltas e cancelados** contam marcações (cada aluno da turma é uma); **Clientes atendidos** são clientes distintos com atendimento concluído no mês.
 
 ## Agenda (`/app/agenda`)
@@ -42,7 +42,7 @@ Mesmo PWA do cliente (`/app`); muda o que aparece conforme quem entrou. Só cons
 
 - Foto, nome e telefone formatado; os botões **Ligar** (`tel:`) e **WhatsApp** (`wa.me`) só quando o telefone tem DDD e número; sem telefone, "Sem telefone cadastrado".
 - Último atendimento e próximo; abaixo, **Atendimentos**: os 50 mais recentes dele com esse cliente, do mais novo ao mais antigo, com data e hora, status (ícone e nome), serviço, duração e preço, selos de **Turma**, **Pacote**, **Recorrente** ou **Encaixe** e a observação. Cancelado e falta ficam esmaecidos.
-- Sem pagamento, anamnese, e-mail, CPF nem endereço. Cliente que não é dele (ou id inválido): página "Não encontramos esta página", com "Voltar ao Início".
+- Sem pagamento, fichas de atendimento, e-mail, CPF nem endereço. Cliente que não é dele (ou id inválido): página "Não encontramos esta página", com "Voltar ao Início".
 
 ## Comissões (`/app/comissoes`)
 
@@ -54,15 +54,15 @@ Mesmo PWA do cliente (`/app`); muda o que aparece conforme quem entrou. Só cons
 - **Fechamentos** (`/app/comissoes/fechamentos`), 10 por página: "Recibo nº 0001", data e método do pagamento e o valor pago; o desfeito vem esmaecido com "Desfeito" (o número não volta). Vazio: "Nenhum fechamento ainda".
 - **Recibo** (`/app/comissoes/fechamentos/<id>`): empresa e CPF/CNPJ, profissional, "Atendimentos até", pago em, comissões, adiantamentos, **valor pago**, os atendimentos (os 10 primeiros e **Ver todos os atendimentos**, que abre os demais; o recibo é um documento, não se divide em páginas) e os adiantamentos. Sem os nomes de quem fechou. O de outro profissional (ou id inválido): "não encontrado".
 
-## Termos para assinar (`/app/termos`)
+## Documentos para assinar (`/app/termos`)
 
-- Lista só os termos pendentes do profissional: título, cliente e "Enviado em…". Não há PDF no app do profissional.
+- Lista só os documentos pendentes do profissional: título, cliente e "Enviado em…". Não há PDF no app do profissional.
 - **Detalhe:**
   - O texto completo e o que o cliente marcou.
   - **Assinar** usa "Minha assinatura" num toque.
   - Sem assinatura cadastrada, abre o cadastro dela e assina em seguida.
   - Sem permissão para cadastrar a assinatura, o app explica a quem pedir.
-- O aviso "Termo para assinar" chega no sino. Para um usuário ADMIN, o aviso abre o termo no painel.
+- O aviso "Documento para assinar" chega no sino. Para um usuário ADMIN, o aviso abre o documento no painel.
 
 ## Avisos e o sino (`/app/avisos`)
 
@@ -75,7 +75,7 @@ Mesmo PWA do cliente (`/app`); muda o que aparece conforme quem entrou. Só cons
 
 ## Menu (`/app/menu`)
 
-- **Termos para assinar** (com o número de pendentes) e **Minha assinatura**, só com a funcionalidade `terms`.
+- **Documentos para assinar** (com o número de pendentes) e **Minha assinatura**, só com a funcionalidade `terms`.
 - Nome, telefone formatado e clínica; **Avisos no celular** (ativar o push neste aparelho e as preferências); **Alterar senha** (senha atual, nova e confirmação; continua entrado, com aviso) e **Sair**.
 
 ## Pendências

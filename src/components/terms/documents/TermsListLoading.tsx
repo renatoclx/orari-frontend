@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function TermsListLoading() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Termos enviados</h1>
+      <h1 className="text-2xl font-semibold">Documentos a assinar</h1>
       <Skeleton className="h-10 w-full max-w-3xl" />
       <div className="min-h-0 flex-1 space-y-1 rounded-card border border-border bg-card p-4">
         {Array.from({ length: 8 }, (_, index) => (

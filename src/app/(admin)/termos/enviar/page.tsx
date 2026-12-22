@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SendTermsPage } from "@/components/terms/send/SendTermsPage";
 
 export const metadata: Metadata = {
-  title: "Enviar termos | Orari",
+  title: "Enviar documentos | Orari",
 };
 
 export default async function SendTermsRoute({

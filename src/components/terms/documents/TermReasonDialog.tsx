@@ -13,19 +13,19 @@ export type TermReasonKind = "cancel" | "revoke";
 // Textos de cada ação: cancelar vale antes de assinado; revogar, depois.
 const COPY = {
   cancel: {
-    title: "Cancelar termo?",
+    title: "Cancelar documento?",
     description:
-      "O termo deixa de valer e não poderá mais ser assinado. Isso não pode ser desfeito.",
-    confirm: "Cancelar termo",
+      "O documento deixa de valer e não poderá mais ser assinado. Isso não pode ser desfeito.",
+    confirm: "Cancelar documento",
     pending: "Cancelando…",
-    success: "Termo cancelado.",
-    failure: "Não foi possível cancelar o termo.",
+    success: "Documento cancelado.",
+    failure: "Não foi possível cancelar o documento.",
     icon: Ban,
   },
   revoke: {
     title: "Registrar revogação?",
     description:
-      "O termo assinado continua guardado, mas passa a constar como revogado. Isso não pode ser desfeito.",
+      "O documento assinado continua guardado, mas passa a constar como revogado. Isso não pode ser desfeito.",
     confirm: "Registrar revogação",
     pending: "Registrando…",
     success: "Revogação registrada.",

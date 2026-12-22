@@ -142,7 +142,7 @@ function Content({
       <DialogHeader>
         <DialogTitle>Minha assinatura</DialogTitle>
         <DialogDescription>
-          Ela será usada quando você assinar um termo.
+          Ela será usada quando você assinar um documento.
         </DialogDescription>
       </DialogHeader>
 

@@ -308,7 +308,7 @@ function UserForm({
             <p className="text-xs text-muted-foreground">
               {onlyApp
                 ? "O usuário só de app é sempre de um profissional: ele entra pelo aplicativo e vê a agenda, os clientes e as comissões dele."
-                : "Vincule ao cadastro de um profissional (acesso às fichas de anamnese) ou de um funcionário, como a recepção."}
+                : "Vincule ao cadastro de um profissional (acesso às fichas de atendimento) ou de um funcionário, como a recepção."}
             </p>
           </FormField>
           {linkType && (

@@ -126,7 +126,7 @@ export function TermList({
   return (
     <ListCard
       columns={[
-        "Termo",
+        "Documento",
         "Cliente",
         "Profissional",
         "Enviado em",
@@ -136,8 +136,8 @@ export function TermList({
       emptyMessage={
         terms.length === 0
           ? filtered
-            ? "Nenhum termo encontrado para o filtro."
-            : "Nenhum termo enviado ainda."
+            ? "Nenhum documento encontrado para o filtro."
+            : "Nenhum documento enviado ainda."
           : undefined
       }
       cards={terms.map((term) => (

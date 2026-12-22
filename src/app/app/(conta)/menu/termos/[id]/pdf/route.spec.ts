@@ -29,7 +29,7 @@ describe("GET /app/menu/termos/[id]/pdf", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("content-disposition")).toBe(
-      'attachment; filename="termo.pdf"',
+      'attachment; filename="documento.pdf"',
     );
   });
 

@@ -46,7 +46,7 @@ export function AppTermList({ terms }: { terms: ClientTermList }) {
   if (terms.toSign.length === 0 && terms.signed.length === 0) {
     return (
       <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
-        Nenhum termo por aqui.
+        Nenhum documento por aqui.
       </p>
     );
   }

@@ -75,7 +75,8 @@ export async function AuditPage({ searchParams }: AuditPageProps) {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Auditoria</h1>
         <p className="text-sm text-muted-foreground">
-          Quem consultou ou alterou os dados da anamnese. Somente leitura.
+          Quem consultou ou alterou os dados das fichas de atendimento. Somente
+          leitura.
         </p>
       </div>
 

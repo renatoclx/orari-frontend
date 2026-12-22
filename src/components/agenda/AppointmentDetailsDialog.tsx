@@ -397,7 +397,7 @@ function Details({
             <Button asChild variant="outline">
               <Link href={`/clientes/${appointment.clientId}?aba=anamnese`}>
                 <ClipboardList aria-hidden="true" />
-                Anamnese
+                Fichas de atendimento
               </Link>
             </Button>
           )}

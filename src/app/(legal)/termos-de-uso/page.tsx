@@ -61,7 +61,7 @@ const SECTIONS: LegalSection[] = [
   {
     title: "Dados dos clientes do negócio",
     body: [
-      "Os dados que o cliente cadastra sobre os próprios clientes (inclusive fichas de anamnese, que são dados de saúde) pertencem ao cliente, que é o controlador desses dados pela LGPD. O Orari os trata como operador, só para prestar o serviço, conforme a Política de Privacidade.",
+      "Os dados que o cliente cadastra sobre os próprios clientes (inclusive fichas de atendimento, que são dados de saúde) pertencem ao cliente, que é o controlador desses dados pela LGPD. O Orari os trata como operador, só para prestar o serviço, conforme a Política de Privacidade.",
       "O cliente é responsável por ter base legal para cadastrar esses dados e por atender aos pedidos dos titulares.",
     ],
   },

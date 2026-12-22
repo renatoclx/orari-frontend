@@ -142,7 +142,7 @@ export function AnamnesisPdfDialog({
               {/* Em alguns celulares o PDF não aparece embutido: a nova aba resolve. */}
               <iframe
                 src={pdfUrl}
-                title="Ficha de anamnese em PDF"
+                title="Ficha de atendimento em PDF"
                 className="h-[65vh] w-full rounded-control border border-border"
               />
               <div className="flex justify-end">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AnamnesisDetailPage } from "@/components/anamnesis/records/AnamnesisDetailPage";
 
 export const metadata: Metadata = {
-  title: "Ficha de anamnese | Orari",
+  title: "Ficha de atendimento | Orari",
 };
 
 export default async function AnamnesisDetailRoute({

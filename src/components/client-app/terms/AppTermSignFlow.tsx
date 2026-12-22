@@ -86,7 +86,7 @@ export function AppTermSignFlow({
       });
       if (result.ok) {
         // O servidor guarda esta assinatura na conta para os próximos termos.
-        toast.success("Termo assinado. Obrigado!");
+        toast.success("Documento assinado. Obrigado!");
         onDone();
         return;
       }
@@ -169,8 +169,8 @@ export function AppTermSignFlow({
         </p>
         {/* Transparência: a assinatura fica guardada e o cliente sabe onde apagar. */}
         <p className="text-sm text-muted-foreground">
-          Sua assinatura fica guardada no app para os próximos termos. Você pode
-          apagá-la em Menu → Termos.
+          Sua assinatura fica guardada no app para os próximos documentos. Você
+          pode apagá-la em Menu → Documentos.
         </p>
       </header>
       {/* form: Enter (ou "Ir" no teclado do celular) avança. */}

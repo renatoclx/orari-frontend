@@ -111,7 +111,7 @@ function TermFillForm({
         if (active) {
           setLoad({
             state: "error",
-            message: "Não foi possível buscar as informações do termo.",
+            message: "Não foi possível buscar as informações do documento.",
           });
         }
       });
@@ -153,7 +153,7 @@ function TermFillForm({
       <DialogHeader>
         <DialogTitle>{target.name}</DialogTitle>
         <DialogDescription>
-          Preencha as informações do atendimento para este termo.
+          Preencha as informações do atendimento para este documento.
         </DialogDescription>
       </DialogHeader>
 
@@ -179,7 +179,7 @@ function TermFillForm({
       {load.state === "ready" &&
         (load.fields.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Este termo não tem informações para preencher.
+            Este documento não tem informações para preencher.
           </p>
         ) : (
           <div className="space-y-4">

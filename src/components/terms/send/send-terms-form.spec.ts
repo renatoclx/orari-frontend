@@ -37,7 +37,7 @@ describe("validateSendForm", () => {
 
   it("pede ao menos um termo", () => {
     expect(validateSendForm({ ...valid, templateIds: [] }, fields)).toEqual({
-      templates: "Escolha ao menos um termo",
+      templates: "Escolha ao menos um documento",
     });
   });
 
@@ -66,7 +66,7 @@ describe("validateSendForm", () => {
     ).toEqual({
       client: "Escolha o cliente",
       professional: "Escolha o profissional",
-      templates: "Escolha ao menos um termo",
+      templates: "Escolha ao menos um documento",
     });
   });
 });

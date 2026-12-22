@@ -177,7 +177,7 @@ export function TermTemplateList({
           <p className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">
             {filtered
               ? "Nenhum modelo encontrado para a busca ou o filtro."
-              : "Nenhum modelo de termo cadastrado. Cadastre o primeiro!"}
+              : "Nenhum modelo de documento cadastrado. Cadastre o primeiro!"}
           </p>
         ) : (
           <>
@@ -274,7 +274,7 @@ export function TermTemplateList({
         open={deactivating !== null}
         onOpenChange={(open) => !open && setDeactivating(null)}
         title="Inativar modelo?"
-        description={`O modelo ${deactivating?.name ?? ""} ficará inativo e não poderá ser enviado a clientes. Os termos já enviados continuam valendo. Você poderá ativá-lo novamente.`}
+        description={`O modelo ${deactivating?.name ?? ""} ficará inativo e não poderá ser enviado a clientes. Os documentos já enviados continuam valendo. Você poderá ativá-lo novamente.`}
         confirmLabel="Inativar"
         pendingLabel="Inativando…"
         icon={Ban}

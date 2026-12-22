@@ -6,8 +6,8 @@ export const HISTORY_TABS = [
   { id: "recorrencias", label: "Recorrências" },
   { id: "pacotes", label: "Pacotes" },
   { id: "pagamentos", label: "Pagamentos" },
-  { id: "anamnese", label: "Anamnese" },
-  { id: "termos", label: "Termos" },
+  { id: "anamnese", label: "Fichas de atendimento" },
+  { id: "termos", label: "Documentos" },
 ] as const;
 
 export type HistoryTab = (typeof HISTORY_TABS)[number]["id"];

@@ -19,7 +19,8 @@ export function termBadge(status: TermStatus) {
 }
 
 /** "1 termo" / "2 termos". */
-export const termsCount = (n: number) => `${n} ${n === 1 ? "termo" : "termos"}`;
+export const termsCount = (n: number) =>
+  `${n} ${n === 1 ? "documento" : "documentos"}`;
 
 /** Texto do card do Início. */
 export const homeTermsText = (n: number) =>

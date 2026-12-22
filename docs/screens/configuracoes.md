@@ -24,7 +24,7 @@ Um único card, com rolagem própria e rodapé fixo, com três seções e um só
 
 ### Endereço
 
-- Endereço da empresa: CEP, rua, número, bairro, complemento e cidade. É usado nos termos (variáveis de endereço e cidade da empresa).
+- Endereço da empresa: CEP, rua, número, bairro, complemento e cidade. É usado nos documentos (variáveis de endereço e cidade da empresa).
 
 ### Horários de funcionamento
 

@@ -26,12 +26,14 @@ export async function TermTemplateFormPage({ id }: TermTemplateFormPageProps) {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">
-          {template ? "Alterar modelo de termo" : "Novo modelo de termo"}
+          {template
+            ? "Alterar modelo de documento"
+            : "Novo modelo de documento"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {template
-            ? `Atualize ${template.name}. Mudar o conteúdo vale para os próximos envios; os termos já enviados não mudam.`
-            : "Escreva o termo e insira os dados que serão preenchidos no envio."}
+            ? `Atualize ${template.name}. Mudar o conteúdo vale para os próximos envios; os documentos já enviados não mudam.`
+            : "Escreva o documento e insira os dados que serão preenchidos no envio."}
         </p>
       </div>
 

@@ -17,7 +17,7 @@ export async function GET(
   const { id } = await params;
   if (!isUuid(id)) {
     return Response.json(
-      { message: "Termo não encontrado." },
+      { message: "Documento não encontrado." },
       { status: 404, headers: NO_STORE },
     );
   }

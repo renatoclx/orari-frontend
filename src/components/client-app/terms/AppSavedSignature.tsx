@@ -36,8 +36,8 @@ export function AppSavedSignature({ image }: { image: string }) {
           Sua assinatura guardada
         </h2>
         <p className="text-sm text-muted-foreground">
-          É oferecida quando você assina um termo, para não precisar assinar de
-          novo.
+          É oferecida quando você assina um documento, para não precisar assinar
+          de novo.
         </p>
       </div>
       {/* Papel branco nos dois temas, como na área de assinatura. */}
@@ -60,7 +60,7 @@ export function AppSavedSignature({ image }: { image: string }) {
         open={confirming}
         onOpenChange={setConfirming}
         title="Apagar sua assinatura?"
-        description="Os termos que você já assinou não mudam. No próximo termo, você assina de novo."
+        description="Os documentos que você já assinou não mudam. No próximo documento, você assina de novo."
         confirmLabel="Apagar"
         pendingLabel="Apagando…"
         pending={pending}

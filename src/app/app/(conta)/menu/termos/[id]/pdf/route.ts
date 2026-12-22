@@ -32,7 +32,7 @@ export async function GET(
         "Content-Type": contentType,
         // attachment: sem o atributo `download` no link, é isto que baixa o arquivo.
         // Nome genérico: cabeçalhos e logs não levam dado pessoal.
-        "Content-Disposition": 'attachment; filename="termo.pdf"',
+        "Content-Disposition": 'attachment; filename="documento.pdf"',
         ...NO_STORE,
       },
     });

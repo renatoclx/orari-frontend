@@ -41,7 +41,7 @@ export async function TermTemplatesListPage({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Modelos de termo</h1>
+      <h1 className="text-2xl font-semibold">Modelos de documento</h1>
       <TermTemplatesToolbar search={search} status={status ?? "all"} />
       <TermTemplateList
         templates={result.items}

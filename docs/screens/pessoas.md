@@ -250,7 +250,7 @@
 ### No celular
 
 - O resumo (cartões) fica oculto, para as abas aparecerem logo; a aba aberta rola até ficar à vista (`ScrollableTabList`).
-- As quatro tabelas (e a de Anamnese) viram **cartões**, sem rolagem lateral, pelo `ListCard` (cartões abaixo de `md`, tabela a partir de `md`). A ação da linha (ver sessões, ver contratação, detalhes) vira só o ícone, e "Nova ficha" ocupa a largura toda.
+- As quatro tabelas (e a de Fichas de atendimento) viram **cartões**, sem rolagem lateral, pelo `ListCard` (cartões abaixo de `md`, tabela a partir de `md`). A ação da linha (ver sessões, ver contratação, detalhes) vira só o ícone, e "Nova ficha" ocupa a largura toda.
 
 ### Regras específicas
 

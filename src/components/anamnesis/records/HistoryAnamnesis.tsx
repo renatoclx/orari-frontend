@@ -40,7 +40,7 @@ export function HistoryAnamnesis({
         columns={["Modelo", "Versão", "Acompanhamentos", "Última consulta"]}
         emptyMessage={
           anamneses.length === 0
-            ? "Nenhuma ficha de anamnese deste cliente."
+            ? "Nenhuma ficha de atendimento deste cliente."
             : undefined
         }
         cards={anamneses.map((item) => (

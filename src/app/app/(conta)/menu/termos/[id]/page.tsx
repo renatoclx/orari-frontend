@@ -7,7 +7,7 @@ import { ApiError } from "@/services/api";
 import { getClientSignature, getClientTerm } from "@/services/app-term.service";
 import type { ClientTermDetail } from "@/types/app-term";
 
-export const metadata: Metadata = { title: "Termo" };
+export const metadata: Metadata = { title: "Documento" };
 
 /** Detalhe do termo no app: ler, assinar, baixar o PDF e revogar. */
 export default async function AppTermPage({

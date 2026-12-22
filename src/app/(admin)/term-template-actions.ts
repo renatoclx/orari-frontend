@@ -28,7 +28,7 @@ async function ensureAdmin(): Promise<ActionFailure<"name"> | null> {
     ? null
     : {
         ok: false,
-        message: "Só o administrador gerencia os modelos de termo.",
+        message: "Só o administrador gerencia os modelos de documento.",
       };
 }
 

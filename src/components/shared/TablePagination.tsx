@@ -10,6 +10,8 @@ type TablePaginationProps = {
   basePath: string;
   /** Parâmetros a manter na URL ao trocar de página (ex.: a busca). */
   query?: Record<string, string | undefined>;
+  /** Nome na URL; muda quando a tela tem duas listas paginadas. */
+  pageParam?: string;
 };
 
 // Rodapé de paginação das listagens: fixo no fim do card, com borda no topo.
@@ -19,6 +21,7 @@ export function TablePagination({
   total,
   basePath,
   query = {},
+  pageParam = "page",
 }: TablePaginationProps) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const first = total === 0 ? 0 : (page - 1) * limit + 1;
@@ -29,7 +32,7 @@ export function TablePagination({
     for (const [key, value] of Object.entries(query)) {
       if (value) params.set(key, value);
     }
-    if (target > 1) params.set("page", String(target));
+    if (target > 1) params.set(pageParam, String(target));
     const search = params.toString();
     return search ? `${basePath}?${search}` : basePath;
   }

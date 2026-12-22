@@ -50,6 +50,7 @@ export function DayStrip({
   return (
     <div
       ref={stripRef}
+      data-scroll-x // rola de propósito: o teste de tela não a acusa
       className={cn("relative flex gap-2 overflow-x-auto pb-1", className)}
     >
       {days.map((day) => {

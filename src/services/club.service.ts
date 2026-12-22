@@ -3,12 +3,17 @@ import "server-only";
 import { apiFetch } from "@/services/api";
 import type { Paginated } from "@/types/api";
 import type {
+  ClientClub,
+  ClientClubPayment,
+  ClientClubVisit,
   Club,
+  ClubAwayMember,
   ClubCancelInput,
   ClubCancelPreview,
   ClubChangeInput,
   ClubChangePreview,
   ClubInput,
+  ClubOverview,
   ClubSettings,
   ClubSubscription,
   ClubSubscriptionInput,
@@ -131,4 +136,47 @@ export function getClubSettings(): Promise<ClubSettings> {
 
 export function updateClubSettings(input: ClubSettings): Promise<ClubSettings> {
   return apiFetch<ClubSettings>("/club-settings", json("PUT", input));
+}
+
+/** Visão geral; sem período, a API usa o mês atual. */
+export function getClubOverview(params: {
+  from?: string;
+  to?: string;
+}): Promise<ClubOverview> {
+  const query = new URLSearchParams();
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  return apiFetch<ClubOverview>(`/club-overview?${query}`);
+}
+
+/** Assinantes sem vir há 30 dias ou mais, do mais sumido ao menos. */
+export function listClubAway(
+  params: PageParams,
+): Promise<Paginated<ClubAwayMember>> {
+  return apiFetch<Paginated<ClubAwayMember>>(
+    `/club-overview/away?${pageQuery(params)}`,
+  );
+}
+
+/** O clube e a frequência do cliente, para o histórico dele. */
+export function getClientClub(clientId: string): Promise<ClientClub> {
+  return apiFetch<ClientClub>(`/club-subscriptions/client/${clientId}`);
+}
+
+export function listClientClubVisits(
+  clientId: string,
+  params: PageParams,
+): Promise<Paginated<ClientClubVisit>> {
+  return apiFetch<Paginated<ClientClubVisit>>(
+    `/club-subscriptions/client/${clientId}/visits?${pageQuery(params)}`,
+  );
+}
+
+export function listClientClubPayments(
+  clientId: string,
+  params: PageParams,
+): Promise<Paginated<ClientClubPayment>> {
+  return apiFetch<Paginated<ClientClubPayment>>(
+    `/club-subscriptions/client/${clientId}/payments?${pageQuery(params)}`,
+  );
 }

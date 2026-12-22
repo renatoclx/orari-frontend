@@ -15,7 +15,7 @@ export function HistoryTabs({
 }: {
   basePath: string;
   current: HistoryTab;
-  /** Anamnese e Termos só aparecem para quem tem acesso à funcionalidade. */
+  /** Anamnese, Termos e Clube só aparecem para quem tem acesso à funcionalidade. */
   access: HistoryTabAccess;
 }) {
   return (

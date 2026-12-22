@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { HistoryAnamnesis } from "@/components/anamnesis/records/HistoryAnamnesis";
 import { toAgendaAppointment } from "@/components/agenda/agenda-data";
+import { ClientClubTab } from "@/components/club/ClientClubTab";
 import {
   HistoryAppointments,
   type HistoryAppointment,
@@ -105,6 +106,7 @@ export async function ClientHistoryPage({
     anamnesis: anamnesisAccess(user).canAccess,
     // Termos enviados são do ADMIN, com "Visualiza" liberado.
     terms: user.type === "ADMIN" && canAccess(user.access, "terms"),
+    club: user.type === "ADMIN" && canAccess(user.access, "club"),
   };
   const tab: HistoryTab = parseHistoryTab(searchParams.aba, tabAccess);
   const principal = contacts.find((contact) => contact.isPrincipal);
@@ -228,6 +230,19 @@ export async function ClientHistoryPage({
         timeZone={timeZone}
         serverNow={renderedAt.getTime()}
         footer={pagination(result.total, {})}
+      />
+    );
+  } else if (tab === "clube") {
+    content = (
+      <ClientClubTab
+        client={{ id: client.id, name: client.name }}
+        canSubscribe={
+          client.deletedAt === null && canAccess(user.access, "club", "create")
+        }
+        timeZone={timeZone}
+        today={toDateString(renderedAt, timeZone)}
+        basePath={basePath}
+        searchParams={searchParams}
       />
     );
   } else if (tab === "anamnese") {

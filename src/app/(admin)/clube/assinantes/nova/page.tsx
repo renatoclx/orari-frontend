@@ -6,7 +6,14 @@ export const metadata: Metadata = {
   title: "Inscrever cliente | Orari",
 };
 
-export default async function NewClubSubscriptionRoute() {
+export default async function NewClubSubscriptionRoute({
+  searchParams,
+}: PageProps<"/clube/assinantes/nova">) {
   await requireClub("create");
-  return <NewSubscriptionPage />;
+  const { cliente } = await searchParams;
+  return (
+    <NewSubscriptionPage
+      clientId={typeof cliente === "string" ? cliente : undefined}
+    />
+  );
 }

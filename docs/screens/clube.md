@@ -4,9 +4,25 @@ O cliente paga uma mensalidade (ou vários meses adiantado) e usa os serviços d
 clube sem pagar por atendimento. Só o ADMIN acessa, com a funcionalidade `club`
 liberada; para os demais, as telas respondem 404. É um módulo separado de Pacotes.
 
-Menu: grupo **Clube**, depois de Pacotes, com **Assinantes** e **Clubes**. O selo
+Menu: grupo **Clube**, depois de Pacotes, com **Visão geral**, **Assinantes** e **Clubes**. O selo
 "NOVO" some sozinho 60 dias depois de `CLUB_LAUNCH_DATE`
 (`components/club/club-launch.ts`), que deve ser ajustada ao publicar.
+
+## Visão geral (`/clube`)
+
+- **Período** na URL (`?de=`, `?ate=`; padrão: este mês), com os atalhos **Hoje**,
+  **Esta semana** (segunda a domingo) e **Este mês** e as duas datas. No celular
+  ficam só os atalhos.
+- **No período:** Recebido, Visitas (e a média por assinante), Entraram e Cancelaram.
+- **Como está agora** (não muda com o período): Usando o clube (em dia, em atraso no
+  prazo e canceladas em uso; suspensos e aguardando pagamento vão no detalhe), A
+  receber, Em atraso e Sumindo.
+- **Quem está sumindo** (paginado): sem vir há 30 dias e sem horário marcado, do mais
+  sumido ao menos, com WhatsApp e o histórico do cliente na aba Clube.
+- **Uso por clube**, sempre dos últimos 30 dias: assinantes, quanto pagaram, visitas,
+  quanto custariam avulsas e comissões. Usar mais do que pagou **não** é tratado como
+  perda; só fica em vermelho a comissão acima do que foi pago. Visita de serviço sem
+  preço fica fora da conta, com aviso.
 
 ## Clubes (`/clube/clubes`)
 
@@ -48,7 +64,8 @@ Menu: grupo **Clube**, depois de Pacotes, com **Assinantes** e **Clubes**. O sel
 ### Inscrever cliente (`/clube/assinantes/nova`)
 
 - Cliente, clube, forma de pagar e início (hoje ou depois). Um clube por cliente:
-  se já tiver, a recusa da API aparece no campo Cliente.
+  se já tiver, a recusa da API aparece no campo Cliente. Vindo do histórico
+  (`?cliente=<id>`), o cliente já chega escolhido.
 - Lista os horários já marcados que o clube cobre, todos selecionados; os que
   ficarem selecionados passam para o clube.
 
@@ -65,6 +82,17 @@ Menu: grupo **Clube**, depois de Pacotes, com **Assinantes** e **Clubes**. O sel
   valor pode mudar; com devolução, a assinatura termina antes, e a data e os
   horários da tela acompanham. A devolução é feita fora do Orari e registrada em
   Contas a pagar, já como paga.
+
+## No histórico do cliente (`/clientes/[id]?aba=clube`)
+
+- Aba só do ADMIN com a funcionalidade `club`. Sem nenhuma assinatura, oferece
+  **Inscrever cliente** (cliente ativo e permissão de cadastrar).
+- **O clube** (o mais recente, também o encerrado): situação, o que ainda tem, dias,
+  entrada e validade. Receber, trocar e cancelar ficam em Assinantes (atalho).
+- **Frequência**, somando todas as assinaturas: visitas, de quanto em quanto tempo vem,
+  última visita, faltas, liberados sem cobrar e as visitas dos últimos 6 meses.
+- **Visitas pelo clube** (com quem liberou sem cobrar e a falta não descontada) e
+  **Pagamentos do clube**, cada lista com a própria página (`?page=`, `?pagamentos=`).
 
 ## Dialog da agenda (`ClubBookingDialog`)
 

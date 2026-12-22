@@ -1,50 +1,51 @@
 import {
   cycleLabel,
-  planLabel,
+  companySegmentLabel,
 } from "@/components/subscriptions/subscription-catalog";
 import type { PlatformDashboard } from "@/types/platform-dashboard";
 import { formatPercent, formatPrice } from "@/utils/format";
 
-// Planos sem ordem de grandeza: as cores categóricas na ordem fixa (globals.css).
-const PLAN_COLORS = [
+// Segmentos sem ordem de grandeza: as cores categóricas na ordem fixa (globals.css).
+const SEGMENT_COLORS = [
   "var(--chart-cat-1)",
   "var(--chart-cat-2)",
   "var(--chart-cat-3)",
+  "var(--chart-cat-4)",
 ];
 
 /**
- * De onde vem o MRR: uma barra por plano (a maior ocupa a largura toda), com
+ * De onde vem o MRR: uma barra por segmento (a maior ocupa a largura toda), com
  * o valor e a participação escritos ao lado; os ciclos das pagantes embaixo.
  */
-export function RevenueByPlan({ data }: { data: PlatformDashboard }) {
-  const total = data.byPlan.reduce((sum, item) => sum + item.mrr, 0);
-  const largest = Math.max(...data.byPlan.map((item) => item.mrr), 0);
+export function RevenueBySegment({ data }: { data: PlatformDashboard }) {
+  const total = data.bySegment.reduce((sum, item) => sum + item.mrr, 0);
+  const largest = Math.max(...data.bySegment.map((item) => item.mrr), 0);
 
   return (
     <section
-      aria-labelledby="revenue-plan-title"
+      aria-labelledby="revenue-segment-title"
       className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-4"
     >
       <div>
-        <h2 id="revenue-plan-title" className="font-semibold">
-          Quanto entra por plano
+        <h2 id="revenue-segment-title" className="font-semibold">
+          Quanto entra por segmento
         </h2>
         <p className="text-sm text-muted-foreground">
-          Valor por mês de cada plano, já com os descontos.
+          Valor por mês de cada segmento, já com os descontos.
         </p>
       </div>
 
       <ul className="space-y-3">
-        {data.byPlan.map((item, index) => (
-          <li key={item.plan} className="space-y-1.5">
+        {data.bySegment.map((item, index) => (
+          <li key={item.segment} className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="flex items-center gap-2 font-medium">
                 <span
                   className="size-2.5 rounded-[2px]"
-                  style={{ background: PLAN_COLORS[index] }}
+                  style={{ background: SEGMENT_COLORS[index] }}
                   aria-hidden="true"
                 />
-                {planLabel(item.plan)}
+                {companySegmentLabel(item.segment)}
                 <span className="font-normal text-muted-foreground">
                   {item.companies === 1
                     ? "1 empresa"
@@ -63,7 +64,7 @@ export function RevenueByPlan({ data }: { data: PlatformDashboard }) {
                 className="h-full rounded-full"
                 style={{
                   width: largest > 0 ? `${(item.mrr / largest) * 100}%` : 0,
-                  background: PLAN_COLORS[index],
+                  background: SEGMENT_COLORS[index],
                 }}
               />
             </div>

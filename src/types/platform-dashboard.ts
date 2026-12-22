@@ -1,8 +1,5 @@
-import type {
-  BillingCycle,
-  SubscriptionPlan,
-  SubscriptionStatus,
-} from "@/types/subscription";
+import type { CompanySegment } from "@/types/company-segment";
+import type { BillingCycle, SubscriptionStatus } from "@/types/subscription";
 
 // Resposta de GET /platform/dashboard (só o SUPER_ADMIN): ver screens/painel.md.
 
@@ -25,7 +22,7 @@ export type PlatformDashboard = {
   };
   trialConversion: { ended: number; converted: number };
   byStatus: { status: PlatformStatusKey; companies: number }[];
-  byPlan: { plan: SubscriptionPlan; companies: number; mrr: number }[];
+  bySegment: { segment: CompanySegment; companies: number; mrr: number }[];
   byCycle: { cycle: BillingCycle; companies: number }[];
   /** 12 meses ("aaaa-mm"), do mais antigo ao atual. */
   companiesByMonth: { month: string; count: number }[];
@@ -47,7 +44,7 @@ export type PlatformDashboard = {
     companyId: string;
     companyName: string;
     status: PlatformStatusKey;
-    plan: SubscriptionPlan | null;
+    segment: CompanySegment;
     appointments30d: number;
     clients: number;
     professionals: number;

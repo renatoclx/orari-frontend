@@ -182,13 +182,13 @@ function AccessForm({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm text-muted-foreground">
-              Modelo de plano
+              Modelo de segmento
             </span>
             {/* Valor sempre vazio: escolher um modelo só preenche a tela. */}
             <Select value="" onValueChange={applyPlanTemplate}>
               <SelectTrigger
                 className="w-48"
-                aria-label="Aplicar modelo de plano"
+                aria-label="Aplicar modelo de segmento"
               >
                 <SelectValue placeholder="Aplicar modelo…" />
               </SelectTrigger>

@@ -37,7 +37,7 @@ export async function SubscriptionFormPage({
           {subscription ? "Alterar assinatura" : "Nova assinatura"}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {name}: plano, valor e as datas que definem a situação.
+          {name}: segmento, valor e as datas que definem a situação.
         </p>
       </div>
       <SubscriptionForm
@@ -45,6 +45,7 @@ export async function SubscriptionFormPage({
         key={subscription?.canceledAt ?? "sem-cancelamento"}
         companyId={companyId}
         companyName={name}
+        segment={company.segment}
         subscription={subscription}
       />
     </div>

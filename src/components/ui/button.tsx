@@ -9,9 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Botão principal: gradiente da cor das ações (globals.css); o hover
-        // escurece o próprio gradiente.
+        // escurece o próprio gradiente. O texto tem cor própria quando o fundo
+        // do botão difere do primary (ex.: o bronze do Barber, segments.css).
         default:
-          "bg-primary bg-primary-gradient text-primary-foreground hover:brightness-90",
+          "bg-primary bg-primary-gradient text-[color:var(--primary-gradient-foreground,var(--primary-foreground))] hover:brightness-90",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

@@ -87,7 +87,11 @@ describe("caixa da seção", () => {
   });
 
   it("marca só as colunas aplicáveis e não mexe nas outras seções", () => {
-    const next = toggleGroup(emptyMatrix(), group("Fichas de atendimento"), true);
+    const next = toggleGroup(
+      emptyMatrix(),
+      group("Fichas de atendimento"),
+      true,
+    );
     expect(next["anamnesis-audit"]).toEqual({
       view: true,
       edit: false,
@@ -111,10 +115,10 @@ describe("modelos de plano", () => {
   const ALL = { view: true, edit: true, create: true, remove: true };
   const keys = ACCESS_TEMPLATES.map((item) => item.key);
 
-  it("são três: Essencial, Plus e Clinical", () => {
+  it("são três: Essential, Barber e Salon (o mesmo) e Clinical", () => {
     expect(ACCESS_TEMPLATES.map((item) => item.label)).toEqual([
-      "Essencial",
-      "Plus",
+      "Essential",
+      "Barber e Salon",
       "Clinical",
     ]);
   });
@@ -128,12 +132,14 @@ describe("modelos de plano", () => {
     }
   });
 
-  it("Essencial: agenda, cadastros, receber (comanda) e o Dashboard; sem gestão financeira, pacotes, produtos, anamnese e turmas", () => {
+  it("Essential: agenda, cadastros, pacotes, receber (comanda) e o Dashboard; sem gestão financeira, produtos, fichas e turmas", () => {
     const { matrix } = template("essential");
     for (const key of [
       "appointments",
       "recurrences",
       "clients",
+      "plans",
+      "contracts",
       "tabs",
       "payment-methods",
     ]) {
@@ -154,8 +160,6 @@ describe("modelos de plano", () => {
       "commissions",
       "receivables",
       "rankings",
-      "plans",
-      "contracts",
       "products",
       "anamnesis",
       "class-groups",
@@ -216,9 +220,9 @@ describe("modelos de plano", () => {
     expect(emptyMatrix().terms).toEqual(NONE);
   });
 
-  it("aplicar o modelo define os limites: 2, 5 e 7 profissionais; 1, 2 e 3 administradores", () => {
+  it("aplicar o modelo define os limites: 1, 5 e 7 profissionais; 1, 2 e 3 administradores", () => {
     expect(applyTemplate(template("essential")).limits).toEqual({
-      professionals: 2,
+      professionals: 1,
       admins: 1,
     });
     expect(applyTemplate(template("plus")).limits).toEqual({

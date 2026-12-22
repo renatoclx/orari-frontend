@@ -13,12 +13,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { setCompanyActiveAction } from "@/app/(admin)/company-admin-actions";
+import { ApplySegmentAccessDialog } from "@/components/companies/ApplySegmentAccessDialog";
 import { CompanyAccessDialog } from "@/components/companies/CompanyAccessDialog";
 import { CompanyFormDialog } from "@/components/companies/CompanyFormDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { EmptyValue } from "@/components/shared/EmptyValue";
 import { Hint } from "@/components/shared/Hint";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { companySegmentLabel } from "@/components/subscriptions/subscription-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,6 +38,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserFormDialog } from "@/components/users/UserFormDialog";
 import type { Company } from "@/types/company";
+import type { CompanySegment } from "@/types/company-segment";
 import { documentLabel, formatDateOnly, formatDocument } from "@/utils/format";
 import { SortableHeader } from "@/components/shared/SortableHeader";
 
@@ -174,6 +177,13 @@ export function CompanyList({
   const [adminOpen, setAdminOpen] = useState(false);
   const [accessOf, setAccessOf] = useState<Company>();
   const [accessOpen, setAccessOpen] = useState(false);
+  // Trocou para um segmento de outra oferta: pergunta se aplica os acessos.
+  const [offerOf, setOfferOf] = useState<{
+    id: string;
+    name: string;
+    segment: CompanySegment;
+  }>();
+  const [offerOpen, setOfferOpen] = useState(false);
   const [viewing, setViewing] = useState<Company | null>(null);
   const [deactivating, setDeactivating] = useState<Company | null>(null);
   const [pending, startTransition] = useTransition();
@@ -271,6 +281,8 @@ export function CompanyList({
                     <dd className="tabular-nums">
                       {formatDocument(company.document)}
                     </dd>
+                    <dt className="text-muted-foreground">Segmento</dt>
+                    <dd>{companySegmentLabel(company.segment)}</dd>
                     <dt className="text-muted-foreground">Subdomínio</dt>
                     <dd>{company.subdomain}</dd>
                     <dt className="text-muted-foreground">Status</dt>
@@ -290,6 +302,7 @@ export function CompanyList({
                       ["Razão social", "corporateReason"],
                       ["Nome fantasia", "fantasyName"],
                       ["Documento", "document"],
+                      ["Segmento", undefined],
                       ["Subdomínio", "subdomain"],
                       ["Status", "status"],
                       ["Ações", undefined],
@@ -328,6 +341,9 @@ export function CompanyList({
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                       {formatDocument(company.document)}
                     </td>
+                    <td className="px-4 py-3">
+                      {companySegmentLabel(company.segment)}
+                    </td>
                     <td className="px-4 py-3">{company.subdomain}</td>
                     <td className="px-4 py-3">
                       <StatusBadge active={company.isActive} />
@@ -349,7 +365,20 @@ export function CompanyList({
         open={editOpen}
         onOpenChange={setEditOpen}
         company={editing}
+        onOfferChanged={(company) => {
+          setOfferOf(company);
+          setOfferOpen(true);
+        }}
       />
+
+      {offerOf && (
+        <ApplySegmentAccessDialog
+          open={offerOpen}
+          onClose={() => setOfferOpen(false)}
+          company={offerOf}
+          note="O valor da assinatura não muda sozinho: confira em Assinaturas."
+        />
+      )}
 
       <UserFormDialog
         open={adminOpen}
@@ -403,6 +432,8 @@ export function CompanyList({
                     <dd>{formatDateOnly(viewing.foundationDate)}</dd>
                   </>
                 )}
+                <dt className="text-muted-foreground">Segmento</dt>
+                <dd>{companySegmentLabel(viewing.segment)}</dd>
                 <dt className="text-muted-foreground">Subdomínio</dt>
                 <dd>{viewing.subdomain}</dd>
                 <dt className="text-muted-foreground">Fuso horário</dt>

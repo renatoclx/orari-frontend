@@ -42,6 +42,9 @@ async function ensureSuperAdmin(): Promise<ActionFailure<CompanyField> | null> {
 
 // Campos opcionais vazios não vão no cadastro; na alteração, `null` os remove.
 function toCreateInput(values: CompanyFormValues) {
+  // Já validado: vazio não chega aqui, mas o tipo do formulário o permite.
+  const { segment } = values;
+  if (!segment) throw new Error("Empresa sem segmento");
   const document = normalizeDocument(values.document);
   const fantasyName = values.fantasyName.trim();
   return {
@@ -53,6 +56,7 @@ function toCreateInput(values: CompanyFormValues) {
       document.length === 14 && { foundationDate: values.foundationDate }),
     subdomain: values.subdomain,
     timezone: values.timezone,
+    segment,
   };
 }
 

@@ -7,6 +7,7 @@ export type AuthTokens = {
 };
 
 import type { FeatureAccessEntry } from "@/types/company-access";
+import type { CompanySegment } from "@/types/company-segment";
 import type { SubscriptionStatus } from "@/types/subscription";
 
 /** Espelha o enum UserType do backend. */
@@ -36,6 +37,8 @@ export type CurrentUser = {
     /** Fuso da empresa: a agenda exibe os horários nele. */
     timezone: string;
     logoUrl: string | null;
+    /** Define o visual do painel; ausente numa API antiga (vale o Clinical). */
+    segment?: CompanySegment;
   };
   /** O que a empresa do usuário enxerga (esconde menus e telas; a API é quem barra). */
   access: { features: FeatureAccessEntry[] };

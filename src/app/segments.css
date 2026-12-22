@@ -1,0 +1,139 @@
+/* Cores do painel por segmento da empresa (docs/screens/layout.md). O AdminShell
+   põe `data-segment` na moldura; o `:has` leva os tokens ao <html> para valerem
+   também nas janelas e menus, que o Radix desenha direto no <body>.
+   CLINICAL não aparece aqui: é o visual padrão do globals.css.
+   Só mudam a barra lateral e as ações: o cabeçalho e o conteúdo são neutros, e
+   os estados (sucesso, erro) e os gráficos têm significado próprio.
+   No claro, `primary` e `brand` também são texto sobre branco, por isso o tom
+   mais fechado; o botão principal tem o seu par de cores (primary-gradient). */
+
+:root:has([data-segment="ESSENTIAL"]) {
+  --primary: #3e5c86;
+  --primary-foreground: #ffffff;
+  --primary-gradient: linear-gradient(#3e5c86, #3e5c86);
+  --primary-gradient-foreground: #ffffff;
+  --brand: #3e5c86;
+  /* Visível no conteúdo claro e na moldura escura (≥ 3:1 nos dois). */
+  --ring: #6484b3;
+
+  --sidebar: #0f172a;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-muted: #bfcad8;
+  --sidebar-accent: rgb(169 193 224 / 0.16);
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: rgb(241 245 249 / 0.12);
+  --sidebar-brand: #a9c1e0;
+  --sidebar-logo-name: #94a3b8;
+  --sidebar-primary: #a9c1e0;
+  --sidebar-primary-foreground: #0f172a;
+  --sidebar-ring: #6484b3;
+}
+
+.dark:has([data-segment="ESSENTIAL"]) {
+  --primary: #a9c1e0;
+  --primary-foreground: #0f172a;
+  --primary-gradient: linear-gradient(#a9c1e0, #a9c1e0);
+  --primary-gradient-foreground: #0f172a;
+  --brand: #a9c1e0;
+  --sidebar: #0a101e;
+}
+
+:root:has([data-segment="BARBER"]) {
+  --primary: #85570c;
+  --primary-foreground: #ffffff;
+  /* O bronze claro só passa com texto escuro. */
+  --primary-gradient: linear-gradient(#d9a23a, #d9a23a);
+  --primary-gradient-foreground: #1a120b;
+  --brand: #85570c;
+  --ring: #b07a1e;
+
+  --sidebar: #1a120b;
+  --sidebar-foreground: #f2e8da;
+  --sidebar-muted: #d1c6b6;
+  --sidebar-accent: rgb(217 162 58 / 0.16);
+  --sidebar-accent-foreground: #f2e8da;
+  --sidebar-border: rgb(242 232 218 / 0.12);
+  --sidebar-brand: #d9a23a;
+  --sidebar-logo-name: #d9a23a;
+  --sidebar-primary: #d9a23a;
+  --sidebar-primary-foreground: #1a120b;
+  --sidebar-ring: #b07a1e;
+}
+
+.dark:has([data-segment="BARBER"]) {
+  --primary: #d9a23a;
+  --primary-foreground: #1a120b;
+  --brand: #d9a23a;
+  --sidebar: #100b06;
+}
+
+:root:has([data-segment="SALON"]) {
+  --primary: #b23a66;
+  --primary-foreground: #ffffff;
+  --primary-gradient: linear-gradient(#b23a66, #b23a66);
+  --primary-gradient-foreground: #ffffff;
+  --brand: #b23a66;
+  --ring: #d05c86;
+
+  --sidebar: #2a0f1b;
+  --sidebar-foreground: #fbeff3;
+  --sidebar-muted: #e0c5d0;
+  --sidebar-accent: rgb(231 163 189 / 0.16);
+  --sidebar-accent-foreground: #fbeff3;
+  --sidebar-border: rgb(251 239 243 / 0.12);
+  --sidebar-brand: #e7a3bd;
+  --sidebar-logo-name: #e7a3bd;
+  --sidebar-primary: #e7a3bd;
+  --sidebar-primary-foreground: #3b1424;
+  --sidebar-ring: #d05c86;
+}
+
+.dark:has([data-segment="SALON"]) {
+  --primary: #e7a3bd;
+  --primary-foreground: #3b1424;
+  --primary-gradient: linear-gradient(#e7a3bd, #e7a3bd);
+  --primary-gradient-foreground: #3b1424;
+  --brand: #e7a3bd;
+  --sidebar: #1a0911;
+}
+
+/* Telas públicas (login, senha e cadastro): sempre escuras e, sem empresa ainda,
+   sem cor de segmento. As ações são brancas e os campos, translúcidos. */
+.dark[data-auth] {
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --primary-gradient: linear-gradient(#fafafa, #fafafa);
+  --primary-gradient-foreground: #0a0a0a;
+  --ring: #d4d4d8;
+  --card: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.2);
+  --input: rgb(255 255 255 / 0.2);
+  --muted-foreground: #c4c4cc;
+}
+
+/* O botão principal brilha como o cartão, e mais ao passar o mouse. */
+.dark[data-auth] button[type="submit"] {
+  box-shadow:
+    0 0 12px rgb(255 255 255 / 0.35),
+    0 0 36px rgb(255 255 255 / 0.25);
+  transition: box-shadow 200ms ease;
+}
+.dark[data-auth] button[type="submit"]:hover {
+  box-shadow:
+    0 0 16px rgb(255 255 255 / 0.55),
+    0 0 52px rgb(255 255 255 / 0.4);
+}
+
+/* O tom de cada segmento sobre a foto dele, no fundo dessas telas. */
+[data-auth-segment="ESSENTIAL"] {
+  --auth-tone: #1e293b;
+}
+[data-auth-segment="BARBER"] {
+  --auth-tone: #1a120b;
+}
+[data-auth-segment="SALON"] {
+  --auth-tone: #3b1424;
+}
+[data-auth-segment="CLINICAL"] {
+  --auth-tone: #0b2530;
+}

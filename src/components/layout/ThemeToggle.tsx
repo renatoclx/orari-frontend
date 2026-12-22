@@ -26,11 +26,17 @@ export function ThemeToggle() {
       <Sun className="size-4" aria-hidden="true" />
       {mounted ? (
         <Hint label="Alternar entre tema claro e escuro">
-          <Switch
-            checked={resolvedTheme === "dark"}
-            onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-            aria-label="Tema escuro"
-          />
+          {/* span: a dica grava o próprio data-state no filho e apagaria o
+              ligado/desligado do switch, que ficava sem cor. */}
+          <span className="inline-flex">
+            <Switch
+              checked={resolvedTheme === "dark"}
+              onCheckedChange={(checked) =>
+                setTheme(checked ? "dark" : "light")
+              }
+              aria-label="Tema escuro"
+            />
+          </span>
         </Hint>
       ) : (
         <span className="h-[18.4px] w-8 rounded-full bg-input" />

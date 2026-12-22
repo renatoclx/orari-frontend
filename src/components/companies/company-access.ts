@@ -311,17 +311,18 @@ export function toggleGroup(
   return next;
 }
 
-// Planos do Orari (decididos em 2026-11-16): Essencial (2 profissionais incluídos),
-// Plus (5) e Clinical (7), com 1, 2 e 3 administradores (landing, 2026-11-19);
-// profissional a mais é cobrado à parte. A anamnese
-// pode ser contratada como adicional no Essencial e no Plus: o SUPER_ADMIN marca
-// as três linhas de Anamnese na empresa. Os modelos só preenchem a tela; depois de
-// aplicados, tudo continua editável. O app do cliente (portal) e as mensagens
-// entram nos três; o WhatsApp, quando vier, será adicional pago.
+// Modelos de acesso dos segmentos (docs/decisions.md, "Planos"): Essential (1
+// profissional incluído), Barber e Salon (5, o mesmo modelo) e Clinical (7), com
+// 1, 2 e 3 administradores; profissional a mais é cobrado à parte. As fichas de
+// atendimento podem ser contratadas como adicional fora do Clinical: o
+// SUPER_ADMIN marca as três linhas delas na empresa. Os modelos só preenchem a
+// tela; depois de aplicados, tudo continua editável. O app do cliente (portal) e
+// as mensagens entram em todos; o WhatsApp, quando vier, será adicional pago.
 
-// Essencial (nail designer, designer de sobrancelhas): a agenda, os cadastros,
-// o app do cliente e do profissional, e receber o cliente (comanda e métodos de
-// pagamento), com o Dashboard e os relatórios da agenda.
+// Essential (nail designer, designer de sobrancelhas): a agenda, os cadastros,
+// o app do cliente e do profissional, os pacotes, e receber o cliente (comanda,
+// que também baixa as parcelas de pacote, e métodos de pagamento), com o
+// Dashboard e os relatórios da agenda.
 const ESSENTIAL_KEYS = [
   "appointments",
   "recurrences",
@@ -334,6 +335,8 @@ const ESSENTIAL_KEYS = [
   "client-portal",
   "messages",
   "professional-app",
+  "plans",
+  "contracts",
   "tabs",
   "payment-methods",
   "payments",
@@ -343,7 +346,7 @@ const ESSENTIAL_KEYS = [
   "client-portfolio",
   "dashboard",
 ];
-// Plus (barbearia): tudo, menos anamnese, termos e turmas.
+// Barber e Salon: tudo, menos anamnese, termos e turmas.
 const CLINICAL_ONLY_KEYS = [
   "anamnesis",
   "anamnesis-templates",
@@ -361,9 +364,9 @@ export type AccessTemplate = {
   professionals: number;
 };
 
-// No Essencial, Contas a receber fica só para ver: o "Recebido" do Dashboard e
+// No Essential, Contas a receber fica só para ver: o "Recebido" do Dashboard e
 // o relatório Financeiro exigem ver os pagamentos, mas a gestão (lançar, alterar
-// e excluir contas) é do Plus em diante. A comanda dá baixa pela própria
+// e excluir contas) é dos outros segmentos. A comanda dá baixa pela própria
 // funcionalidade (Comandas).
 function essentialMatrix(): AccessMatrix {
   const matrix = matrixWith((key) => ESSENTIAL_KEYS.includes(key));
@@ -376,14 +379,14 @@ function essentialMatrix(): AccessMatrix {
 export const ACCESS_TEMPLATES: AccessTemplate[] = [
   {
     key: "essential",
-    label: "Essencial",
+    label: "Essential",
     matrix: essentialMatrix(),
     admins: 1,
-    professionals: 2,
+    professionals: 1,
   },
   {
     key: "plus",
-    label: "Plus",
+    label: "Barber e Salon",
     matrix: matrixWith((key) => !CLINICAL_ONLY_KEYS.includes(key)),
     admins: 2,
     professionals: 5,

@@ -38,7 +38,7 @@ export async function SubscriptionsListPage({
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Assinaturas</h1>
         <p className="text-sm text-muted-foreground">
-          Plano, valor e situação de cada empresa.
+          Segmento, valor e situação de cada empresa.
         </p>
       </div>
       <SubscriptionsToolbar filter={filter.id} />

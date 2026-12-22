@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { lastActivityText } from "@/components/platform-dashboard/platform-format";
 import { SubscriptionStatusBadge } from "@/components/subscriptions/SubscriptionStatusBadge";
-import { planLabel } from "@/components/subscriptions/subscription-catalog";
+import { companySegmentLabel } from "@/components/subscriptions/subscription-catalog";
 import type { PlatformDashboard } from "@/types/platform-dashboard";
 
 type UsageRow = PlatformDashboard["usage"][number];
@@ -76,7 +76,7 @@ export function UsageTable({ data }: { data: PlatformDashboard }) {
                 {[
                   "Empresa",
                   "Situação",
-                  "Plano",
+                  "Segmento",
                   "Agendamentos (30 dias)",
                   "Clientes",
                   "Profissionais",
@@ -103,11 +103,7 @@ export function UsageTable({ data }: { data: PlatformDashboard }) {
                     <SubscriptionStatusBadge status={status(row)} />
                   </td>
                   <td className="px-4 py-3">
-                    {row.plan ? (
-                      planLabel(row.plan)
-                    ) : (
-                      <span className="text-muted-foreground">--</span>
-                    )}
+                    {companySegmentLabel(row.segment)}
                   </td>
                   <td className="px-4 py-3">{bar(row)}</td>
                   <td className="px-4 py-3 tabular-nums">{row.clients}</td>

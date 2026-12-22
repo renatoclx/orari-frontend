@@ -17,6 +17,8 @@
 
 ## Header
 
+- **Logo da barra lateral:** aberta (e na gaveta do celular), "orari" com o nome do segmento, como nas logos do portal (`SegmentLogo`); recolhida, só o ícone. O SUPER_ADMIN vê só "orari".
+- **Cores por segmento:** o segmento da empresa (`company.segment` do `/auth/me`; sem ele, Clinical) define as cores da barra lateral, da logo, do botão principal, dos links e da seleção (`src/app/segments.css`). O cabeçalho, o conteúdo, os estados e os gráficos são iguais em todos.
 - À esquerda, o nome fantasia da empresa (só do tablet em diante; no celular, o espaço fica para o menu, a logo do Orari e os atalhos).
 - À direita, a logo da empresa (quando houver), o nome e o tipo do usuário e o avatar.
 - **Sino de notificações** (à esquerda da logo e do usuário): o número de não lidas numa marca vermelha, o painel das últimas 10 e o link para a página (ver [notificacoes.md](notificacoes.md)).

@@ -2,7 +2,7 @@
 
 > **Nome na tela:** "Documentos" (antes "Termos"). No código, nas rotas (`/termos`) e na API (`terms`, `term-templates`), o nome técnico continua.
 
-> Documentos que o cliente lê e assina, como termos de consentimento. Módulo novo, de uso geral (qualquer segmento), só no plano **Clinical**. Desenho completo: `docs/superpowers/specs/2026-12-08-termos-e-assinatura-design.md`. Implementado: modelos de documento, envio, assinatura (painel, presencial e pelos apps), PDF, cancelamento, revogação e comprovante de revogação. Os documentos nos apps estão em `app-cliente.md` e `app-profissional.md`.
+> Documentos que o cliente lê e assina, como termos de consentimento. Módulo novo, de uso geral (qualquer segmento), só no segmento **Clinical**. Desenho completo: `docs/superpowers/specs/2026-12-08-termos-e-assinatura-design.md`. Implementado: modelos de documento, envio, assinatura (painel, presencial e pelos apps), PDF, cancelamento, revogação e comprovante de revogação. Os documentos nos apps estão em `app-cliente.md` e `app-profissional.md`.
 
 ## Quem acessa
 

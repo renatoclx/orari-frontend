@@ -21,6 +21,10 @@ import {
 } from "@/components/companies/company-validation";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormField } from "@/components/shared/FormField";
+import {
+  SEGMENTS,
+  sameOffer,
+} from "@/components/subscriptions/subscription-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Company } from "@/types/company";
+import type { CompanySegment } from "@/types/company-segment";
 import { normalizeDocument } from "@/utils/document";
 import { formatDocument } from "@/utils/format";
 
@@ -49,6 +54,12 @@ type CompanyFormDialogProps = {
   company?: Company;
   /** Depois de cadastrar: a lista abre o cadastro do administrador. */
   onCreated?: (company: { id: string; name: string }) => void;
+  /** Depois de trocar para um segmento de outra oferta: a lista pergunta dos acessos. */
+  onOfferChanged?: (company: {
+    id: string;
+    name: string;
+    segment: CompanySegment;
+  }) => void;
 };
 
 // Id de cada campo: liga o erro ao elemento que recebe o foco.
@@ -74,6 +85,7 @@ function CompanyForm({
   onOpenChange,
   company,
   onCreated,
+  onOfferChanged,
 }: CompanyFormDialogProps) {
   const editing = company !== undefined;
   const [values, setValues] = useState<CompanyFormValues>({
@@ -83,6 +95,7 @@ function CompanyForm({
     foundationDate: company?.foundationDate?.slice(0, 10) ?? "",
     subdomain: company?.subdomain ?? "",
     timezone: company?.timezone ?? DEFAULT_TIMEZONE,
+    segment: company?.segment ?? "",
   });
   const [errors, setErrors] = useState<CompanyFormErrors>({});
   const [pending, startTransition] = useTransition();
@@ -128,6 +141,17 @@ function CompanyForm({
         onOpenChange(false);
         // O cadastro devolve a empresa nova: a lista abre o do administrador.
         if (result.created) onCreated?.(result.created);
+        if (
+          company &&
+          values.segment &&
+          !sameOffer(company.segment, values.segment)
+        ) {
+          onOfferChanged?.({
+            id: company.id,
+            name: values.fantasyName.trim() || values.corporateReason.trim(),
+            segment: values.segment,
+          });
+        }
         return;
       }
       if (result.field) {
@@ -157,6 +181,36 @@ function CompanyForm({
             : "Dados cadastrais. Depois você cadastra o administrador da empresa."}
         </DialogDescription>
       </DialogHeader>
+
+      <FormField
+        id={ids("segment")}
+        label="Segmento"
+        required
+        error={errors.segment}
+      >
+        <Select
+          value={values.segment}
+          onValueChange={(next) => set("segment", next)}
+        >
+          <SelectTrigger
+            id={ids("segment")}
+            className="w-full"
+            aria-invalid={errors.segment ? true : undefined}
+          >
+            <SelectValue placeholder="Selecione o segmento" />
+          </SelectTrigger>
+          <SelectContent>
+            {SEGMENTS.map((segment) => (
+              <SelectItem key={segment.key} value={segment.key}>
+                {segment.label} ({segment.audience})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className={hint}>
+          Define as cores do sistema e o que a empresa pode usar.
+        </p>
+      </FormField>
 
       <FormField
         id={ids("corporateReason")}

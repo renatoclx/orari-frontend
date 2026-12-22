@@ -9,7 +9,6 @@ import {
 } from "@/components/subscriptions/subscription-form";
 
 const valid: SubscriptionFormValues = {
-  plan: "PLUS",
   cycle: "MONTHLY",
   extraProfessionals: "1",
   anamnesisAddon: false,
@@ -22,14 +21,14 @@ const valid: SubscriptionFormValues = {
 };
 
 describe("initialSubscriptionValues", () => {
-  it("sem assinatura: Essencial mensal, valor sugerido e 20 dias de teste contando hoje", () => {
+  it("sem assinatura: mensal, valor sugerido e 20 dias de teste contando hoje", () => {
     const values = initialSubscriptionValues(
       null,
+      "ESSENTIAL",
       () => 4490,
       new Date(2026, 10, 30),
     );
     expect(values).toMatchObject({
-      plan: "ESSENTIAL",
       cycle: "MONTHLY",
       priceCents: "4490",
       trialEndsAt: "2026-12-19",
@@ -78,7 +77,6 @@ describe("toSubscriptionInput", () => {
     expect(
       toSubscriptionInput({ ...valid, discountUntil: "2027-01-01" }),
     ).toEqual({
-      plan: "PLUS",
       cycle: "MONTHLY",
       extraProfessionals: 1,
       anamnesisAddon: false,

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./segments.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -14,8 +15,8 @@
   --popover-foreground: #18181b;
   /* Botões: tons escuros o bastante para texto branco (contraste AA). */
   /* Cor das ações, da família do logo (petróleo). Sólida em links, seleção e
-     marcações; no botão principal vira o gradiente petróleo → azul. Cada
-     segmento da plataforma poderá ter o seu par de tons (decisão de 2026-12-16). */
+     marcações; no botão principal vira o gradiente petróleo → azul. Estes são os
+     tons do Clinical; os dos outros segmentos ficam em segments.css. */
   --primary: #0e7490;
   --primary-foreground: #ffffff;
   --primary-gradient: linear-gradient(135deg, #0e7490 0%, #1d4ed8 100%);
@@ -66,6 +67,11 @@
   --sidebar-accent-foreground: #f4f4f5;
   --sidebar-border: rgb(255 255 255 / 0.1);
   --sidebar-ring: #38bdf8;
+  /* Ícone do item ativo: à parte do brand, que nos segmentos também precisa
+     ser legível no conteúdo claro. */
+  --sidebar-brand: #00b8db;
+  /* Nome do segmento na logo da barra lateral. */
+  --sidebar-logo-name: var(--sidebar-foreground);
 }
 
 .dark {
@@ -102,6 +108,17 @@
 
   /* Um tom abaixo do fundo, para a sidebar continuar se destacando. */
   --sidebar: #09090b;
+}
+
+/* Ações no escuro: tons claros com texto escuro (contraste ≥ 5,4:1). Só na raiz
+   e fora de camada, para vencer o :root; dentro da camada base (mais abaixo)
+   perdia, e os links ficavam em 2,8:1. O app (/app) põe as cores dele no próprio
+   invólucro e não muda. O :where mantém o peso do :root: as cores escuras de
+   cada segmento (segments.css) vencem esta regra. */
+:root:where(.dark) {
+  --primary: #22d3ee;
+  --primary-foreground: #082f49;
+  --primary-gradient: linear-gradient(135deg, #22d3ee 0%, #60a5fa 100%);
 }
 
 @theme inline {
@@ -149,6 +166,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-brand: var(--sidebar-brand);
 
   /* Escala do shadcn (rounded-md = 8px, usado nos componentes de ui/). */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -162,9 +180,8 @@
 }
 
 @layer base {
-  /* Ações no escuro: tons claros com texto escuro (contraste ≥ 5,4:1). Fica
-     na camada base para que a cor própria de um layout (ex.: o app, que é
-     escuro e usa o ciano) continue valendo sobre ela. */
+  /* As mesmas ações para uma área escura dentro de uma página clara (o app).
+     Fica na camada base para que a cor própria dela (o ciano) valha sobre esta. */
   .dark {
     --primary: #22d3ee;
     --primary-foreground: #082f49;

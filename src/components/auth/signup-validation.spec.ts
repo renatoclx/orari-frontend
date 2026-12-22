@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  planFromQuery,
+  segmentFromQuery,
   toSignupInput,
   validateSignup,
   type SignupValues,
@@ -14,23 +14,25 @@ const valid: SignupValues = {
   phone: "(11) 99999-8888",
   password: "Senha#2026",
   passwordConfirmation: "Senha#2026",
-  plan: "PLUS",
+  segment: "BARBER",
   acceptTerms: true,
 };
 
 describe("cadastro sozinho", () => {
-  it("segmento da landing: cada um abre no seu plano", () => {
-    expect(planFromQuery("essential")).toBe("ESSENTIAL");
-    expect(planFromQuery("barber")).toBe("PLUS");
-    expect(planFromQuery("salon")).toBe("PLUS");
-    expect(planFromQuery("clinical")).toBe("CLINICAL");
+  it("segmento da landing", () => {
+    expect(segmentFromQuery("essential")).toBe("ESSENTIAL");
+    expect(segmentFromQuery("barber")).toBe("BARBER");
+    expect(segmentFromQuery("salon")).toBe("SALON");
+    expect(segmentFromQuery("clinical")).toBe("CLINICAL");
   });
 
-  it("links antigos por plano; sem nada, o Plus", () => {
-    expect(planFromQuery("essencial")).toBe("ESSENTIAL");
-    expect(planFromQuery("clinical")).toBe("CLINICAL");
-    expect(planFromQuery(undefined)).toBe("PLUS");
-    expect(planFromQuery("qualquer")).toBe("PLUS");
+  it("links antigos por plano; sem saber o segmento, a pessoa escolhe", () => {
+    expect(segmentFromQuery("essencial")).toBe("ESSENTIAL");
+    expect(segmentFromQuery("plus")).toBe("");
+    expect(segmentFromQuery(undefined)).toBe("");
+    expect(validateSignup({ ...valid, segment: "" })).toEqual({
+      segment: "Escolha o segmento.",
+    });
   });
 
   it("formulário válido não tem erros", () => {

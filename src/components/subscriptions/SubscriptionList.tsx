@@ -7,7 +7,7 @@ import { CompanyPaymentsButton } from "@/components/subscription-payments/Compan
 import { SubscriptionStatusBadge } from "@/components/subscriptions/SubscriptionStatusBadge";
 import {
   cycleLabel,
-  planLabel,
+  companySegmentLabel,
 } from "@/components/subscriptions/subscription-catalog";
 import { Button } from "@/components/ui/button";
 import type {
@@ -29,14 +29,17 @@ const ENDS_AT_LABEL: Partial<Record<Subscription["status"], string>> = {
   OVERDUE: "último dia para pagar",
 };
 
-// "Plus + 1 profissional + anamnese"
-function planText(subscription: Subscription): string {
-  const extras = subscription.extraProfessionals;
+// "Barber + 1 profissional + fichas de atendimento"
+function segmentText({
+  segment,
+  subscription,
+}: CompanySubscriptionItem): string {
+  const extras = subscription?.extraProfessionals ?? 0;
   return [
-    planLabel(subscription.plan),
+    companySegmentLabel(segment),
     extras > 0 &&
       `+ ${extras} ${extras === 1 ? "profissional" : "profissionais"}`,
-    subscription.anamnesisAddon && "+ fichas de atendimento",
+    subscription?.anamnesisAddon && "+ fichas de atendimento",
   ]
     .filter(Boolean)
     .join(" ");
@@ -98,7 +101,7 @@ export function SubscriptionList({ items, filtered }: SubscriptionListProps) {
     <ListCard
       columns={[
         { key: "Empresa", sortKey: "company" },
-        "Plano",
+        "Segmento",
         "Cobrança",
         "Valor cobrado",
         "Situação",
@@ -122,8 +125,7 @@ export function SubscriptionList({ items, filtered }: SubscriptionListProps) {
               </p>
               {item.subscription && (
                 <p className="text-sm text-muted-foreground">
-                  {planText(item.subscription)} ·{" "}
-                  {cycleLabel(item.subscription.cycle)} ·{" "}
+                  {segmentText(item)} · {cycleLabel(item.subscription.cycle)} ·{" "}
                   {formatPrice(item.subscription.price)}
                 </p>
               )}
@@ -145,11 +147,7 @@ export function SubscriptionList({ items, filtered }: SubscriptionListProps) {
           <td className="px-4 py-3 font-medium">
             <CompanyName item={item} />
           </td>
-          <td className="px-4 py-3">
-            <EmptyValue>
-              {item.subscription && planText(item.subscription)}
-            </EmptyValue>
-          </td>
+          <td className="px-4 py-3">{segmentText(item)}</td>
           <td className="px-4 py-3">
             <EmptyValue>
               {item.subscription && cycleLabel(item.subscription.cycle)}

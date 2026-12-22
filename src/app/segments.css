@@ -96,3 +96,44 @@
   --brand: #e7a3bd;
   --sidebar: #1a0911;
 }
+
+/* Telas públicas (login, senha e cadastro): sempre escuras e, sem empresa ainda,
+   sem cor de segmento. As ações são brancas e os campos, translúcidos. */
+.dark[data-auth] {
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --primary-gradient: linear-gradient(#fafafa, #fafafa);
+  --primary-gradient-foreground: #0a0a0a;
+  --ring: #d4d4d8;
+  --card: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.2);
+  --input: rgb(255 255 255 / 0.2);
+  --muted-foreground: #c4c4cc;
+}
+
+/* O botão principal brilha como o cartão, e mais ao passar o mouse. */
+.dark[data-auth] button[type="submit"] {
+  box-shadow:
+    0 0 12px rgb(255 255 255 / 0.35),
+    0 0 36px rgb(255 255 255 / 0.25);
+  transition: box-shadow 200ms ease;
+}
+.dark[data-auth] button[type="submit"]:hover {
+  box-shadow:
+    0 0 16px rgb(255 255 255 / 0.55),
+    0 0 52px rgb(255 255 255 / 0.4);
+}
+
+/* O tom de cada segmento sobre a foto dele, no fundo dessas telas. */
+[data-auth-segment="ESSENTIAL"] {
+  --auth-tone: #1e293b;
+}
+[data-auth-segment="BARBER"] {
+  --auth-tone: #1a120b;
+}
+[data-auth-segment="SALON"] {
+  --auth-tone: #3b1424;
+}
+[data-auth-segment="CLINICAL"] {
+  --auth-tone: #0b2530;
+}

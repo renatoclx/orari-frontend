@@ -4,7 +4,7 @@ A empresa cria a própria conta pela landing e começa um **teste grátis de 20 
 
 ## Acesso
 
-- Rota pública `/cadastro` (mesmo layout do login: formulário à esquerda, painel da marca à direita). Com sessão, vai para o sistema, como o login.
+- Rota pública `/cadastro` (mesmo visual do login, [login.md](login.md); com `?segmento=`, a foto do segmento fica em destaque). Com sessão, vai para o sistema, como o login.
 - O segmento chega da landing: `/cadastro?segmento=essential|barber|salon|clinical`. Sem ele, a pessoa escolhe. Os links antigos `?plano=essencial` e `?plano=clinical` continuam valendo; o `plus` não diz se é Barber ou Salon, então a pessoa também escolhe.
 - No login, abaixo do botão: "Ainda não usa o Orari? **Teste grátis por 20 dias**".
 

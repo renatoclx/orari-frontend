@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
+import { SegmentLogo } from "@/components/layout/SegmentLogo";
 import { filterMenuByAccess } from "@/components/layout/menu-access";
 import { Hint } from "@/components/shared/Hint";
 import { APP_VERSION } from "@/lib/app-version";
@@ -342,6 +343,21 @@ const superAdminItems: NavLink[] = [
 const iconButtonClass =
   "rounded-control p-1.5 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground";
 
+/**
+ * Logo da barra aberta, com o nome do segmento. O SUPER_ADMIN cuida da
+ * plataforma toda, não de um segmento: vê só "orari".
+ */
+function OpenLogo({
+  isSuperAdmin,
+  segment,
+}: Pick<SidebarProps, "isSuperAdmin" | "segment">) {
+  return isSuperAdmin ? (
+    <Logo variant="full" />
+  ) : (
+    <SegmentLogo segment={segment} />
+  );
+}
+
 type SidebarProps = {
   /** Perfil de quem está logado: o SUPER_ADMIN vê o item Empresas. */
   isSuperAdmin: boolean;
@@ -401,7 +417,7 @@ export function Sidebar({
           </div>
         ) : (
           <div className="flex h-16 items-center justify-between px-4">
-            <Logo variant="full" segment={segment} />
+            <OpenLogo isSuperAdmin={isSuperAdmin} segment={segment} />
             <Hint label="Recolher o menu lateral" side="bottom">
               <button
                 type="button"
@@ -437,7 +453,7 @@ export function Sidebar({
         >
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <div className="flex h-16 items-center justify-between px-4">
-            <Logo variant="full" segment={segment} />
+            <OpenLogo isSuperAdmin={isSuperAdmin} segment={segment} />
             <Hint label="Fechar o menu" side="bottom">
               <SheetClose aria-label="Fechar menu" className={iconButtonClass}>
                 <X className="size-5" aria-hidden="true" />

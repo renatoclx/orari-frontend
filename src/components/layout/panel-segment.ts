@@ -18,7 +18,10 @@ export function panelSegment(segment: string | null | undefined) {
     : "CLINICAL";
 }
 
-/** Arquivo da logo do Orari na cor do segmento, para a moldura escura. */
-export function logoSrc(variant: "full" | "icon", segment: CompanySegment) {
+/**
+ * Arquivo da logo do Orari na cor do segmento, para a moldura escura: a escrita
+ * "orari" (`word`, sem margem, ao lado do nome do segmento) ou só o ícone.
+ */
+export function logoSrc(variant: "word" | "icon", segment: CompanySegment) {
   return `/logo/logo-${variant}-${LOGO_COLOR[segment]}.svg`;
 }

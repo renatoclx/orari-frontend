@@ -70,6 +70,8 @@
   /* Ícone do item ativo: à parte do brand, que nos segmentos também precisa
      ser legível no conteúdo claro. */
   --sidebar-brand: #00b8db;
+  /* Nome do segmento na logo da barra lateral. */
+  --sidebar-logo-name: var(--sidebar-foreground);
 }
 
 .dark {

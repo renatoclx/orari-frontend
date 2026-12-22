@@ -3,31 +3,23 @@ import { AgendaBlockShortcut } from "@/components/agenda-blocks/AgendaBlockShort
 import { Can } from "@/components/layout/Access";
 import { CalendarShortcut } from "@/components/layout/CalendarShortcut";
 import { Hint } from "@/components/shared/Hint";
-import { Logo } from "@/components/layout/Logo";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { CompanyLogo } from "@/components/layout/CompanyLogo";
 import { UserMenu } from "@/components/layout/UserMenu";
 import type { CurrentUser } from "@/types/auth";
-import type { CompanySegment } from "@/types/company-segment";
 import { formatUserType } from "@/utils/format";
 
 type HeaderProps = {
   user: CurrentUser;
-  /** Segmento da empresa: a cor da logo. */
-  segment: CompanySegment;
   onOpenMobile: () => void;
 };
 
 /** Cabeçalho: menu no celular, nome e logo da empresa, atalhos e usuário (o tema fica no menu do usuário). */
-export function Header({ user, segment, onOpenMobile }: HeaderProps) {
+export function Header({ user, onOpenMobile }: HeaderProps) {
   // O SUPER_ADMIN só administra as empresas: sem atalhos da agenda nem sino.
   const usesApp = user.type !== "SUPER_ADMIN";
   return (
-    // data-panel-header: as cores do cabeçalho por segmento (segments.css).
-    <header
-      data-panel-header
-      className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:px-8"
-    >
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:px-8">
       <Hint label="Abrir o menu de navegação" side="bottom">
         <button
           type="button"
@@ -39,7 +31,13 @@ export function Header({ user, segment, onOpenMobile }: HeaderProps) {
         </button>
       </Hint>
       <div className="md:hidden">
-        <Logo variant="icon" segment={segment} />
+        {/* O ícone como máscara: pega a cor do segmento (brand) e se lê no
+            cabeçalho branco e no escuro. */}
+        <span
+          role="img"
+          aria-label="Orari"
+          className="block h-8 w-[33px] bg-brand mask-[url(/logo/logo-icon-color.svg)] mask-contain mask-no-repeat"
+        />
       </div>
       {/* Nome fantasia da empresa, só do tablet em diante: no celular o espaço
           fica para o menu, a logo e os atalhos. */}

@@ -19,10 +19,10 @@ describe("segmento do painel", () => {
 
   it("cada segmento tem os dois arquivos da logo; o Clinical, a de sempre", () => {
     for (const segment of SEGMENTS) {
-      for (const variant of ["full", "icon"] as const) {
+      for (const variant of ["word", "icon"] as const) {
         expect(existsSync(`public${logoSrc(variant, segment)}`)).toBe(true);
       }
     }
-    expect(logoSrc("full", "CLINICAL")).toBe("/logo/logo-full-color.svg");
+    expect(logoSrc("icon", "CLINICAL")).toBe("/logo/logo-icon-color.svg");
   });
 });

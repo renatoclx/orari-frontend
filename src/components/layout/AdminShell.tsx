@@ -74,11 +74,7 @@ export function AdminShell({
           />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <Header
-              user={user}
-              segment={segment}
-              onOpenMobile={() => setMobileOpen(true)}
-            />
+            <Header user={user} onOpenMobile={() => setMobileOpen(true)} />
             {notice && <SubscriptionBanner notice={notice} />}
             {/* A página não rola: cada componente cuida da própria rolagem. */}
             <main

@@ -6,11 +6,11 @@ type LogoProps = {
   variant: "full" | "icon";
   /** Altura da logo; a largura acompanha a proporção. */
   className?: string;
-  /** Cor da logo no painel; fora dele, a colorida (a do Clinical). */
+  /** Cor do ícone no painel; a completa por segmento é a SegmentLogo. */
   segment?: CompanySegment;
 };
 
-/** Logo completa ou só o ícone (sidebar recolhida e celular). */
+/** Logo do Orari sem segmento, ou só o ícone (sidebar recolhida e celular). */
 export function Logo({
   variant,
   className = "h-8 w-auto",
@@ -31,7 +31,7 @@ export function Logo({
 
   return (
     <Image
-      src={logoSrc("full", segment)}
+      src="/logo/logo-full-color.svg"
       alt="Orari"
       width={728}
       height={287}

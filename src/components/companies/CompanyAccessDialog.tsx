@@ -12,6 +12,7 @@ import {
   type LimitErrors,
   type LimitValues,
 } from "@/components/companies/company-access";
+import { companySegmentLabel } from "@/components/subscriptions/subscription-catalog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,12 +37,13 @@ import type {
   AccessMatrix as Matrix,
   CompanyUsage,
 } from "@/types/company-access";
+import type { CompanySegment } from "@/types/company-segment";
 
 type CompanyAccessDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Guardada pela lista ao fechar, para o título não mudar na animação. */
-  company?: { id: string; name: string };
+  company?: { id: string; name: string; segment: CompanySegment };
 };
 
 /**
@@ -79,7 +81,7 @@ function AccessForm({
   company,
   onClose,
 }: {
-  company: { id: string; name: string };
+  company: { id: string; name: string; segment: CompanySegment };
   onClose: () => void;
 }) {
   const [state, setState] = useState<Loaded>();
@@ -180,26 +182,42 @@ function AccessForm({
         </p>
       ) : (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted-foreground">
-              Modelo de segmento
-            </span>
-            {/* Valor sempre vazio: escolher um modelo só preenche a tela. */}
-            <Select value="" onValueChange={applyPlanTemplate}>
-              <SelectTrigger
-                className="w-48"
-                aria-label="Aplicar modelo de segmento"
-              >
-                <SelectValue placeholder="Aplicar modelo…" />
-              </SelectTrigger>
-              <SelectContent>
-                {ACCESS_TEMPLATES.map((template) => (
-                  <SelectItem key={template.key} value={template.key}>
-                    {template.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="space-y-2">
+            <p className="text-sm">
+              <span className="text-muted-foreground">Segmento atual: </span>
+              <span className="font-medium">
+                {companySegmentLabel(company.segment)}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                Preencher acessos como
+              </span>
+              {/* Valor sempre vazio: escolher um modelo só preenche a tela. */}
+              <Select value="" onValueChange={applyPlanTemplate}>
+                <SelectTrigger
+                  className="w-48"
+                  aria-label="Preencher acessos como"
+                  aria-describedby="access-template-hint"
+                >
+                  <SelectValue placeholder="Selecione…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ACCESS_TEMPLATES.map((template) => (
+                    <SelectItem key={template.key} value={template.key}>
+                      {template.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {/* Os nomes são os dos segmentos: sem o aviso, parece que troca o segmento. */}
+            <p
+              id="access-template-hint"
+              className="text-xs text-muted-foreground"
+            >
+              Isto não troca o segmento. Para trocar, use Alterar empresa.
+            </p>
           </div>
 
           <section className="space-y-2">

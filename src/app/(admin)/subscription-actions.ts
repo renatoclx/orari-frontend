@@ -64,7 +64,7 @@ export async function saveSubscriptionAction(
  * Aplica à empresa os acessos e limites do segmento dela: o modelo de acesso,
  * os profissionais incluídos mais os extras e, com o adicional, as linhas das
  * fichas de atendimento. Segmento e adicionais são lidos da API (o que está
- * salvo). Substitui a matriz atual (como "Aplicar modelo" em Empresas).
+ * salvo). Substitui a matriz atual (como "Preencher acessos como" em Empresas).
  */
 export async function applySegmentAccessAction(
   companyId: string,

@@ -397,7 +397,11 @@ export function CompanyList({
         onOpenChange={setAccessOpen}
         company={
           accessOf
-            ? { id: accessOf.id, name: displayName(accessOf) }
+            ? {
+                id: accessOf.id,
+                name: displayName(accessOf),
+                segment: accessOf.segment,
+              }
             : undefined
         }
       />
